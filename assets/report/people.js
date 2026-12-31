@@ -37,6 +37,75 @@ const glow = (c, x, y, r, o = .55) => c.day ? '' : `<radialGradient id="${c.id}-
 
 // ---- Roadmakers: plan and deliver
 const PEOPLE = {
+  // ---- Riders: start and deliver
+  // The Trailblazer: in the bamboo wood, a deep lunge, the short axe swung up over the shoulder, a tall pack on the back.
+  PCHR: {
+    place: c => [[14, 9], [36, 6], [58, 8], [150, 7], [170, 10], [190, 6]].map(([x, w], i) => line(`M${x} 204L${x + (i % 2 ? 5 : -3)} -4`, i % 3 ? c.near : c.mid, w) + [40, 92, 146].map(y => line(`M${x - w / 2} ${y + i * 7}h${w}`, c.leaf, 2)).join('') + oval(x + 10, 30 + i * 13, 11, 3.5, c.deep, `transform="rotate(28 ${x + 10} ${30 + i * 13})"`)).join('') + shape('M-4 170Q100 156 204 172V204H-4Z', c.near) + line('M92 204Q112 180 204 176', c.sand, 9),
+    person: c => line('M96 138L134 148L140 178M84 140L58 160L34 176', c.boot, 12) + line('M140 178h12M34 177l-10 2', c.boot, 8) +
+      // the pack, with a bedroll on top
+      `<rect x="48" y="82" width="34" height="58" rx="11" fill="${c.wood}" transform="rotate(12 65 111)"/><rect x="50" y="68" width="44" height="18" rx="9" fill="${c.red}" transform="rotate(12 72 77)"/>` + line('M60 84L56 136M76 88L72 138', c.ochre, 3) +
+      shape('M78 86Q98 76 116 88L108 142Q90 152 74 140Z', c.green) + line('M76 134Q94 142 110 134', c.boot, 6) +
+      // both arms swing the axe
+      line('M108 94Q138 92 136 66', c.green, 11) + line('M84 92Q100 70 124 60', c.green, 10) +
+      line('M142 76L116 34', c.wood, 7) + shape('M110 40Q96 36 92 18Q112 10 130 26L122 40Q116 34 110 40Z', c.stone2) + line('M93 19Q112 12 129 26', c.snow, 2.5) + mitt(c, 135, 63, 7.5, -30) + mitt(c, 124, 50, 7, -40) +
+      face(c, 102, 66, 13, 3) + shape('M88 78Q102 90 117 78L119 89Q103 100 86 89Z', c.ochre) +
+      // a snug leather cap with flying ties
+      shape('M87 61Q86 42 104 43Q120 45 117 63Q106 52 96 54Q90 56 87 61Z', c.copper2) + line('M89 56Q103 47 117 56', c.boot, 3.5) + line('M88 58Q74 60 66 52M88 62Q76 70 68 68', c.copper2, 4),
+  },
+  // The Firestarter: on the frosty moor, squatting low, flint and steel struck together over a flame that leaps up.
+  PCHB: {
+    place: c => shape('M-4 122Q50 104 110 118T204 108V204H-4Z', c.day ? '#c9dde3' : '#1f4a50') + shape('M-4 150Q100 134 204 152V204H-4Z', c.day ? '#e3eef0' : '#2b5358') + [[18, 146], [40, 186], [182, 150], [168, 188], [112, 130]].map(([x, y]) => line(`M${x} ${y}l-5 -13M${x} ${y}v-17M${x} ${y}l5 -12`, c.stone2, 2)).join('') + [[30, 60], [64, 96], [150, 76], [178, 116], [106, 40]].map(([x, y]) => line(`M${x - 4} ${y}h8M${x} ${y - 4}v8`, c.snow, 1.5)).join(''),
+    person: c => // squatting: knees up and wide
+      line('M72 150L40 138L48 178M106 152L126 136L118 178', c.boot, 13) + line('M48 179h-12M118 179h11', c.boot, 8) +
+      shape('M64 108Q84 94 104 108L112 158Q86 170 58 156Z', c.red) + line('M62 140Q86 150 110 140', c.boot, 6) +
+      // the flame and the two hands that strike
+      glow(c, 152, 148, 58, .95) + shape('M152 108Q160 130 172 140Q184 158 174 172Q164 184 148 182Q128 180 126 162Q124 146 138 138Q136 150 144 152Q140 130 152 108Z', c.ochre) + shape('M152 140Q164 154 160 166Q156 176 148 174Q138 170 142 158Q150 154 152 140Z', c.lit) + line('M130 182L176 176M132 176L172 184', c.wood, 5) +
+      line('M98 114Q124 116 128 130', c.red, 11) + line('M70 116Q92 136 110 122', c.red, 11) + mitt(c, 113, 120, 7, -100) + mitt(c, 130, 132, 7, -20) + shape('M114 110l9 -6l3 9l-8 4Z', c.slate) + line('M131 123q9 -4 6 -13', c.stone2, 4) + line('M126 108l5 -9M135 106l10 -5M122 100v-8', c.light, 2.5) +
+      face(c, 86, 82, 13.5, 3) + shape('M70 94Q86 108 102 94L106 106Q88 120 66 106Z', c.teal) +
+      // round ear muffs on a band, hair on top
+      shape('M74 72Q76 56 90 58Q102 56 100 74Q88 64 74 72Z', c.wood) + line('M67 84Q64 54 87 54Q111 56 107 84', c.boot, 4) + circle(66, 84, 9, c.paper) + circle(108, 84, 9, c.paper),
+  },
+  // The Sailor: at the harbour, leaning back on the rope, the great patched sail filling the sky behind.
+  PFHR: {
+    place: c => shape('M-4 132H204V204H-4Z', c.water) + [[18, 132], [176, 132]].map(([x, y]) => shape(`M${x - 18} ${y}h36l-7 11h-22Z`, c.wood) + line(`M${x} ${y}v-40`, c.wood, 2.5) + shape(`M${x + 2} ${y - 38}l15 30h-15Z`, c.wall)).join('') + line('M12 152h30M150 160h36', c.snow, 2, 'opacity=".55"') + `<rect x="-4" y="170" width="208" height="34" fill="${c.stone}"/>` + line('M-4 171H204M40 171v30M96 171v30M152 171v30', c.stone2, 3) + [[22, 170], [184, 170]].map(([x, y]) => `<rect x="${x - 6}" y="${y - 14}" width="12" height="18" rx="4" fill="${c.wood}"/>`).join(''),
+    person: c => // the boom and the sail with its patches
+      line('M120 178V14', c.wood, 7) + shape('M124 18Q184 66 182 142Q152 132 124 138Z', c.paper) + `<rect x="138" y="74" width="20" height="18" rx="2" fill="${c.ochre}" transform="rotate(-8 148 83)"/><rect x="152" y="108" width="18" height="16" rx="2" fill="${c.red}" transform="rotate(10 161 116)"/><rect x="128" y="112" width="14" height="14" rx="2" fill="${c.teal}"/>` + line('M136 72h24M134 94h26M150 106h22M150 126h22', c.wood, 1.5, 'stroke-dasharray="3 4"') + line('M122 140L188 144', c.wood, 6) + shape('M120 14l-22 8l22 8Z', c.red) +
+      // leaning back, heels dug in
+      line('M80 136L96 158L106 178M70 136L78 160L72 178', c.boot, 11) + line('M106 179h11M72 179h11', c.boot, 8) +
+      shape('M50 90Q64 80 82 88L90 136Q74 148 58 142Z', c.teal) + [104, 118, 132].map(y => line(`M54 ${y}Q70 ${y + 6} 86 ${y - 2}`, c.paper, 4)).join('') +
+      line('M122 40Q112 80 92 100L80 116Q62 138 66 172Q68 182 56 182', c.sand2, 3) + line('M76 96Q96 104 92 100', c.teal, 11) + line('M58 98Q54 126 80 116', c.teal, 11) + mitt(c, 92, 99, 7.5, -50) + mitt(c, 80, 116, 7.5, -80) +
+      face(c, 56, 64, 13, 3) + shape('M42 76Q56 88 71 76L74 88Q58 99 39 88Z', c.red) +
+      // a soft cap folded back
+      shape('M41 58Q40 40 58 40Q74 40 72 58Q58 50 41 58Z', c.blue) + line('M41 57Q56 48 72 57', c.paper, 6) + shape('M46 44Q28 42 24 60Q36 54 44 56Z', c.blue),
+  },
+  // The Storm Rider: balancing on the ridge of a roof in the storm, arms flung wide, the weather vane held up in one fist.
+  PFHB: {
+    place: c => [[36, 28, 34], [78, 20, 28], [170, 66, 30]].map(([x, y, r]) => oval(x, y, r, r * .5, c.day ? '#9fb4c4' : '#27464f')).join('') + line('M22 56l-8 18M50 50l-8 18M176 96l-8 18M194 88l-8 18M14 100l-8 18', c.water, 2.5) + [[20, 132, 44], [150, 138, 52]].map(([x, y, w]) => shape(`M${x - 24} ${y + 20}L${x + 4} ${y - 14}L${x + 32} ${y + 20}Z`, c.stone2) + `<rect x="${x - 16}" y="${y + 20}" width="${w - 4}" height="60" fill="${c.wall}"/><rect x="${x - 4}" y="${y + 30}" width="9" height="11" fill="${c.lit}"/>`).join('') + shape('M-4 204L100 166L204 204Z', c.roof) + line('M-4 204L100 166L204 204', c.wood, 6),
+    shadow: false,
+    person: c => // one foot on the ridge, the other in the air
+      line('M94 130L100 164M108 128L134 142L156 130', c.boot, 11) + line('M100 166h11M156 130l9 -7', c.boot, 8) +
+      // the cape flying out in the wind
+      shape('M84 80Q52 76 18 104Q34 102 40 112Q28 118 26 130Q48 112 62 118Q58 128 60 136Q76 112 96 112Z', c.plum) +
+      shape('M80 80Q98 70 114 82L112 130Q96 140 84 130Z', c.slate) + line('M84 116Q98 124 112 116', c.ochre, 5) +
+      line('M84 86Q58 86 46 68', c.slate, 11) + mitt(c, 44, 66, 7.5, 30) + line('M110 86Q136 90 146 68', c.slate, 11) +
+      // the weather vane: a pole, the four winds and the arrow with its tail
+      line('M148 90V26', c.wood, 6) + line('M132 46H164M148 46V36', c.metal2, 3.5) + circle(132, 46, 3.5, c.metal) + circle(164, 46, 3.5, c.metal) + line('M118 24H178', c.metal, 6) + shape('M190 24L172 12V36Z', c.metal) + shape('M106 12H128L120 24L128 36H106L116 24Z', c.metal) + mitt(c, 148, 68, 7.5, -20) +
+      face(c, 97, 57, 13, 2) + shape('M82 70Q97 82 112 70L114 82Q98 92 80 82Z', c.ochre) + shape('M84 76Q62 68 44 82Q60 82 64 88Q74 78 86 84Z', c.ochre) +
+      // a round leather helmet, goggles and a chin strap
+      shape('M82 55Q80 34 99 35Q116 36 113 55Q98 46 82 55Z', c.copper2) + line('M82 46Q98 39 113 46', c.boot, 3.5) + circle(91, 43, 5.5, c.water, `stroke="${c.metal}" stroke-width="2.5"`) + circle(105, 43, 5.5, c.water, `stroke="${c.metal}" stroke-width="2.5"`) + line('M83 54Q82 68 90 70M112 54Q113 68 106 70', c.boot, 2),
+  },
+  // First Steps, before there is a type: small, just past the gate behind the last house, a cloth bundle on a stick.
+  FIRST: {
+    place: c => shape('M-4 130Q60 108 120 122T204 112V204H-4Z', c.mid) + `<rect x="10" y="94" width="46" height="46" fill="${c.wall}"/>` + shape('M4 98L33 70L62 98Z', c.roof) + `<rect x="25" y="114" width="14" height="26" rx="7" fill="${c.wood}"/><rect x="42" y="104" width="10" height="10" fill="${c.lit}"/>` + shape('M-4 148Q100 134 204 150V204H-4Z', c.near) + line('M50 140Q76 168 130 176T204 204', c.sand, 10) + line('M62 160V118M92 164V124M62 124Q77 108 92 128', c.wood, 6) + line('M10 156l48 -2M98 162l34 4M20 140v26M42 140v24M116 150v24', c.wood, 3.5),
+    person: c => line('M112 148L104 178M126 148L138 174', c.boot, 10) + line('M104 179h10M138 175l10 2', c.boot, 8) +
+      shape('M106 106Q120 98 132 108L140 152Q120 162 100 152Z', c.ochre) + line('M103 134Q120 142 137 134', c.red, 5) +
+      // the stick over the shoulder, the bundle tied at its end
+      line('M140 130L68 62', c.wood, 5.5) + shape('M62 60L44 50L58 46ZM74 60L90 46L88 62Z', c.red) + circle(68, 82, 24, c.red) + line('M50 72Q68 84 90 76M47 90Q66 100 88 94M62 60Q56 82 62 104M78 62Q82 82 76 104', c.paper, 2.5) + circle(68, 60, 7, c.red) +
+      line('M112 112Q108 128 124 116', c.ochre, 10) + mitt(c, 126, 116, 7, -40) + line('M128 112Q146 118 148 134', c.ochre, 9) + mitt(c, 149, 137, 6, -20) +
+      face(c, 122, 84, 14, 2) + shape('M108 96Q122 108 137 96L138 106Q122 116 106 106Z', c.teal) +
+      // a little cap with a brim
+      shape('M107 78Q108 60 124 61Q140 63 137 80Q122 70 107 78Z', c.green) + line('M108 77Q126 70 148 80', c.green, 5),
+  },
   // ---- Wanderers: start and wonder
   // The Riddle Solver: at the stone door, seen half from the side, one arm reaching high to chalk on it.
   PCWR: {
@@ -86,11 +155,11 @@ const PEOPLE = {
     place: c => [[40, 40, 22], [62, 36, 15], [122, 88, 18]].map(([x, y, r]) => oval(x, y, r, r * .55, c.day ? '#ffffff' : '#2d5d5c', 'opacity=".85"')).join('') + shape('M-4 138Q50 120 110 134T204 122V204H-4Z', c.sand2) + shape('M-4 164Q100 146 204 166V204H-4Z', c.sand) + Array.from({ length: 24 }, (_, i) => { const x = 4 + i * 8.6, y = 168 + (i * 7) % 26; return line(`M${x} ${y + 20}q2 -16 12 -28`, c.ochre, 2) + oval(x + 14, y - 11, 2.5, 7, c.ochre, `transform="rotate(38 ${x + 14} ${y - 11})"`) }).join(''),
     shadow: false,
     person: c => // the kite and its string
-      line('M106 66Q134 80 156 56', c.paper, 1.8) + shape('M164 6L192 34L160 66L140 30Z', c.red) + line('M164 6L160 66M140 30L192 34', c.paper, 2.5) + line('M160 66q-6 14 6 22t-2 24', c.red, 2) + [[165, 82, 30], [166, 100, -30]].map(([x, y, a]) => shape(`M${x - 7} ${y - 4}L${x} ${y}L${x + 7} ${y - 4}V${y + 4}L${x} ${y}L${x - 7} ${y + 4}Z`, c.ochre, `transform="rotate(${a} ${x} ${y})"`)).join('') +
+      line('M128 62Q144 74 156 52', c.paper, 1.8) + shape('M164 6L192 34L160 66L140 30Z', c.red) + line('M164 6L160 66M140 30L192 34', c.paper, 2.5) + line('M160 66q-6 14 6 22t-2 24', c.red, 2) + [[165, 82, 30], [166, 100, -30]].map(([x, y, a]) => shape(`M${x - 7} ${y - 4}L${x} ${y}L${x + 7} ${y - 4}V${y + 4}L${x} ${y}L${x - 7} ${y + 4}Z`, c.ochre, `transform="rotate(${a} ${x} ${y})"`)).join('') +
       // running: one leg out in front, one kicked up behind
       line('M84 136L112 150L114 176M76 136L54 154L30 144', c.boot, 11) + line('M114 177h11M30 144l-5 -9', c.boot, 8) +
       shape('M70 90Q86 80 98 92L96 138Q80 146 66 136Z', c.blue) + shape('M68 116L40 136L68 134Z', c.blue) +
-      line('M92 94Q114 92 106 68', c.blue, 10) + mitt(c, 106, 66, 7, -30) + line('M74 98Q54 112 40 104', c.blue, 10) + mitt(c, 38, 103, 6.5, 90) +
+      line('M92 94Q126 92 126 68', c.blue, 10) + mitt(c, 127, 63, 7, -30) + line('M74 98Q54 112 40 104', c.blue, 10) + mitt(c, 38, 103, 6.5, 90) +
       face(c, 86, 66, 13, 3) + shape('M72 78Q86 90 100 78L102 88Q86 100 70 88Z', c.ochre) + shape('M74 82Q46 76 20 90Q40 90 46 98Q58 86 78 92Z', c.ochre) +
       // long hair streaming
       shape('M99 58Q94 42 78 46Q52 46 26 62Q48 58 52 66Q38 72 36 80Q58 68 72 72Q72 56 86 54Q94 54 99 58Z', c.plum),
