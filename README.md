@@ -1,10 +1,12 @@
 <!-- picture -->
 
+**English** | [Tiếng Việt](README.vi.md)
+
 # year-with-ai
 
 A skill for your AI assistant that shows how you worked with AI over the year, from the chats already on your computer, made by [RotexAI](https://rotexai.com).
 
-You get a private page with seven tabs, in day and night versions, and one of 16 traveller types. It has pictures of your year, your good moments, your falls, and what to try next.
+You get a private page with seven tabs, in day and night versions, and one of 16 traveller types. It has pictures of your year, your good moments, your falls, and what to try next. The page speaks English and Vietnamese.
 
 ## Install
 
