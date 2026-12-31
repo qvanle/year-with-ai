@@ -54,7 +54,18 @@ for (const [code, x, y, s] of [['MCWR', 205, 612, 300], ['PFWB', 500, 596, 270],
   const b = e.firstChild.getBBox(), k = s / 200
   e.style.left = x - (b.x + b.width / 2) * k + 'px'; e.style.top = y - (b.y + b.height) * k + 'px'
 }
-await document.fonts.ready; window.ready = true
+await document.fonts.ready
+// No cloud behind the question: one that would lie there drifts to the right of it.
+const words = document.querySelector('h1').getBoundingClientRect()
+let free = words.right + 90
+for (const cloud of document.querySelectorAll('#land .drift')) {
+  const c = cloud.getBoundingClientRect()
+  if (c.left > words.right + 24 || c.top > words.bottom + 24 || c.bottom < words.top - 24) continue
+  cloud.parentNode.insertBefore(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'g'), {}), cloud).append(cloud)
+  cloud.parentNode.setAttribute('transform', 'translate(' + (free - c.left) + ' 0)')
+  free += c.width + 60
+}
+window.ready = true
 </script>`
 
 const TYPES = { '.js': 'text/javascript', '.ttf': 'font/ttf' }
@@ -102,9 +113,10 @@ try {
       await open(`http://127.0.0.1:${files.address().port}/hero?lang=${lang}&world=${world}`, 1400, 640, 'window.ready')
       await shot(`hero-${lang}-${world}.webp`, 84)
     }
-    // Three pictures of the page: the first sight, what to do differently, and the mirror at the end.
+    // Four pictures of the page: the first sight, a good moment, what to do differently, and the mirror at the end.
     const to = css => `scrollTo(0, document.querySelector('${css}').getBoundingClientRect().top + scrollY - 40)`
     for (const [name, tab, world, move, high] of [['recap', 'recap', 'day', to('#body > *'), 748],
+      ['glimmers', 'glimmers', 'day', to('#body > *:nth-child(2)'), 748],
       ['wisdom', 'wisdom', 'day', to('#body > *:nth-child(2)'), 758],
       ['mirror', 'character', 'night', 'scrollTo(0, document.documentElement.scrollHeight)', 780]]) {
       await open(`http://localhost:${port}/?world=${world}&lang=${lang}&at=10:00#${tab}`, 1200, high, `!!document.querySelector('.pilgrim') && !!document.querySelector('#body > *')`)

@@ -29,6 +29,8 @@ Các hình dưới đây là của một người lữ hành tưởng tượng.
 
 <img src="docs/images/recap-vi.webp" width="100%" alt="Tab Nhìn lại: mặt trời của năm, mỗi tia là một ngày">
 
+<img src="docs/images/glimmers-vi.webp" width="100%" alt="Tab Đốm sáng: những lúc đáng nhớ trong năm, kể lại đúng như đã xảy ra">
+
 <img src="docs/images/wisdom-vi.webp" width="100%" alt="Tab Đúc kết: một bài học gồm chuyện đã xảy ra, cách sửa và một câu để chép">
 
 <img src="docs/images/mirror-vi.webp" width="100%" alt="Cuối tab Chân dung: tấm gương soi ra người lữ hành, Người Vững Bước">
@@ -84,15 +86,15 @@ Cách bạn làm việc sẽ chỉ ra một người trong số này. Bấm vào
 
 Kỹ năng chạy với những công cụ AI cài trên máy bạn và lưu lịch sử ngay trên máy; trò chuyện trên trang web như claude.ai hay chatgpt.com thì không đọc được.
 
-1. Gửi câu này cho AI của bạn: *"Cài giúp tôi skill này: https://github.com/qvanle/year-with-ai"*
-2. Hoặc tự chạy lệnh này (cho Claude Code):
+Gửi câu này cho AI của bạn: *"Cài giúp tôi skill này: https://github.com/qvanle/year-with-ai"*
+
+Hoặc tự chạy lệnh này (cho Claude Code):
 
 ```bash
 git clone https://github.com/qvanle/year-with-ai ~/.claude/skills/year-with-ai
 ```
 
-3. Máy cần có Python 3.9 trở lên và git.
-4. Cài xong, nói với AI: *"Dùng skill year-with-ai, cho tôi xem một năm của tôi với AI."*
+Máy cần có Python 3.9 trở lên và git. Cài xong, nói với AI: *"Dùng skill year-with-ai, cho tôi xem một năm của tôi với AI."*
 
 ## Nó làm thế nào
 
@@ -100,6 +102,10 @@ git clone https://github.com/qvanle/year-with-ai ~/.claude/skills/year-with-ai
 2. Đếm số ngày, giờ làm và phần mã đã viết. AI của bạn chấm một ít tin nhắn lấy mẫu, chỗ nào lịch sử không cho biết thì hỏi lại bạn.
 3. AI của bạn viết lại một năm ấy thành câu chuyện.
 4. Trang mở ra trên máy bạn. Muốn chia sẻ thì bấm **Chia sẻ**: bạn chọn người khác được thấy gì, đọc lại các câu, rồi lưu ảnh bìa hoặc lưu cả trang thành một tệp.
+
+## Đưa lên mạng cùng RotexAI
+
+Bạn muốn kết nối với RotexAI thì kết nối, không kết nối thì kỹ năng vẫn chạy đầy đủ. [Cách kết nối](https://year-with-ai.rotexai.com/#connect). Hiện chưa mở được chuyến đi của bạn cho bạn bè xem.
 
 ## Riêng tư ngay từ đầu
 
@@ -110,8 +116,6 @@ Trang và mọi tệp đều được tạo và giữ trên máy của bạn, kh
 Đây không phải bài trắc nghiệm tính cách. Nó không chấm bạn giỏi hay dở, cũng không tính bạn đã tiết kiệm được bao nhiêu thời gian. Đây là phiên bản đầu tiên, ranh giới giữa các kiểu người có thể được chỉnh lại một lần.
 
 ## Dùng được với
-
-Kỹ năng chỉ dành cho công cụ AI chạy trên máy bạn và lưu lịch sử ngay trên máy; trò chuyện trên trang web như claude.ai hay chatgpt.com thì không đọc được.
 
 Đã thử với Claude Code (kể cả khi chạy trong ứng dụng như Orca), Codex, Antigravity và Goose. Đang thử nghiệm với Gemini CLI, Cursor, Copilot CLI và một số công cụ khác. Chi tiết (tiếng Anh): [`references/tools.md`](references/tools.md).
 

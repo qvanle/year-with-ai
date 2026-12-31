@@ -29,6 +29,8 @@ These pictures show an invented traveller.
 
 <img src="docs/images/recap-en.webp" width="100%" alt="The Recap tab: a sun with one ray for each day of the year">
 
+<img src="docs/images/glimmers-en.webp" width="100%" alt="The Glimmers tab: good moments of the year, each one told as it happened">
+
 <img src="docs/images/wisdom-en.webp" width="100%" alt="The Wisdom tab: a lesson with what happened, how to fix it and a sentence to copy">
 
 <img src="docs/images/mirror-en.webp" width="100%" alt="The end of the Character tab: a mirror shows the traveller, The Pathfinder">
@@ -84,15 +86,15 @@ The way you work points to one of them. Select one to read its story.
 
 It works with AI tools that run on your own computer and keep their history there; chats on a website such as claude.ai or chatgpt.com are not read.
 
-1. Send this to your AI: *"Install this skill for me: https://github.com/qvanle/year-with-ai"*
-2. Or run this yourself (for Claude Code):
+Send this to your AI: *"Install this skill for me: https://github.com/qvanle/year-with-ai"*
+
+Or run this yourself (for Claude Code):
 
 ```bash
 git clone https://github.com/qvanle/year-with-ai ~/.claude/skills/year-with-ai
 ```
 
-3. You need Python 3.9 or newer and git.
-4. Then tell your AI: *"Use the year-with-ai skill and show me my year with AI."*
+You need Python 3.9 or newer and git. Then tell your AI: *"Use the year-with-ai skill and show me my year with AI."*
 
 ## How it works
 
@@ -100,6 +102,10 @@ git clone https://github.com/qvanle/year-with-ai ~/.claude/skills/year-with-ai
 2. It counts your days, hours and code. Your AI marks a small sample of your messages and asks you what the history cannot tell.
 3. Your AI writes your year as a story.
 4. The page opens on your computer. If you want to share it, press **Share**: you choose what others see, check the sentences, and save a cover picture or the page as one file.
+
+## Put it online with RotexAI
+
+Connecting to RotexAI is optional. The skill works fully without it. [How to connect](https://year-with-ai.rotexai.com/#connect). Opening your journey to friends is not available yet.
 
 ## Private by default
 
@@ -110,8 +116,6 @@ The page and all files are made and kept on your computer, and nothing goes to R
 It is not a personality test. It does not measure your worth or the time you saved. This is the first version, and the lines between the types may move once.
 
 ## Works with
-
-It serves only AI tools that run on your own computer and keep their history there; chats on a website such as claude.ai or chatgpt.com are not read.
 
 Tested with Claude Code (also inside apps such as Orca), Codex, Antigravity and Goose. Experimental with Gemini CLI, Cursor, Copilot CLI and others. Details: [`references/tools.md`](references/tools.md).
 
