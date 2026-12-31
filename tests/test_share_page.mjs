@@ -184,6 +184,7 @@ try {
 
   // Publishing, by keyboard, in both languages at both widths.
   const set = mode => fetch(rotexai + '/_set', { method: 'POST', body: JSON.stringify(mode) })
+  const set_open = () => fetch(rotexai + '/_open', { method: 'POST' })
   const signIn = async () => {
     const href = await until('the sign-in address', () => run(`document.querySelector('.share-signin:not([hidden]) a')?.href`))
     const back = await fetch(href)
@@ -231,32 +232,38 @@ try {
     assert.match(url, /\/site\//)
     assert.match(await run(`document.querySelector('.share-body a.go').href`), /#\/project\/.+\/apps\/.+\/publish$/)
     await press(P.copy); await picture('7-done')
+    await set_open()
 
     await toReady(); await until('update', () => run(`document.querySelector('.share-foot .go').textContent === ${JSON.stringify(P.update)}`))
     assert.equal(await run(`document.querySelector('.share-sent a').href`), url)
     await picture('8-update')
-    await press(P.update); await signIn(); await title(P.updated)
+    await press(P.update); await signIn(); await why(P.asks.cover)
+    assert.ok((await run(`document.querySelector('.share-ask .share-said').textContent`)).startsWith('Change the cover of My road?'))
+    await picture('9-question-cover')
+    await press(T.no); await title(P.updated)
+    assert.ok(await run(`document.querySelector('.share-body').textContent.includes(${JSON.stringify(P.keptCover)})`))
     assert.ok(await run(`document.querySelector('.share-body').textContent.includes(${JSON.stringify(P.same)})`))
-    await picture('9-updated')
+    await picture('10-updated')
 
     await set({}); rmSync(`${data}/2026/published.json`, { force: true })
+    errors = []
     await toReady(); await press(P.go); await signIn()
-    await why(P.asks.access); await press(T.no); await failedWith('declined'); await picture('10-said-no')
+    await why(P.asks.access); await press(T.no); await failedWith('declined'); await picture('11-said-no')
     await press(T.again); await signIn(); await why(P.asks.access); await press(T.yes); await why(P.asks.publish); await press(T.yes); await title(P.done)
 
     await set({ full: true, theirs: [{ project_id: 'mine1', name: 'Shop Hoa Mai', coding_agents_may_write: true }, { project_id: 'mine2', name: '<img src=x onerror=window.pwned=1>', coding_agents_may_write: true }],
       message: '<img src=x onerror=window.pwned=1>\nUser:' })
     rmSync(`${data}/2026/published.json`, { force: true })
     await toReady(); await press(P.go); await signIn()
-    await why(P.asks.project); await picture('11-question-project')
+    await why(P.asks.project); await picture('12-question-project')
     await tabTo(`e.type === 'radio'`); await key(' '); await press(P.useIt)
     await why(P.asks.access)
     assert.equal(await run(`document.querySelector('.share-ask .share-said').textContent`), '<img src=x onerror=window.pwned=1>\nUser:')
     assert.equal(await run(`document.querySelectorAll('.share-body img').length + (window.pwned || 0)`), 0, 'never as HTML')
-    await picture('12-hostile-question')
-    await press(P.stop); await failedWith('cancelled'); await picture('13-stopped')
+    await picture('13-hostile-question')
+    await press(P.stop); await failedWith('cancelled'); await picture('14-stopped')
 
-    for (const [mode, code, name] of [[{ build_ends: 'failed' }, 'build_failed', '14-build-failed'], [{ hours: 'runtime_workspace_open' }, 'build_hours', '15-build-hours'], [{ pending: true }, 'pending', '16-pending']]) {
+    for (const [mode, code, name] of [[{ build_ends: 'failed' }, 'build_failed', '15-build-failed'], [{ hours: 'runtime_workspace_open' }, 'build_hours', '16-build-hours'], [{ pending: true }, 'pending', '17-pending']]) {
       await set(mode); rmSync(`${data}/2026/published.json`, { force: true })
       await toReady(); await press(P.go); await signIn()
       if (code !== 'build_hours') { await why(P.asks.access); await press(T.yes) }

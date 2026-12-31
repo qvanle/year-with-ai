@@ -591,11 +591,15 @@ class Publisher:
         done = dict(url=url, open=f"{portal_of(self.address)}/#/project/{project}/apps/{app}/publish",
                     unchanged=same and live_before)
         if COVER_TOOL in tools:
+            # The page is live: from here nothing undoes that, whatever happens to its cover. When other people can
+            # read the app already, RotexAI asks first; a no, or no answer, leaves the cover as it was.
+            self.show(step="ready")
             try:
-                mcp.call(COVER_TOOL, dict(object_id=app, title=inputs["name"], description=" · ".join(inputs["facts"])[:300],
-                                          facts=inputs["facts"], kind="year-with-ai", image_base64=inputs["image"]), timeout=120)
-                done["cover"] = True
-            except Stop:                                    # the page is live; only its picture is missing
+                got = mcp.call(COVER_TOOL, dict(object_id=app, title=inputs["name"], description=" · ".join(inputs["facts"])[:300],
+                               facts=inputs["facts"], kind="year-with-ai", image_base64=inputs["image"], image_type="image/png"),
+                               timeout=330, ask=self.asker("cover", []))
+                done["cover"] = "kept" if isinstance(got, dict) and got.get("declined") else True
+            except Stop:
                 done["cover"] = False
         return done
 

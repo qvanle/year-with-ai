@@ -392,11 +392,12 @@ export const SHARE = {
     asks: {
       access: 'Trước lần đăng đầu tiên, RotexAI nhờ bạn xác nhận ai được làm gì ở đó. Chọn Có không đổi quyền của ai.',
       publish: 'RotexAI hỏi bạn trước khi đưa bất cứ gì lên. Chỉ mình bạn mở được trang.',
+      cover: 'Trang đã lên. Người khác đang đọc được trang, nên RotexAI hỏi bạn trước khi đổi bìa. Chọn Không thì bìa cũ được giữ.',
       project: 'Tài khoản của bạn hết chỗ cho dự án mới. Chọn một dự án có sẵn. Ai ở trong dự án đó đều mở được trang của bạn.',
     },
     useIt: 'Dùng dự án này', done: 'Trang của bạn đã lên RotexAI', updated: 'Trang của bạn đã được cập nhật', same: 'Trang không có gì khác lần trước.',
     onlyYou: 'Trang chưa mở cho người khác. Muốn ai đăng nhập cũng đọc được, hãy mở RotexAI, tìm mục ai được mở trang, chọn người đã đăng nhập rồi lưu lại.',
-    open: 'Mở RotexAI', link: 'Đường dẫn của bạn', copy: 'Sao chép', copied: 'Đã sao chép', noCover: 'Trang đã lên, nhưng chưa đặt được hình bìa.',
+    open: 'Mở RotexAI', link: 'Đường dẫn của bạn', copy: 'Sao chép', copied: 'Đã sao chép', noCover: 'Trang đã lên, nhưng chưa đặt được hình bìa.', keptCover: 'Trang đã lên. Bìa vẫn như cũ.',
     failed: 'Chưa đăng được', says: 'RotexAI báo:', confirm: 'Mở RotexAI để đồng ý',
     why: {
       denied: 'Bạn chưa cho phép nên chưa có gì được đăng. Khi nào sẵn sàng thì bấm lại.',

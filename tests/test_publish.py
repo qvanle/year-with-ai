@@ -58,7 +58,7 @@ def until(test, what="", seconds=20):
         time.sleep(0.02)
     raise AssertionError(f"timed out: {what}: {view}")
 
-def run(yes=("project", "access", "publish"), project=None, start=START):
+def run(yes=("project", "access", "publish", "cover"), project=None, start=START):
     """Press the button, answer the questions, and give the last view with the questions asked."""
     status, view = post("start", start)
     assert status == 200 and view["ok"], view
@@ -101,7 +101,7 @@ def first_and_second():
     assert app["page"] == serve.one_file(f"{Y}/share/public").decode() and app["name"] == "My road"
     assert app["description"] == " · ".join(START["facts"]) and app["live"] == "v1.0.0"
     assert rotexai.cover == dict(object_id=app["id"], title="My road", description=app["description"], facts=START["facts"],
-                                 kind="year-with-ai", image_base64=PNG)
+                                 kind="year-with-ai", image_base64=PNG, image_type="image/png")
     assert rotexai.calls == ["catalog_list_projects", "catalog_create_project", "catalog_create_object", "runtime_workspace_open",
         "runtime_workspace_write", "runtime_git_commit", "runtime_git_tag", "catalog_set_access", "catalog_publish_app",
         "catalog_set_app_cover"], rotexai.calls
@@ -139,6 +139,25 @@ def first_and_second():
     assert "cover" not in view and rotexai.cover is None
     fresh(cover_fails=True)
     assert done()[0]["cover"] is False
+    # others read the app already: RotexAI asks about the cover, and a no keeps the old one while the publish counts
+    fresh(open=True)
+    view, asked = done()
+    assert asked == ["access", "publish", "cover"] and view["cover"] is True and rotexai.cover
+    fresh(open=True)
+    view, asked = done(yes=("access", "publish"))
+    assert asked == ["access", "publish", "cover"] and view["cover"] == "kept" and rotexai.cover is None, view
+    assert rotexai.objects[0]["live"] == "v1.0.0" and kept()["url"] == view["url"]
+    assert rotexai.answers[-1] == {"action": "decline"}
+    fresh(open=True)                                        # stopped at that question: the page is up all the same
+    post("start", START)
+    for kind in ("access", "publish"):
+        q = until(lambda v: v.get("question", {}).get("kind") == kind)["question"]
+        post("answer", dict(id=q["id"], yes=True))
+    q = until(lambda v: v.get("question", {}).get("kind") == "cover")["question"]
+    assert q["message"].startswith("Change the cover of My road?")
+    post("cancel"); worker.thread.join(10)
+    view = post("status")[1]
+    assert view["state"] == "done" and view["cover"] == "kept" and rotexai.cover is None, view
     # an app with our title that is not ours is left alone
     fresh()
     rotexai.objects.append(dict(name="My road", id="theirs", page="", approved=False))

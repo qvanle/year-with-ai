@@ -50,6 +50,7 @@ export function publishing({ el, button, show, dialog, body }) {
     show(updating ? P.updated : P.done, [
       v.unchanged && el('p', {}, P.same),
       v.cover === false && el('p', {}, P.noCover),
+      v.cover === 'kept' && el('p', {}, P.keptCover),
       el('p', {}, P.onlyYou),
       el('p', {}, out(v.open, P.open, 'go')),
       el('label', { for: 'share-link' }, P.link), link,

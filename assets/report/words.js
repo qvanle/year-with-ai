@@ -405,11 +405,12 @@ export const SHARE = {
     asks: {
       access: 'Before the first time, RotexAI asks you to confirm who may do what there. Yes changes nobody\u2019s rights.',
       publish: 'RotexAI asks you before anything goes live. Only you will be able to open the page.',
+      cover: 'Your page is up. Other people can already read it, so RotexAI asks before its cover changes. No keeps the old cover.',
       project: 'Your account has no room for a new project. Pick one of yours. Everyone in it will be able to open your page.',
     },
     useIt: 'Use this one', done: 'Your page is on RotexAI', updated: 'Your page is updated', same: 'Nothing had changed since the last time.',
     onlyYou: 'So far it is not open to other people. To let people who sign in read it, open RotexAI, find who may open it, choose people who sign in, and save.',
-    open: 'Open RotexAI', link: 'Your link', copy: 'Copy', copied: 'Copied', noCover: 'The page is up, but its cover picture could not be set.',
+    open: 'Open RotexAI', link: 'Your link', copy: 'Copy', copied: 'Copied', noCover: 'The page is up, but its cover picture could not be set.', keptCover: 'The page is up. Its cover stayed as it was.',
     failed: 'Not published', says: 'RotexAI says:', confirm: 'Open RotexAI to say yes',
     why: {
       denied: 'You did not allow it, so nothing was published. Press again when you are ready.',

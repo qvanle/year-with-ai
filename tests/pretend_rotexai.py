@@ -5,6 +5,7 @@ import base64, hashlib, itertools, json, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 QUESTIONS = dict(access="Change access in Year with AI?\nUser:",
+                 cover="Change the cover of My road? Anyone with its link sees the change at once.\nA new picture",
                  publish="Publish to Year with AI? This makes the following live:\n- My road (site, private): v1.0.0, first publish\n"
                          "Rollback and unpublishing stay in the portal.")
 COVER = "catalog_set_app_cover"
@@ -54,6 +55,8 @@ class Pretend:
                 path, data = self.path, self.body()
                 if path == "/_set":
                     pretend.reset(json.loads(data or b"{}")); return self.reply(200, {})
+                if path == "/_open":                         # from now on others read the apps
+                    pretend.mode["open"] = True; return self.reply(200, {})
                 if path == "/register":
                     pretend.registered += 1
                     return self.reply(201, dict(client_id=f"mcp-{next(pretend.number)}"))
@@ -109,7 +112,7 @@ class Pretend:
                     del pretend.asked[number]
                     return waiting[1]
                 try:
-                    with pretend.lock if name != "catalog_publish_app" and name != "catalog_set_access" else threading.Lock():
+                    with pretend.lock if name not in ("catalog_publish_app", "catalog_set_access", COVER) else threading.Lock():
                         value = pretend.tool(name, args, ask)
                     result = dict(content=[dict(type="text", text=json.dumps(value))])
                 except Refuse as e:
@@ -202,10 +205,14 @@ class Pretend:
                 o["approved"] = True
             return dict(changed=True)
         if name == COVER:
-            if mode.get("cover_fails"):
-                raise Refuse("VALIDATION_ERROR", "no")
+            if mode.get("cover_fails") or args.get("image_type") != "image/png":
+                raise Refuse("IMAGE_TYPE", "Upload a PNG, JPEG or WebP image")
+            if mode.get("open"):                            # others read the app already: the person is asked
+                said = ask("cover")
+                if said != "accept":
+                    return dict(changed=False, declined=True, message="The person did not confirm; nothing changed")
             self.cover = args
-            return dict(ok=True)
+            return {k: args[k] for k in ("title", "description", "facts", "kind")}
         ident = args.get("object_id") or args["objects"][0]
         app = next((o for o in self.objects if o["id"] == ident), None)
         if not app:
