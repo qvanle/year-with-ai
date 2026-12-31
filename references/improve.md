@@ -68,7 +68,7 @@ Three to five of the user's **own** messages next to a better version. This make
 - **Choose typical ones, not the worst ones,** from different topics and mostly from the latest period. The aim is to help, not to embarrass.
 - **Be fair:** the message is shown without the chat around it. Say that the AI may have known more at the time.
 - **Don't invent facts.** Use a blank such as "[which page]" where the user would have to fill something in.
-- Keep the user's language and tone. The better version should be at most about three times as long, or nobody will write it.
+- Keep the user's language and tone. The better version should be one to three short sentences, or nobody will write it.
 - Say in a few words what was added: a goal, a limit, a reason or proof.
 - These lines are private. They belong in the user's report, never in this skill or in public.
 
@@ -88,7 +88,7 @@ Offer one to three setup changes that fit the chosen habits. **Only suggest them
 | Clear requests | A rule in `CLAUDE.md`: "If a request has no clear end result, say in one line what you will treat as done, then start." |
 | Planning first | Start larger jobs in plan mode, or a rule: "For changes across several files, show a short plan first." |
 | Asking to understand | A rule: "After a larger change, explain the main decision in three plain sentences." |
-| Staying in control | Permission rules that ask or refuse for releases, deleting and live systems. Test that they also work in the permission mode the user really uses |
+| Staying in control | A short list of `permissions.ask` rules in `settings.json` for deleting and live systems. According to the documentation (December 2026) they still ask in full-access mode. They match the command as written, so also cover any wrapper the user's setup puts in front, and say that they are not a full safety wall |
 | Focus, waiting chats | A rule: "End with one line: what is waiting for me, or that nothing is." |
 | Login keys | A rule: "Never print keys or tokens. If I paste one, tell me to replace it." |
 
