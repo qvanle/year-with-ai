@@ -33,9 +33,15 @@
 
 ## Quick start
 
-Send this to your AI: *"Install this skill for me: https://github.com/qvanle/year-with-ai"*
+Send this to your AI:
 
-Or install it yourself. You need Python 3.9 or newer and git.
+> Install year-with-ai for me from this address: https://year-with-ai.rotexai.com
+
+Or from GitHub, it is the same code:
+
+> Install year-with-ai for me from this address: https://github.com/qvanle/year-with-ai
+
+Or install it yourself. You need Python 3.9 or newer and git. In each command below you can also use `https://year-with-ai.rotexai.com` in place of the GitHub address.
 
 <details>
 <summary>Claude Code</summary>

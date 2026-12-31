@@ -33,9 +33,15 @@
 
 ## Bắt đầu nhanh
 
-Gửi câu này cho AI của bạn: *"Cài giúp tôi skill này: https://github.com/qvanle/year-with-ai"*
+Gửi câu này cho AI của bạn:
 
-Hoặc bạn tự cài. Máy cần có Python 3.9 trở lên và git.
+> Cài giúp tôi bộ year-with-ai ở địa chỉ này: https://year-with-ai.rotexai.com
+
+Hoặc lấy từ GitHub, hai nơi giống hệt nhau:
+
+> Cài giúp tôi bộ year-with-ai ở địa chỉ này: https://github.com/qvanle/year-with-ai
+
+Hoặc bạn tự cài. Máy cần có Python 3.9 trở lên và git. Trong các lệnh dưới đây, bạn có thể dùng `https://year-with-ai.rotexai.com` thay cho địa chỉ GitHub.
 
 <details>
 <summary>Claude Code</summary>
