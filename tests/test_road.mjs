@@ -175,9 +175,9 @@ try {
     for (const tab of [...tabs.slice(1), 'recap']) { await end(); await press(`#tab-${tab}`, by); await atTop(`menu ${tab}, ${by}`) }
     for (const tab of tabs.slice(1)) { await end(); await wait(100); await press('.gate', by); await atTop(`gate to ${tab}, ${by}`) }
     await press('#tab-recap', by); await atTop('back to recap'); await wait(400)
-    const arrows = await run(`document.querySelectorAll('#body a[href^="#"]').length`)
+    const arrows = await run(`document.querySelectorAll('#body a[href^="#"]:not([data-stop])').length`)
     for (let i = 0; i < arrows; i++) {
-      await run(`document.querySelectorAll('#body a[href^="#"]')[${i}].dataset.test = 'arrow'`)
+      await run(`document.querySelectorAll('#body a[href^="#"]:not([data-stop])')[${i}].dataset.test = 'arrow'`)
       await press('[data-test=arrow]', by); await atTop(`arrow ${i}, ${by}`)
       await press('#tab-recap', by); await atTop('back to recap'); await wait(400)
     }

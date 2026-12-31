@@ -117,7 +117,7 @@ try {
       if (tab === 'wisdom') assert.equal(await run(`[...document.querySelectorAll('.lesson-stop')].filter(l => l.querySelectorAll('.steps-list li').length === 3 && l.querySelector('.bubble.good') && l.querySelector('.paste button')).length`), 3, where)
       // The box of a day stands clear of its square and reads as rows, not as one sentence.
       if (tab === 'journey') {
-        const seen = await run(`(() => { const m = [...document.querySelectorAll('[data-chart=calendar] .hit')].find(e => e.getAttribute('aria-label').includes(',')); m.scrollIntoView({ block: 'center', behavior: 'instant' }); m.dispatchEvent(new MouseEvent('click', { bubbles: true })); const t = document.getElementById('tip').getBoundingClientRect(), r = m.getBoundingClientRect(); return [!!document.querySelector('#tip .tip-row b'), t.bottom <= r.top || t.top >= r.bottom, t.left >= 0 && t.right <= innerWidth, m.classList.contains('held')] })()`)
+        const seen = await run(`(() => { const m = [...document.querySelectorAll('[data-chart=calendar] .hit')].find(e => /: .*\\d/.test(e.getAttribute('aria-label'))); m.scrollIntoView({ block: 'center', behavior: 'instant' }); m.dispatchEvent(new MouseEvent('click', { bubbles: true })); const t = document.getElementById('tip').getBoundingClientRect(), r = m.getBoundingClientRect(); return [!!document.querySelector('#tip .tip-row b'), t.bottom <= r.top || t.top >= r.bottom, t.left >= 0 && t.right <= innerWidth, m.classList.contains('held')] })()`)
         assert.deepEqual(seen, [true, true, true, true], `the box of a day, ${where}`)
         await run(`scrollTo(0, 0); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`)
       }

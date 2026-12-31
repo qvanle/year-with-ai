@@ -325,7 +325,7 @@ export const TEXT = {
   habitNow: (id, first, value) => first == null ? `${value} ${unit(value, UNITS[id])}` : `at the start ${first}, now ${value} ${unit(value, UNITS[id])}`,
   habitRow: (name, points, said) => `${name}: ${points ? `${points}. ` : ''}${said}.`,
   side: (measure, v, percent) => `${measure}: ${v}${percent ? ' of 100 messages' : ''}`,
-  letter: (code, way) => `${code}, ${way.name}: ${inside(way.means)}`,
+  letter: way => `${way.name}: ${inside(way.means)}`,
   todayIs: m => `Today: ${num(m.today)} of ${num(m.of)} ${m.what}`,
   oneThing: (title, step) => `If you do only one thing: ${inside(title)}. ${step}`,
   sparks: (value, all) => `${num(value)} of the year\'s ${num(all)} chats did this.`,

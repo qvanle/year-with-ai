@@ -155,7 +155,7 @@ try {
   let width = 390
   errors = []
   await refusal(() => {}, 'see www.acme.com', 'Your cover title holds a web address. Change the title.')
-  await refusal(s => s.goals[1].title = 'Read www.acme.com', null, 'Goal 2 holds a web address. Ask your AI to change it.')
+  await refusal(s => s.lessons[1].title = 'Read www.acme.com', null, 'Lesson 2 holds a web address. Ask your AI to change it.')
   await shot('8-refused-day-390')
   assert.deepEqual(errors.filter(e => !e.includes('422')), [])
   console.log('share page: all checks passed')

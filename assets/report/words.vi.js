@@ -315,7 +315,7 @@ export const TEXT = {
   habitNow: (id, first, value) => first == null ? `${value} ${UNITS[id]}` : `lúc đầu ${first}, nay ${value} ${UNITS[id]}`,
   habitRow: (name, points, said) => `${name}: ${points ? `${points}. ` : ''}${said}.`,
   side: (measure, v, percent) => `${measure}: ${num(v)}${percent ? ' trong 100 tin nhắn' : ''}`,
-  letter: (code, way) => `${code}, ${way.name}: ${inside(way.means)}`,
+  letter: way => `${way.name}: ${inside(way.means)}`,
   todayIs: m => `Hôm nay: ${num(m.today)} trong ${num(m.of)} ${m.what}`,
   oneThing: (title, step) => `Nếu chỉ làm một việc: ${inside(title)}. ${step}`,
   sparks: (value, all) => `Cả năm có ${num(value)} trên ${num(all)} cuộc trò chuyện làm như vậy.`,

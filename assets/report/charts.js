@@ -644,7 +644,7 @@ function kind(t) {
       : [empty('type')]
   return chartSection('kind', { family: type && FAMILIES[type.family].name, about: type && FAMILIES[type.family].about, first: t.first_steps, name: type && type.name }, L.who,
     $('div', { class: 'kind' }, emblem(type ? t.code : null), $('div', {}, words)),
-    type && $('ul', { class: 'letters' }, [...t.code].map((l, i) => $('li', {}, $('b', { 'aria-hidden': 'true' }, l), $('span', {}, T.letter(l, Object.values(SIDES)[i].ways[l]))))))
+    type && $('ul', { class: 'letters' }, [...t.code].map((l, i) => $('li', {}, $('b', { 'aria-hidden': 'true' }, l), $('span', {}, T.letter(Object.values(SIDES)[i].ways[l]))))))
 }
 
 // Where the line is in the middle: the way on the left, the way on the right, and the value at the far right.
@@ -804,7 +804,7 @@ function lesson(x, i) {
     (x.weak || x.better) && $('div', { class: 'bubbles' }, x.weak && $('div', { class: 'bubble weak' }, $('h4', {}, L.instead), $('p', {}, x.weak)), x.better && $('div', { class: 'bubble good' }, $('h4', {}, L.write), $('p', {}, x.better))),
     x.say && part(L.paste, paste(x.say)),
     m && $('ul', { class: 'pictured bars goal' }, bar(T.todayIs(m), m.today / all, 'was'), bar(T.goalIs(m), m.goal / all, 'is')),
-    x.check && part(L.check, $('p', {}, x.check)))
+    x.check && $('p', { class: 'check' }, L.check, ' ', x.check))
 }
 function wisdom(d, s) {
   const lessons = s.lessons || [], first = lessons[0]

@@ -190,7 +190,7 @@ svg text.goalname{font-size:16px;font-weight:700}
 .concl{max-width:36em;margin-top:22px;padding-left:16px;border-left:3px solid var(--accent);text-align:left;font-size:16px;line-height:1.55;color:var(--text)}
 .concl p{margin:0}.concl-label{font-size:14px;font-weight:800;color:var(--accent)}.concl .named-part{margin-top:8px}
 .concl.big{max-width:38em;font-size:18px}.concl.big h3{margin:4px 0 8px;font-size:clamp(22px,2.6vw,28px);line-height:1.3;letter-spacing:-.02em;text-wrap:balance}.concl.big.one{font-size:20px;font-weight:700}
-.sunrise>.concl{margin-inline:auto}.allinall .concl{margin:0 auto}
+.sunrise>.explain,.whois>.explain{margin-inline:auto}.sunrise>.concl{margin-inline:auto}.allinall .concl{margin:0 auto}
 .named-part{margin-top:16px}.named-part h4{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--text-2)}.named-part p{margin:0;max-width:36em;font-size:16px;line-height:1.55}
 .centred{text-align:center;margin-inline:auto}
 /* numbers with their nouns */
@@ -221,7 +221,7 @@ svg text.goalname{font-size:16px;font-weight:700}
 /* changes of the way of working, and lessons */
 .flagnum{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--focus);border-radius:50%;font-size:14px;font-weight:800;vertical-align:middle}
 .turns{list-style:none;max-width:38em;margin:28px 0 0;padding:0}.turns li{display:flex;gap:14px}.turns li+li{margin-top:34px}.turns h3{margin:2px 0 4px}.turns p{margin:0;line-height:1.55}
-.lesson-stop,.moment .story{max-width:36em}.lesson-stop h2{display:flex;align-items:flex-start;gap:12px}
+.lesson-stop,.moment .story{max-width:36em}.check{margin:16px 0 0;font-size:16px}.lesson-stop h2{display:flex;align-items:flex-start;gap:12px}
 .steps-list{margin:0;padding-left:22px;font-size:16px;line-height:1.55}.steps-list li+li{margin-top:8px}
 .bubbles{display:grid;gap:16px;margin-top:22px}.bubble{padding:14px 18px;border-radius:18px 18px 18px 4px;border:1.5px solid var(--quiet)}.bubble h4{margin:0 0 4px;font-size:14px;color:var(--text-2)}.bubble p{margin:0;line-height:1.5}
 .bubble.good{border:2.5px solid var(--accent);border-radius:18px 18px 4px 18px;font-weight:600}.bubble.good h4{color:var(--accent)}
