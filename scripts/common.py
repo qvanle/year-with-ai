@@ -37,12 +37,17 @@ def expand(patterns):
                 out.append(x)
     return out
 
+# A name such as password or token, then = or : and a value.
+KEY_VALUE = re.compile(r"(?i)\b([\w\-]*(?:password|passwd|secret|token|api_?key)[\w\-]*\s*[=:]\s*)[\"']?([^\s\"',;]{6,})")
 SECRETS = [
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(-----END [A-Z ]*PRIVATE KEY-----|$)", re.S), "<R>"),
     (re.compile(r"\{[^{}]*\"(access|refresh|id)_token\".*?(\}|$)", re.S), "<R>"),
     (re.compile(r"eyJ[\w\-.]+"), "<R>"),
     (re.compile(r"\b(sk|ghp|gho|github_pat|glpat|xox[abp])[-_][\w\-]{8,}"), "<R>"),
-    (re.compile(r"(?i)\b([\w\-]*(?:password|passwd|secret|token|api_?key)[\w\-]*\s*[=:]\s*)[\"']?[^\s\"',;]{6,}"), r"\1<R>"),
+    (KEY_VALUE, r"\1<R>"),
+    (re.compile(r"(?i)\b((?:password|passwd|passcode)\s+is\s+)[\"']?(?=[^\s\"',;]*\d)[^\s\"',;]{6,}"), r"\1<R>"),
+    (re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"), "<R>"),
+    (re.compile(r"\b(AIza[\w\-]{20,}|npm_[A-Za-z0-9]{20,})"), "<R>"),
     (re.compile(r"(?i)(://[^/\s:@]+:)[^@\s]+@"), r"\1<R>@"),
     (re.compile(r"[A-Za-z0-9_\-]{28,}"), "<R>"),
 ]

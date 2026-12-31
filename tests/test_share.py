@@ -1,5 +1,5 @@
 """Sharing (T-9 to T-12), on invented data. Usage: python3 test_share.py"""
-import copy, glob, http.client, json, os, re, shutil, sys, tempfile, threading
+import collections, copy, glob, http.client, json, os, re, shutil, sys, tempfile, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ["YEAR_WITH_AI_DATA"] = tempfile.mkdtemp()
@@ -11,8 +11,10 @@ with open(os.environ["GIT_CONFIG_GLOBAL"], "w") as f:
     f.write("[user]\n\tname = Ada Vexworth\n\temail = avex99@zebra.example\n")
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "scripts")]
 sys.dont_write_bytecode = True
+from common import write_rows
 from make_sample import KEY, MARKERS, make
 import journey, serve, share
+share.full_name = lambda: "Orla Penhallow"     # never the real account's name
 
 Y = f"{DATA}/2026"
 ASK = dict(stumbles=True, leave_out=[], title="My road", facts=["days_on", "longest_walk", "chats"])
@@ -67,6 +69,7 @@ def links():
     assert not {"gap", "next"} & set(s["conclusion"]) and "wisdom" not in s["findings"]
 
     tied = json.loads(json.dumps(FALLS))
+    tied["lessons"][0]["about"] = tied["goals"][0]["about"] = ["s1"]    # says s1, reads like s2
     tied["turns"][0]["about"] = ["s1"]
     tied["lessons"][1]["about"] = ["s2"]
     tied["goals"][1]["about"] = ["s1", "s2"]
@@ -101,6 +104,137 @@ def own_name():
         shutil.rmtree(f"{Y}/share"); refused(dict(FALLS, headline="Quillby did it."))
     finally:
         os.environ["PATH"] = path
+
+def build(days, commits={}):
+    """A year with exactly these messages and saved changes on these days."""
+    shutil.rmtree(DATA); os.makedirs(Y)
+    by = collections.defaultdict(list)
+    for d, n in days.items():
+        by[d[:7]] += [dict(key=f"{d}-{i}", time=f"{d}T23:{i % 60:02}:00", tool="codex", source="app", chat=d, project="pp", text="x",
+                           words=1, mode=None, sees_stops=True, had_key=False, skip="") for i in range(n)]
+    for m, r in by.items():
+        write_rows(f"{DATA}/archive/{m}/messages.jsonl.gz", r)
+    months = {}
+    for d, n in commits.items():
+        m = months.setdefault(d[:7], dict(commits=0, active_days=0, code_added=0, code_removed=0, tests_added=0, features=0,
+                                          fix_pct=0.0, undo_pct=0.0, with_tests_pct=0.0, code_commits=0, top_repos=[]))
+        m["commits"] += n; m["code_commits"] += n; m["active_days"] += 1; m["code_added"] += 40 * n
+    if commits:
+        save("code.json", dict(year=2026, months=months, weeks={}, days=commits))
+    return share.shared_facts(journey.journey(2026))
+
+def one_day_counts():
+    """H1: no count of one day can be read or worked out."""
+    d = build({"2026-01-05": 3, "2026-01-06": 4, "2026-02-10": 37})
+    assert d["messages"] == 7 == sum(m["messages"] for m in d["months"]) == sum(d["hours"]) and d["chats"] == 2, d
+    assert [s["value"] for s in d["type"]["sides"] if s["id"] == "sky"] == [100.0]
+    d = build({"2026-03-02": 23}, {"2026-03-03": 11})
+    row = d["months"][0]; assert not any(row[k] for k in ("messages", "code", "commits", "features")) and not d["messages"], row
+    assert d["craft"] == [dict(period="Q1", per_active_day=None, with_tests_pct=None, fix_pct=None, undo_pct=None)]
+    d = build({"2026-01-05": 3}, {"2026-01-05": 3, "2026-01-06": 5, "2026-02-10": 9})
+    assert d["craft"][0]["per_active_day"] == 4.0, d["craft"]          # February's one day of 9 is not in it
+    d = build({"2026-01-05": 3}, {"2026-01-05": 9})
+    assert d["craft"][0]["per_active_day"] is None
+
+def review():
+    """What an independent review got through (H2 to M5, L2, L3)."""
+    shutil.rmtree(DATA); make(DATA, "full", "MCHB"); save("journey.json", journey.journey(2026))
+    projects = ["acme-webshop", "\u0111\u1eb7t-l\u1ecbch", "shop2go", "test", "docs", "main", "site", "plan", "work", "notes", "today"]
+    write_rows(f"{DATA}/archive/2026-01/events.jsonl.gz", [dict(project=p) for p in projects])
+    share.CONFIG["author"] = "zorblatt"
+    body = "a1B2" * 9
+    leaks = {"a login key": ["ghp_ a1B2a1B2 a1B2a1B2 a1B2a1B2 a1B2a1B2 a1B2", "ghp_a1B2\u034fa1B2\u034fa1B2", "ghp_\ufe0fa1B2a1B2a1",
+                 "ghp_\u3164" + body[:30], "\u0261hp_" + body[:20], "AKIAIOSFODNN7EXAMPLE", "The password is hunter2hunter2.",
+                 "Value: cGFzc3dvcmQ6aHVudGVyMg==", "AIza" + body, "npm_" + body, "token: abc123def"],
+        "a project name": ["The acme shop went live.", "Both client-zebras went live.", "The client -- zebra site.", "GardenApp went live.",
+                 "The g\u0430rden site.", "The dat lich app went live.", "The shop 2 go app."],
+        "a word with letters of two alphabets": ["The g\u0430rden grew."],
+        "an e-mail address": ["Write to zoe at zebra dot com."],
+        "a web address": ["See acme-shop.shop today.", "zebrafirm.tech is live.", "zebra\u3002com", "acme.booking.com is up."],
+        "a path or file name": ["Look at invoice_acme.png now.", "PaymentView.swift was long.", "The src/payments folder.",
+                 "Open clients\\zebra today.", "Call 0912/345/678."],
+        "a phone or other long number": ["Call 8491-23-45 6789-01-02.", "Call 912 345 678."],
+        "your own name": ["Zorblatt did it.", "Penhallow did it."]}
+    for what, lines in leaks.items():
+        for text in lines:
+            e = refused(dict(FALLS, headline=text))
+            assert what in [h["what"] for h in e.hits], (text, e.hits)
+    fine = ["Ask for proof and/or a test.", "Support was 24/7 that week.", "The release was on 18/05/2026.", "The site uses Node.js now.",
+            "Next.js and Vue.js were new.", "A .NET service was added.", "It went from 6/17 to done.", "About 1,200,000 lines were removed.",
+            "There were 12 345 678 rows.", "Sales ran 2025-2026.", "The years 2025 2026 were busy.", "Work ran 09:00-17:00 most days.",
+            "Read the e.g. and i.e. notes.", "Socket.io was tried.", "Booking.com was the model.", "The box ran ASP.NET Core.",
+            "The token: expired after a day.", "The secret = patience and review.", "Plan A/B/C were compared.",
+            "Read/write/delete rights were split.", "The .env file stayed private.", "Use README.md for notes.",
+            "Sign-up/sign-in/sign-out were built.", "The work took 100 000 000 steps.", "The traveller ran a test first.",
+            "The docs were updated.", "The main page is fast.", "Claude Code, Codex and Cursor helped."]
+    for text in fine:
+        try:
+            out = made(dict(FALLS, headline=text))
+        except share.Refused as e:
+            raise AssertionError((text, e.hits))
+    assert "docs" in made(dict(FALLS, headline="The docs were updated."))["look"]
+
+    # M3: numbers and dates
+    for bad in (dict(glimmers=[dict(id="g1", title="Ok", chart=dict(kind="count", value=912345678, unit="x"))]),
+                dict(turns=[dict(FALLS["turns"][0], date="8491-23-45")]), dict(turns=[dict(FALLS["turns"][0], week="6789-01-02")]),
+                dict(months=[dict(month="0912-34", text="A.")]), dict(months=[dict(month="2025-01", text="A.")])):
+        shutil.rmtree(f"{Y}/share", ignore_errors=True); refused(dict(FALLS, **bad))
+
+    # H3: the private warning, word for word or partly
+    w = "Replace the zebra payment key that starts with ghp today."
+    out = made(dict(FALLS, private_warning=w, headline=w, carry=[w], lessons=[dict(id="l9", text="Remember the zebra payment key.")]))
+    assert not re.search("payment key", shared("story.json")) and out["see"]["story"]["carry"] == []
+
+    # M1: with stumbles off the person reads what is left; the title is compared too
+    st = dict(FALLS, headline="Payment broke again in 7 chats.", months=[dict(month="2026-05", text="The payment problem returned.")])
+    out = made(st, dict(ASK, stumbles=False))
+    asked = {(x["item"], x["text"]) for x in out["ask"]}
+    assert ("headline", st["headline"]) in asked and ("months 2026-05 text", "The payment problem returned.") in asked, asked
+    assert made(st)["ask"] == []
+    shutil.rmtree(f"{Y}/share")
+    for title in (FALLS["stumbles"][1]["text"], "Short orders"):
+        e = refused(st, dict(ASK, stumbles=False, title=title)); assert e.hits[0]["item"] == "title"
+
+    # L2: a unit of a chart alone removes nothing
+    share_of = dict(kind="share", value=5, of=100, unit="of 100 requests")
+    made(dict(FALLS, stumbles=[dict(id="s1", title="Short", text="Orders were short.", chart=share_of)],
+              lessons=[dict(id="l2", text="Keep rest days.", chart=share_of)]), dict(ASK, stumbles=False))
+    assert [x["id"] for x in json.loads(shared("story.json"))["lessons"]] == ["l2"]
+
+    # the explanation of a conclusion
+    out = made(dict(FALLS, conclusion=dict(good=dict(title="Proof", text="Good.", explain="Asking for proof finds faults early."))))
+    assert out["see"]["story"]["conclusion"]["good"]["explain"]
+    shutil.rmtree(f"{Y}/share")
+    for explain, what in (("one " * 13, "words that are too long"), ("Ask Zorblatt.", "your own name")):
+        e = refused(dict(FALLS, conclusion=dict(good=dict(text="Good.", explain=explain))))
+        assert what in [h["what"] for h in e.hits], e.hits
+
+    # L3: a link out of the data folder is not read
+    out_side = DATA + "-out.json"
+    with open(out_side, "w") as f:
+        json.dump(FALLS, f)
+    os.remove(f"{Y}/story.json"); os.symlink(out_side, f"{Y}/story.json")
+    try:
+        share.share(2026, ASK); raise AssertionError("accepted")
+    except share.Refused as e:
+        assert "out of the data folder" in str(e)
+    server = serve.make_server(2026, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
+    c = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10); c.request("GET", "/story.json")
+    assert c.getresponse().status == 404
+    c.close(); server.shutdown(); server.server_close(); os.remove(out_side); os.remove(f"{Y}/story.json")
+
+    # L1: shares at the same time all succeed
+    save("story.json", FALLS); errors = []
+    def go():
+        try:
+            share.share(2026, ASK)
+        except Exception as e:
+            errors.append(e)
+    for _ in range(10):
+        threads = [threading.Thread(target=go) for _ in range(4)]
+        [t.start() for t in threads]; [t.join() for t in threads]
+    assert not errors, errors[:2]
+    share.CONFIG["author"] = ""
 
 def page(sample):
     """The files of the page are those its own files load."""
@@ -295,16 +429,13 @@ def main():
     assert status == 200 and answer["ok"] and answer["folder"] == f"{Y}/share" and set(answer["see"]) == {"data", "story"}, data[:300]
     server.shutdown(); server.server_close()
 
-    # other kinds of history; one walked day gives away no count
+    # other kinds of history; hours of the week are shared as levels
     for kind in ("short", "nocode"):
         shutil.rmtree(DATA); make(DATA, kind); save("journey.json", journey.journey(2026)); made(sample)
-    one = journey.journey(2026); one["road"]["days_on"] = 1
-    for m in one["months"]:
-        m["active_days"] = 1
-    d = share.shared_facts(one)
-    assert d["messages"] == d["chats"] == 0 and not any(d["hours"]) and not any(m["messages"] for m in d["months"])
+    one = journey.journey(2026)
     one["week_hours"] = [[7] * 24] * 7
     assert share.shared_facts(one)["week_hours"] == [[5] * 24] * 7
+    one_day_counts(); review()
     print("share: all checks passed")
 
 if __name__ == "__main__":

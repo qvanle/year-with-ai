@@ -1,9 +1,9 @@
 """Build YYYY/share/, the folder others will see. Everything is written from a list of allowed parts, field by
 field; nothing is copied from the private files and then cleaned. Usage: python3 share.py --year 2027 --ask ask.json
 ask.json: {"stumbles": true|false, "leave_out": [ids], "title": "...", "facts": [3 of FACTS]}"""
-import argparse, datetime as dt, glob, json, math, os, re, shutil, subprocess, sys, tempfile, unicodedata
+import argparse, collections, datetime as dt, glob, json, math, os, re, shutil, subprocess, sys, tempfile, threading, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CONFIG, DATA, SECRETS, read_rows
+from common import CONFIG, DATA, KEY_VALUE, SECRETS, archive, read_rows
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "report")
 # What a file of the page loads: scripts, then style sheets. index.html may hold both, and `src` and <link href>.
@@ -13,7 +13,8 @@ CSS_LOADS = [r"""\burl\(\s*['"]?([^'")]+)""", r"""@import\s+['"]([^'"]+)['"]"""]
 LOADS = {".js": JS_LOADS, ".css": CSS_LOADS,
          ".html": JS_LOADS + CSS_LOADS + [r"""\bsrc\s*=\s*["']([^"']+)["']""", r"""<link\b[^>]*?\bhref\s*=\s*["']([^"']+)["']"""]}
 WORKER = "// A static page: the files in public/ are all of it.\n"
-MAX_FILES, MAX_BYTES = 500, 5 * 1024 * 1024
+MAX_FILES, MAX_BYTES, MAX_CHART, PAUSE = 500, 5 * 1024 * 1024, 10**6, 15 * 60
+LOCK = threading.Lock()                                    # one share at a time
 FACTS = ("days_on", "longest_walk", "longest_rest", "chats", "messages", "talk_hours", "features", "commits")
 SIDES = ("begin", "lead", "look", "move", "sky")
 HABITS = ("clear", "proof", "understand", "plan", "wrong", "control", "focus")
@@ -86,20 +87,44 @@ def shared_facts(j):
     days = [(date(d[0], "days"), whole(d[1], "days") + whole(d[2], "days"))
             for d in (fixed(x, 3, "days") for x in rows(j.get("days"), "days", 400))]
     weeks = [(date(w[0], "weeks"), whole(w[1], "weeks")) for w in (fixed(x, 2, "weeks") for x in rows(j.get("weeks"), "weeks", 60))]
-    days_on = whole(road.get("days_on"), "road")
-    one_day = days_on < 2                                  # then every total is the count of a single day
+    days_on, year = whole(road.get("days_on"), "road"), whole(j.get("year"), "year", low=2000, high=2200)
+    # A value of a month is shown only when two days or more carry it, or it would be the count of one day.
+    talked = collections.Counter(d[0][:7] for d in j["days"] if d[1])
+    saved = collections.Counter(d[0][:7] for d in j["days"] if d[2])
     months = []
     for m in rows(j.get("months"), "months", 12):
-        m = obj(m, "months"); active = whole(m.get("active_days"), "months")
-        row = {"month": pattern(m.get("month"), r"\d{4}-\d\d", "months")}
+        m = obj(m, "months"); month = pattern(m.get("month"), r"\d{4}-\d\d", "months")
+        row = {"month": month}
         for k in ("messages", "code", "removed", "tests", "features", "commits"):
-            v = whole(m.get(k), "months"); row[k] = 0 if active < 2 else v
-        months.append(dict(row, active_days=active))
+            v = whole(m.get(k), "months"); row[k] = v if (talked if k == "messages" else saved)[month] >= 2 else 0
+        months.append(dict(row, active_days=whole(m.get("active_days"), "months")))
+    # Totals must not say more than the shown months, or the rest could be worked out by taking away.
+    hours = [whole(h, "hours") for h in rows(j.get("hours"), "hours", 24)]
+    totals = dict(messages=whole(j.get("messages"), "messages"), chats=whole(j.get("chats"), "chats"),
+                  talk_hours=number(j.get("talk_hours"), "talk_hours"), night_pct=number(j.get("night_pct"), "night_pct", high=100))
+    hidden_month, late = 1 in talked.values(), None
+    if hidden_month:
+        msgs = sorted((m for m in archive(year, "messages") if not m["skip"] and m["time"][:4] == str(year)
+                       and talked[m["time"][:7]] >= 2), key=lambda m: m["time"])
+        times = [dt.datetime.fromisoformat(m["time"]) for m in msgs]
+        hours = [sum(t.hour == h for t in times) for h in range(24)]
+        pauses = [(b - a).total_seconds() for a, b in zip(times, times[1:])]
+        totals = dict(messages=len(msgs), chats=len({(m["tool"], m["chat"]) for m in msgs if m["chat"]}),
+                      talk_hours=round(sum(x for x in pauses if x <= PAUSE) / 3600, 1),
+                      night_pct=round(100 * sum(hours[:6]) / len(msgs), 1) if msgs else 0)
+        late = round(100 * sum(hours[:6] + hours[18:]) / len(msgs), 2) if msgs else None
     craft = None
     if j.get("craft") is not None:
         craft = [dict({"period": choice(obj(c, "craft").get("period"), ("Q1", "Q2", "Q3", "Q4"), "craft")},
                       **{k: number(c.get(k), "craft", none=True) for k in ("per_active_day", "with_tests_pct", "fix_pct", "undo_pct")})
                  for c in rows(j["craft"], "craft", 4)]
+        for c in craft:
+            inside = [m for m in months if (int(m["month"][5:]) - 1) // 3 == int(c["period"][1]) - 1]
+            if sum(saved[m["month"]] for m in inside) < 2:
+                c.update(per_active_day=None, with_tests_pct=None, fix_pct=None, undo_pct=None)
+            elif any(saved[m["month"]] == 1 for m in inside):
+                shown = sum(saved[m["month"]] for m in inside if saved[m["month"]] >= 2)
+                c["per_active_day"] = round(sum(m["commits"] for m in inside) / shown, 1) if shown else None
     habits = []
     for h in rows(j.get("habits"), "habits", 7):
         h = obj(h, "habits")
@@ -118,7 +143,9 @@ def shared_facts(j):
         sides.append(dict(id=choice(s.get("id"), SIDES, "type"), value=number(s.get("value"), "type", none=True),
             line=number(s.get("line"), "type"), letter=choice(s.get("letter"), LETTERS, "type", True),
             close_call=flag(s.get("close_call"), "type"), asked=flag(s.get("asked"), "type")))
-    out = dict(shared=True, year=whole(j.get("year"), "year", low=2000, high=2200),
+        if hidden_month and sides[-1]["id"] == "sky":
+            sides[-1]["value"] = late
+    out = dict(shared=True, year=year,
         level=choice(j.get("level"), ("quick", "full"), "level"), has_code=flag(j.get("has_code"), "has_code"),
         covered=dict(first=date(covered.get("first"), "covered"), last=date(covered.get("last"), "covered"),
                      months=whole(covered.get("months"), "covered", high=12), tools=[]),
@@ -126,9 +153,7 @@ def shared_facts(j):
         road=dict(days_on=days_on, days_total=whole(road.get("days_total"), "road"),
                   longest_walk=stretch(road.get("longest_walk"), "road"), longest_rest=stretch(road.get("longest_rest"), "road"),
                   busiest=dict(date=date(obj(road.get("busiest"), "road").get("date"), "road"))),
-        hours=[0 if one_day else whole(h, "hours") for h in rows(j.get("hours"), "hours", 24)],
-        night_pct=number(j.get("night_pct"), "night_pct", high=100), messages=0 if one_day else whole(j.get("messages"), "messages"),
-        chats=0 if one_day else whole(j.get("chats"), "chats"), talk_hours=0 if one_day else number(j.get("talk_hours"), "talk_hours"),
+        hours=hours, **totals,
         months=months, weeks=[[w, n] for (w, _), n in zip(weeks, levels([v for _, v in weeks]))],
         craft=craft, habits=habits, score=counts(j.get("score"), "score", ("points", "max")),
         quests=counts(j.get("quests"), "quests", ("chats", "done", "mostly", "not_done", "talk", "waiting")),
@@ -149,7 +174,8 @@ PARTS = dict(turns=(("title", "text"), 10), months=(("text",), 12), glimmers=(("
              stumbles=(("title", "text", "lesson"), 8), lessons=(("text",), 8), goals=(("title", "from", "to"), 6))
 CHARTED = ("glimmers", "stumbles", "lessons", "goals")
 LIMITS = dict(headline=200, title=80, text=300, lesson=200, unit=40, questions=200, carry=200, findings=300,
-              conclusion=300, **{"from": 60, "to": 60})
+              conclusion=300, explain=120, **{"from": 60, "to": 60})
+EXPLAIN_WORDS = 12
 
 def story_need(ok, item):
     if not ok:
@@ -163,7 +189,7 @@ def chart(v, item):
     keys = dict(change=("from", "to"), share=("value", "of"), count=("value",))[v["kind"]]
     out = {"kind": v["kind"]}
     for k in keys:
-        story_need(type(v.get(k)) in (int, float) and math.isfinite(v[k]) and abs(v[k]) <= 10**9, item)
+        story_need(type(v.get(k)) in (int, float) and math.isfinite(v[k]) and abs(v[k]) <= MAX_CHART, item)
         out[k] = v[k]
     story_need(v["kind"] != "share" or v["of"] == 100, item)
     out["unit"] = word(v.get("unit", ""), item)
@@ -173,7 +199,13 @@ def about(v, item):
     story_need(isinstance(v, list) and len(v) <= 8 and all(isinstance(i, str) and ID.fullmatch(i) for i in v), item + " (about)")
     return list(v)
 
-def allowed_story(s):
+def real_date(v, years):
+    try:
+        return bool(re.fullmatch(r"\d{4}-\d\d-\d\d", v)) and dt.date.fromisoformat(v).year in years
+    except (TypeError, ValueError):
+        return False
+
+def allowed_story(s, year):
     """The story with only the allowed fields, each of the right type."""
     story_need(isinstance(s, dict), "the top")
     out = {"headline": word(s.get("headline", ""), "headline"), "conclusion": {}, "findings": {}, "private_warning": None}
@@ -184,7 +216,7 @@ def allowed_story(s):
             if x is None:
                 continue
             if part == "conclusion" and isinstance(x, dict):
-                c = {f: word(x[f], f"{part}.{k}") for f in ("title", "text") if f in x}
+                c = {f: word(x[f], f"{part}.{k}") for f in ("title", "text", "explain") if f in x}
                 if x.get("chart") is not None:
                     c["chart"] = chart(x["chart"], f"{part}.{k}")
                 if k != "good" and "about" in x:
@@ -202,14 +234,14 @@ def allowed_story(s):
             story_need(isinstance(x, dict), name)
             row = {}
             if name == "months":
-                story_need(isinstance(x.get("month"), str) and re.fullmatch(r"\d{4}-\d\d", x["month"]), name)
+                story_need(isinstance(x.get("month"), str) and re.fullmatch(rf"{year}-(0[1-9]|1[0-2])", x["month"]), name)
                 row["month"] = x["month"]
             else:
                 story_need(isinstance(x.get("id"), str) and ID.fullmatch(x["id"]) and x["id"] not in seen, name + " (id)")
                 row["id"] = x["id"]; seen.add(x["id"])
             if name == "turns":
                 for k in ("date", "week"):
-                    story_need(isinstance(x.get(k), str) and re.fullmatch(r"\d{4}-\d\d-\d\d", x[k]), name)
+                    story_need(real_date(x.get(k), (year,) if k == "date" else (year - 1, year)), name + " (date)")
                     row[k] = x[k]
             for f in fields:
                 if f in x:
@@ -233,9 +265,34 @@ def linked(story):
 
 # ---- what stays at home ----
 
+# Letters that look like a Latin one, and Latin letters that NFKD does not take apart.
+LOOKALIKE = str.maketrans("đĐøØłŁħĦɡɑıſ" "аеорсухіјѕԁһԛԝкмтнвАВЕКМНОРСТХУІЈЅ" "αοναρικτυχΑΒΕΖΗΙΚΜΝΟΡΤΥΧ",
+                          "dDoOlLhHgaif" "aeopcyxijsdhqwkmthbABEKMHOPCTXYIJS" "aovapiktuxABEZHIKMNOPTYX")
+ALPHABETS = ("LATIN", "CYRILLIC", "GREEK", "ARMENIAN", "CHEROKEE", "COPTIC")
+
+def unseen(c):
+    """Marks and characters that take no room, which can sit inside a word without being seen."""
+    o = ord(c)
+    return (unicodedata.category(c) in ("Mn", "Me", "Cf") or o in (0x34F, 0x3164, 0xFFA0) or 0x115F <= o <= 0x1160
+            or 0x17B4 <= o <= 0x17B5 or 0x180B <= o <= 0x180F or 0xFE00 <= o <= 0xFE0F or 0xE0000 <= o <= 0xE0FFF)
+
+def plain(text):
+    """Without accents, unseen characters and look-alike letters; the case stays."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unseen(c)).translate(LOOKALIKE)
+
 def fold(text):
-    """Lower case without accents or look-alike forms."""
-    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).casefold()
+    return plain(text).casefold()
+
+def split_camel(text):
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", plain(text)).casefold()
+
+def mixed(text):
+    """A word written with letters of two alphabets."""
+    for w in re.findall(r"[^\W\d_]+", unicodedata.normalize("NFC", text)):
+        used = {unicodedata.name(c, "").split(" ")[0] for c in w if c not in "\u00b5\u03bc"}
+        if len(used & set(ALPHABETS)) > 1:
+            return True
+    return False
 
 COMMON = set("a an and are as ask asked at be but by chat chats did do does each for from had has have how i if in into is it its "
              "message messages more my no not of on one or out request requests same so than that the their then this to "
@@ -252,7 +309,7 @@ def texts(x):
     """Every string of a part of the story, except ids, dates and the kind of a chart."""
     if isinstance(x, str):
         return [x]
-    return [s for k, v in x.items() if k not in ("id", "month", "date", "week", "kind", "about") for s in texts(v)] if isinstance(x, dict) else []
+    return [s for k, v in x.items() if k not in ("id", "month", "date", "week", "kind", "about", "unit") for s in texts(v)] if isinstance(x, dict) else []
 
 def holds(a, b, either=True):
     """One says the other word for word. With either=False, only: all of `b` is inside `a`."""
@@ -260,13 +317,16 @@ def holds(a, b, either=True):
     short, long = sorted((a, b), key=len) if either else (b, a)
     return len(short.split()) >= 2 and f" {short} " in f" {long} "
 
-def choose(story, show, leave_out):
+def said(text):
+    """The words of a sentence that can tell what it is about."""
+    return {w.rstrip("s") for w in tokens(text) if len(w) >= 4 and w not in COMMON and not w.isdigit()}
+
+def choose(story, show, leave_out, warning="", title=""):
     """Takes out what the person does not want to show, what came from it, and what repeats it.
     Returns what was dropped and why, and the lessons and goals for the person to compare."""
     known = {x["id"] for name in PARTS for x in story[name] if "id" in x}
     if any(i not in known for i in leave_out):
         raise Refused("leave_out names an id that is not in the story.")
-    named = any(x["about"] for x in linked(story))          # the story says itself what came from a stumble
     unshown = {x["id"] for x in story["stumbles"] if not show or x["id"] in leave_out}
     dropped, hidden, falls, similar = [], [], {}, []
     for name in PARTS:
@@ -299,58 +359,106 @@ def choose(story, show, leave_out):
     for name in ("turns", "lessons", "goals"):
         story[name] = [x for x in story[name] if not came_from(f"{name} {x['id']}", x)]
 
-    def repeats(x, loose, either=True):
-        return any(holds(s, h, either) for s in texts(x) for h in hidden) or (loose and any(runs(s) & fallen for s in texts(x)))
+    secret = runs(warning)                                  # the private warning is never shared, in other fields too
 
+    def warns(x):
+        return any((warning and holds(s, warning)) or runs(s) & secret for s in texts(x))
+
+    def repeats(x, loose, either=True):
+        return warns(x) or any(holds(s, h, either) for s in texts(x) for h in hidden) or (loose and any(runs(s) & fallen for s in texts(x)))
+
+    if repeats(title, True):
+        raise Refused("Nothing was written. Change these words and try again.",
+                      [dict(item="title", line=None, what="it repeats something you are not showing")])
     if repeats(story["headline"], False):
         story["headline"] = ""; gone("headline")
+
+    def keeps(item, x, loose):
+        """A part with its own `about` says itself where it came from; the others get the strict rule."""
+        own = isinstance(x, dict) and "about" in x
+        if repeats(x, loose and not own, not (loose and own)):
+            gone(item, "it came from something you are not showing")
+            return False
+        like = [i for i, r in falls.items() if own and any(runs(s) & r for s in texts(x))]
+        if like:
+            similar.append(dict(item=item, like=", ".join(f"stumbles {i}" for i in like)))
+        return True
+
     for part in ("conclusion", "findings"):
         for k in list(story[part]):
-            always = not show and k in ("gap", "stumbles")
-            if always or repeats(story[part][k], True):
-                del story[part][k]; gone(f"{part} {k}", "stumbles are off" if always else "it came from something you are not showing")
+            if not show and k in ("gap", "stumbles"):
+                del story[part][k]; gone(f"{part} {k}", "stumbles are off")
+            elif not keeps(f"{part} {k}", story[part][k], True):
+                del story[part][k]
     for name in PARTS:
-        keep = []
-        for x in story[name]:
-            loose = name in ("lessons", "goals")
-            item = f"{name} {x.get('id') or x.get('month')}"
-            if repeats(x, loose and not named, not (loose and named)):
-                gone(item, "it came from something you are not showing")
-                continue
-            keep.append(x)
-            like = [i for i, r in falls.items() if loose and named and any(runs(s) & r for s in texts(x))]
-            if like:
-                similar.append(dict(item=item, like=", ".join(f"stumbles {i}" for i in like)))
-        story[name] = keep
+        story[name] = [x for x in story[name] if keeps(f"{name} {x.get('id') or x.get('month')}", x, name in ("lessons", "goals"))]
     for name in ("questions", "carry"):
-        keep = []
-        for i, x in enumerate(story[name], 1):
-            if repeats(x, False):
-                gone(f"{name} {i}")
-            else:
-                keep.append(x)
-        story[name] = keep
+        story[name] = [x for i, x in enumerate(story[name], 1) if keeps(f"{name} {i}", x, False)]
     for x in linked(story):                                 # the links stay at home
         del x["about"]
     if "wisdom" in story["findings"] and isinstance(story["findings"]["wisdom"], dict):
         story["findings"]["wisdom"] = story["findings"]["wisdom"]["text"]
-    return dropped, similar
+
+    ask = []                                                # with stumbles off, the person reads these again
+    if not show:
+        words_of_falls = set().union(*(said(h) for h in hidden)) if hidden else set()
+        for path, text in every_word(dict(story, title=title)):
+            if path[-1] in ("id", "unit"):
+                continue
+            for sentence in re.split(r"(?<=[.?!])\s+", text):
+                if re.search(r"\d", sentence) or said(sentence) & words_of_falls:
+                    ask.append(dict(item=" ".join(path), text=sentence))
+    return dropped, similar, ask
 
 # ---- the check ----
 
+ENDINGS = ("com|net|org|io|dev|app|ai|vn|co|uk|de|fr|jp|info|biz|xyz|me|example|local|internal|test|invalid|shop|tech|cc|online|store|"
+           "site|space|cloud|club|agency|digital|studio|solutions|pro|top|gg|tv|sh|ly|us|ca|au|sg|th|kr|cn|tw|hk|eu|nl|se|es|br|ru|ch")
+FILES = ("env|py|js|mjs|ts|tsx|jsx|json|yaml|yml|md|go|rs|rb|php|java|txt|csv|sql|sh|toml|ini|pem|key|log|pdf|docx?|xlsx?|pptx?|html?|css|db|"
+         "png|jpe?g|gif|svg|webp|zip|tar|gz|swift|kt|vue|cpp|hpp|xml|lock|dart|scala|tf|mp4|mov|apk|ipa|exe|bak")
 PATTERNS = [
-    ("an e-mail address", r"[\w.+-]+@[\w-]+(\.[\w-]+)+"),
-    ("a web address", r"(?i)\b[a-z][a-z0-9+.-]*://|\bwww\.|\blocalhost\b|\]\(|\b(mailto|javascript|data):\S|"
-                      r"\b[a-z0-9-]+\.(com|net|org|io|dev|app|ai|vn|co|uk|de|fr|jp|info|biz|xyz|me|example|local|internal|test|invalid)\b"),
-    ("a path or file name", r"(?<![\w<])(~|\.{1,2})?/[\w.~-]+|[\w.-]+/[\w.-]+/[\w.-]+|[\w-]+/[\w-]+\.\w{1,5}\b|\b[A-Za-z]:\\|\\[\w.-]+\\|"
-                            r"(?<![\w.])\.[a-z][\w-]{2,}|\b[\w-]+\.(env|py|js|mjs|ts|tsx|jsx|json|yaml|yml|md|go|rs|rb|php|java|txt|csv|sql|sh|toml|ini|"
-                            r"pem|key|log|pdf|docx?|xlsx?|html?|css|db)\b"),
+    ("an e-mail address", r"[\w.+-]+@[\w-]+(\.[\w-]+)+|(?i:\b[\w.+-]+\s*(\(at\)|\[at\]|\bat\b)\s*[\w-]+\s*(\(dot\)|\[dot\]|\bdot\b)\s*(" + ENDINGS + r")\b)"),
+    ("a web address", r"(?i)\b[a-z][a-z0-9+.-]*://|\bwww\.|\blocalhost\b|\]\(|\b(mailto|javascript|data):\S|\b[a-z0-9-]+\.(" + ENDINGS + r")\b"),
+    # Three words with slashes are a path only with a dot, a _ or a digit in them: "read/write/delete" is not one.
+    ("a path or file name", r"(?<![\w<])(~|\.{1,2})?/[\w.~-]+|(?<![\w./-])(?=[\w./-]*[._\d])[\w.-]+/[\w.-]+/[\w.-]+|[\w-]+/[\w-]+\.[A-Za-z]\w{0,4}\b|"
+                            r"(?i:\b(src|lib|apps?|docs|tests|scripts|config|assets|public|packages|cmd|pkg|internal|components|pages|home|users|etc|var)/[\w.-]{2,})|"
+                            r"\b[A-Za-z]:\\|\w\\\w|\\[\w.-]+\\|(?<![\w.])\.[a-z][\w-]{2,}|(?i:\b[\w-]+\.(" + FILES + r")\b)"),
     ("an IP address", r"(?<![\d.])(\d{1,3}\.){3}\d{1,3}(?![\d])|(?i:\b([0-9a-f]{1,4}:){3,}[0-9a-f]{0,4}|\b[0-9a-f]{1,4}::[0-9a-f]{0,4})"),
     ("HTML", r"<[A-Za-z!/?]|&#?\w+;"),
 ]
 PATTERNS = [(what, re.compile(rx)) for what, rx in PATTERNS]
+# Names of well-known tools and sites that look like a web address or a file.
+KNOWN = re.compile(r"(?i)(?<![\w./-])((node|next|nuxt|vue|react|express|three|d3|chart|nest|alpine|ember)\.js|socket\.io|booking\.com|"
+                   r"(asp|ado|vb)\.net|\.net|\.env|readme\.md)(?![\w/-]|\.\w)")
 PHONE = re.compile(r"\+?\(?\d(?:[\s().-]{0,2}\d){7,}")
-DATE = re.compile(r"\b\d{4}-\d\d-\d\d\b")
+# Numbers that are not phones: round ones, and large counts of things.
+BIG = re.compile(r"(?<![\d+])[1-9]\d{0,2}(?:(?:[ ,]000){2,}|0{6,})(?![\d ]*\d)|"
+                 r"(?<![\d+])[1-9]\d{0,2}(?:[ ,]\d{3}){2,}(?=\s+(?:rows|lines|steps|records|messages|requests|users|files|tokens|times|items|bytes|events|words|visits)\b)")
+YEARS = re.compile(r"(?<![\d+])(?:19|20)\d\d(?:\s*[-\u2013\u2014]\s*|\s+)(?:19|20)\d\d(?!\d)")
+DATE = re.compile(r"(?<![\d/-])(?:(\d{4})-(\d\d)-(\d\d)|(\d\d?)/(\d\d?)/((?:19|20)\d\d))(?![\d/-])")
+# A key cut into pieces by spaces: looked for only where a word starts with what a key starts with.
+PREFIX = re.compile(r"(?<![A-Za-z0-9])(sk|ghp|gho|github_pat|glpat|xox[abp]|npm|AKIA|ASIA|AIza|eyJ)")
+PIECES = re.compile(r"(sk|ghp|gho|github_pat|glpat|xox[abp]|npm)[-_](?=[\w-]{0,30}\d)[\w-]{8,}|(AKIA|ASIA)(?=[A-Z0-9]{0,15}\d)[A-Z0-9]{16}|"
+                    r"AIza(?=[\w-]{0,30}\d)[\w-]{20,}|eyJ(?=[\w.-]{0,30}\d)[\w.-]{16,}")
+BASE64 = re.compile(r"(?<![\w+/])(?:[A-Za-z0-9+/]{12,}={1,2}|(?=[A-Za-z0-9+/]*\d)(?=[A-Za-z0-9+/]*[a-z])(?=[A-Za-z0-9+/]*[A-Z])[A-Za-z0-9+/]{24,})(?![\w+/=])")
+
+def date_gone(m):
+    """A real date is not a phone number or a path; anything else that looks like one stays."""
+    y, mo, d, a, b, year = m.groups()
+    for trial in ([(y, mo, d)] if y else [(year, b, a), (year, a, b)]):
+        try:
+            dt.date(*map(int, trial)); return " date "
+        except ValueError:
+            pass
+    return m.group(0)
+
+def has_key(text):
+    text = plain(text)
+    for rx, _ in SECRETS:
+        # "The token: expired" is a sentence; a value of a key holds a digit.
+        if any(rx is not KEY_VALUE or re.search(r"\d", m.group(2)) for m in rx.finditer(text)):
+            return True
+    return bool(BASE64.search(text)) or any(PIECES.match(re.sub(r"\s+", "", text[m.start():])) for m in PREFIX.finditer(text))
 
 def names():
     """Every project and repo name the history and code.json know."""
@@ -372,27 +480,59 @@ def git_setting(key):
     except (OSError, ValueError, subprocess.SubprocessError):
         return ""
 
+def full_name():
+    """The name the computer's account carries."""
+    try:
+        import pwd
+        return pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0]
+    except (ImportError, KeyError, OSError):
+        return ""
+
 def own_names():
-    """The person's own name, from the home folder and git. Read for the check only, never written anywhere."""
+    """The person's own name, from the home folder, git, the account and the config. For the check only, never written."""
     found = set()
-    for n in (os.path.basename(os.path.expanduser("~")), git_setting("user.name"), git_setting("user.email").partition("@")[0]):
+    for n in (os.path.basename(os.path.expanduser("~")), git_setting("user.name"), git_setting("user.email").partition("@")[0],
+              full_name(), str(CONFIG.get("author") or "").partition("@")[0]):
         found.update([n] + [p for p in tokens(n) if len(p) >= 4 and not p.isdigit()])
     return [n for n in found if len("".join(tokens(n))) >= 2 and fold(n) != "rotexai"]
 
 def spelled(name):
-    """The name as whole words, with any separators between its letters."""
-    return re.compile(r"(?<![^\W_])" + r"[\W_]{0,3}".join(map(re.escape, "".join(tokens(name)))) + r"(?![^\W_])")
+    """The name as a whole word, with any separators between its letters, also with a plural s."""
+    return re.compile(r"(?<![^\W_])" + r"[\W_]*".join(map(re.escape, "".join(tokens(name)))) + r"s?(?![^\W_])")
+
+# Words that many projects are named after and every tale uses. They are not refused, only pointed out.
+EVERYDAY = COMMON | set((
+    "about account admin agent api app apps assistant auth backend bank blog bot book booking books brand build chat check class client cloud "
+    "code company config contact control core course dashboard data day demo deploy design dev doc docs documentation email engine feedback "
+    "file files final first food frontend game games gateway goal health help home infra landing lesson library list live local login mail "
+    "main manager manifest market metrics mobile money monitor month new news next note notes office old online order orders page pages "
+    "payment payments personal photo plan platform portal private prod product products project projects proof proxy public report reports "
+    "review road sales sample school script scripts search server service shop site staging stats store story student studio support system "
+    "task tasks team template templates test tests time today tool tools track tracker user users utils video web webshop week work worker "
+    "workspace year").split())
 
 def name_patterns():
-    """(patterns for project names of 4 letters or more, the shorter names)."""
-    long, short = [], []
+    """(patterns that refuse, [(name, pattern)] that only point out, names too short to look for)."""
+    hit, look, short = [], [], []
     for n in names():
         letters = "".join(tokens(n))
-        if len(letters) >= 4:
-            long.append(spelled(n))
-        elif letters:
-            short.append(n)
-    return long, short
+        if len(letters) < 4:
+            if letters:
+                short.append(n)
+            continue
+        if letters in EVERYDAY:
+            look.append((n, spelled(n)))
+        else:
+            hit.append(spelled(n))
+        parts = re.findall(r"[^\W_]+", split_camel(n))
+        for part in parts if len(parts) > 1 else []:
+            if len(part) >= 4 and not part.isdigit() and part != "rotexai":
+                rx = re.compile(r"(?<![^\W_])" + re.escape(part) + r"s?(?![^\W_])")
+                if part in EVERYDAY:
+                    look.append((part, rx))
+                else:
+                    hit.append(rx)
+    return hit, look, short
 
 def faults(text, limit, projects, own):
     out = []
@@ -400,15 +540,19 @@ def faults(text, limit, projects, own):
         return ["words that are too long"]
     if any(unicodedata.category(c)[0] == "C" or unicodedata.category(c) in ("Zl", "Zp") for c in text):
         out.append("a control or hidden character")
-    wide = unicodedata.normalize("NFKC", text)
-    if any(rx.search(wide) for rx, _ in SECRETS):
+    if mixed(text):
+        out.append("a word with letters of two alphabets")
+    wide = unicodedata.normalize("NFKC", text).replace("\u3002", ".")
+    if has_key(wide):
         out.append("a login key")
-    out += [what for what, rx in PATTERNS if rx.search(wide)]
-    if PHONE.search(DATE.sub(" ", wide)):
+    clear = DATE.sub(date_gone, KNOWN.sub(" tool ", "".join(c for c in wide if not unseen(c))))
+    out += [what for what, rx in PATTERNS if rx.search(clear)]
+    if PHONE.search(BIG.sub(" many ", YEARS.sub(" years ", clear))):
         out.append("a phone or other long number")
-    if any(rx.search(fold(text)) for rx in projects):
+    forms = (fold(text), split_camel(text))
+    if any(rx.search(f) for rx in projects for f in forms):
         out.append("a project name")
-    if any(rx.search(fold(text)) for rx in own):
+    if any(rx.search(f) for rx in own for f in forms):
         out.append("your own name")
     return out
 
@@ -426,12 +570,15 @@ def every_word(x, item=()):
 
 def check(words, raw):
     """`raw` is the text of story.json, to say which line to change."""
-    projects, short = name_patterns()
+    projects, look, short = name_patterns()
     own = [spelled(n) for n in own_names()]
     lines, hits = raw.splitlines(), []
     for path, text in every_word(words):
         limit = 20 if path[-1] == "id" else LIMITS.get(path[-1]) or LIMITS.get(path[0]) or 300
         found = faults(text, limit, projects, own)
+        if path[-1] == "explain" and len(text.split()) > EXPLAIN_WORDS:
+            found.append("words that are too long")
+        short += [n for n, rx in look if n not in short and (rx.search(fold(text)) or rx.search(split_camel(text)))]
         if not found:
             continue
         forms = [json.dumps(text, ensure_ascii=a) for a in (False, True)]
@@ -445,7 +592,13 @@ def check(words, raw):
 
 # ---- the folder ----
 
-def load(path):
+def inside(path):
+    """A link must not lead out of the data folder."""
+    return os.path.realpath(path).startswith(os.path.realpath(DATA) + os.sep)
+
+def load(path, private=False):
+    if private and os.path.lexists(path) and not inside(path):
+        raise Refused(f"{os.path.basename(path)} leads out of the data folder.")
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
@@ -516,6 +669,10 @@ def write(year_folder, facts, story):
     return target
 
 def share(year, ask):
+    with LOCK:
+        return prepare(year, ask)
+
+def prepare(year, ask):
     """Returns what others will see and what was left out, or raises Refused with nothing written."""
     year = int(year); folder = os.path.join(DATA, str(year))
     if not isinstance(ask, dict) or type(ask.get("stumbles")) is not bool:
@@ -529,14 +686,15 @@ def share(year, ask):
     if not (isinstance(picked, list) and len(picked) == 3 and all(isinstance(k, str) and k in FACTS for k in picked) and len(set(picked)) == 3):
         raise Refused("Pick three different numbers for the cover: " + ", ".join(FACTS))
 
-    facts = shared_facts(load(os.path.join(folder, "journey.json")))
+    facts = shared_facts(load(os.path.join(folder, "journey.json"), True))
     path = os.path.join(folder, "story.json")
-    private = load(path)
-    story = allowed_story(private)
+    private = load(path, True)
+    story = allowed_story(private, facts["year"])
     with open(path, encoding="utf-8") as f:
         raw = f.read()
-    dropped, similar = choose(story, ask["stumbles"], set(leave_out))
-    if private.get("private_warning"):
+    warning = private.get("private_warning")
+    dropped, similar, again = choose(story, ask["stumbles"], set(leave_out), warning if isinstance(warning, str) else "", title)
+    if warning:
         dropped.append(dict(item="private warning", why="it is never shared"))
     short = check(dict(story, title=title), raw)
 
@@ -547,7 +705,7 @@ def share(year, ask):
     facts["stumbles_shown"] = ask["stumbles"]
     facts["cover"] = dict(title=title, facts=[dict(key=k, value=value(k)) for k in picked])
     target = write(folder, facts, story)
-    return dict(ok=True, folder=target, see=dict(data=facts, story=story), left_out=dropped, similar=similar, hits=[], look=short)
+    return dict(ok=True, folder=target, see=dict(data=facts, story=story), left_out=dropped, similar=similar, ask=again, hits=[], look=short)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True); ap.add_argument("--ask", required=True)
@@ -561,8 +719,10 @@ def main():
         print("  left out:", x["item"], "-", x["why"])
     for x in out["similar"]:
         print("  compare:", x["item"], "with", x["like"])
+    for x in out["ask"]:
+        print("  does this still tell a stumble?", x["item"], "-", x["text"])
     if out["look"]:
-        print("  short names to look for yourself:", ", ".join(out["look"]))
+        print("  names to look for yourself:", ", ".join(out["look"]))
 
 if __name__ == "__main__":
     main()

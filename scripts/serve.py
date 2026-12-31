@@ -3,7 +3,7 @@ import argparse, hmac, json, os, secrets, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA
-from share import Refused, share
+from share import Refused, inside, share
 
 MAX_BODY = 5 * 1024 * 1024
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "report")
@@ -20,7 +20,10 @@ def make_server(year, port):
         def __init__(self, *a, **k):
             super().__init__(*a, directory=SITE, **k)
         def translate_path(self, path):
-            return files.get(path.split("?")[0]) or super().translate_path(path)
+            mine = files.get(path.split("?")[0])
+            if mine:
+                return mine if inside(mine) else os.devnull + "/no"     # a link out of the data folder is not served
+            return super().translate_path(path)
         def send_head(self):
             # Another website could point its own name at this computer to read the report; refuse unknown names.
             if self.headers.get("Host") not in hosts:
