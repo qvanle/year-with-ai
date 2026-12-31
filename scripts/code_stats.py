@@ -69,7 +69,8 @@ def main():
     moved = lambda c: sum(n for x, n in c["k"].items() if not x.startswith("files"))
     big = [dict(day=c["day"], repo=c["repo"], added=c["k"]["code"] + c["k"]["test"], removed=c["k"]["-code"] + c["k"]["-test"],
                 subject=c["subject"][:110]) for c in sorted(commits.values(), key=moved, reverse=True)[:25]]
-    out = dict(year=y, months=table, weeks=dict(sorted(weeks.items())), biggest_changes=big,
+    out = dict(year=y, months=table, weeks=dict(sorted(weeks.items())),
+               days=dict(sorted(collections.Counter(c["day"] for c in commits.values()).items())), biggest_changes=big,
                first_commit_of_repo=dict(sorted(first.items(), key=lambda t: t[1])))
     os.makedirs(f"{DATA}/{y}", mode=0o700, exist_ok=True); json.dump(out, open(f"{DATA}/{y}/code.json", "w"), indent=1)
     for m, r in table.items():

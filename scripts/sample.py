@@ -1,14 +1,31 @@
 """Build small, blind files for the judges.
-Usage: python3 sample.py --year 2027 [--split 2027-07-01] [--per-period 200] [--chats 90] [--batches 3]"""
+Usage: python3 sample.py --year 2027 [--split 2027-07-01] [--per-period 200] [--chats 90] [--batches 3]
+       python3 sample.py --year 2027 --quick      (60 messages for a quick journey)"""
 import argparse, csv, json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA, archive, read_csv
+
+def quick(year):
+    y = f"{DATA}/{year}"; os.makedirs(y, mode=0o700, exist_ok=True)
+    if os.path.exists(f"{y}/marks-quick.csv"):
+        sys.exit(f"{y}/marks-quick.csv already exists. Move it away first, so old marks are never mixed with a new sample.")
+    msgs = [m for m in archive(year, "messages") if m["words"] >= 4 and not m["skip"]]
+    pick = random.Random(year).sample(msgs, min(60, len(msgs))); ids = [f"q{i:03d}" for i in range(1, len(pick) + 1)]
+    with open(f"{y}/quick.tsv", "w", encoding="utf-8") as f:
+        f.write("".join(f"{i}\t{m['text'][:220]}\n" for i, m in zip(ids, pick)))
+    with open(f"{y}/quick-key.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f); w.writerow(["id", "date", "message"]); w.writerows([i, m["time"][:10], m["text"][:220]] for i, m in zip(ids, pick))
+    for name in ("quick.tsv", "quick-key.csv"):
+        os.chmod(f"{y}/{name}", 0o600)
+    print("messages", len(pick), "->", f"{y}/quick.tsv")
 
 def main():
     ap = argparse.ArgumentParser(); a = ap.add_argument
     a("--year", type=int, required=True); a("--split", action="append", help="first day of a new period; may repeat")
     a("--per-period", type=int, default=200); a("--chats", type=int, default=90); a("--batches", type=int, default=3)
-    a("--anchors", type=int, default=60); a("--out"); o = ap.parse_args()
+    a("--anchors", type=int, default=60); a("--out"); a("--quick", action="store_true"); o = ap.parse_args()
+    if o.quick:
+        return quick(o.year)
     out = o.out or f"{DATA}/{o.year}/judging"; os.makedirs(out, mode=0o700, exist_ok=True)
     if any(f.startswith("lab_") for f in os.listdir(out)):
         sys.exit(f"{out} already holds marks. Use --out for a new folder, so old marks are never mixed with a new sample.")

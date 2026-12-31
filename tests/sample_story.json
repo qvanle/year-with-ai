@@ -1,0 +1,163 @@
+{
+ "headline": "The traveller walked 186 days and learned to ask for proof before saying yes.",
+ "private_warning": null,
+ "turns": [
+  {
+   "id": "t1",
+   "date": "2026-03-04",
+   "week": "2026-03-02",
+   "title": "The long rebuild",
+   "text": "40 of 100 changes in March removed old code. My reading: the first version had become hard to change."
+  },
+  {
+   "id": "t2",
+   "date": "2026-05-18",
+   "week": "2026-05-18",
+   "title": "The first gate opens",
+   "text": "The booking site went live after 96 saved changes that month."
+  },
+  {
+   "id": "t3",
+   "date": "2026-07-09",
+   "week": "2026-07-06",
+   "title": "Plans before building",
+   "text": "From July, 12 of 100 messages asked for a plan, up from 4. My reading: the rebuild made guessing costly."
+  },
+  {
+   "id": "t4",
+   "date": "2026-09-21",
+   "week": "2026-09-21",
+   "title": "Proof at the door",
+   "text": "Requests for a test rose from 6 to 17 of 100 messages."
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-01",
+   "text": "The first page of a small booking site, with 6 saved changes in 4 days."
+  },
+  {
+   "month": "2026-02",
+   "text": "Sign-up and sign-in were built, with 18 tests."
+  },
+  {
+   "month": "2026-03",
+   "text": "A large rebuild started, and 40 of 100 changes removed old code."
+  },
+  {
+   "month": "2026-04",
+   "text": "Online payment was added, with 27 tests."
+  },
+  {
+   "month": "2026-05",
+   "text": "The booking site went live after 96 saved changes."
+  },
+  {
+   "month": "2026-06",
+   "text": "A quiet month with 7 days on the road and small fixes."
+  },
+  {
+   "month": "2026-07",
+   "text": "An admin page was built in 12 chats."
+  },
+  {
+   "month": "2026-08",
+   "text": "Rest and reading: 5 days, mostly questions."
+  },
+  {
+   "month": "2026-09",
+   "text": "Email reminders were added, with 15 tests."
+  },
+  {
+   "month": "2026-10",
+   "text": "A second small site was started and finished in 19 days."
+  },
+  {
+   "month": "2026-11",
+   "text": "Most work was repair: 34 of 100 changes fixed something."
+  },
+  {
+   "month": "2026-12",
+   "text": "Notes for next year were written, and 3 old parts were removed."
+  }
+ ],
+ "glimmers": [
+  {
+   "id": "g1",
+   "title": "Asked for proof",
+   "text": "In 48 chats the traveller asked for a test before moving on."
+  },
+  {
+   "id": "g2",
+   "title": "Stopped a wrong turn",
+   "text": "The traveller stopped the AI 31 times when it went the wrong way."
+  },
+  {
+   "id": "g3",
+   "title": "Asked why",
+   "text": "18 of 100 messages asked how something works."
+  },
+  {
+   "id": "g4",
+   "title": "Rested",
+   "text": "The longest rest was 9 days, and work went on well after it."
+  }
+ ],
+ "stumbles": [
+  {
+   "id": "s1",
+   "title": "The same broken bridge",
+   "text": "7 chats came back to the same payment problem.",
+   "lesson": "Ask for the cause before asking for a fix."
+  },
+  {
+   "id": "s2",
+   "title": "Short orders",
+   "text": "71 of 100 requests did not say what done means.",
+   "lesson": "End each request with the result you expect."
+  },
+  {
+   "id": "s3",
+   "title": "Late on the road",
+   "text": "28 of 100 messages came after midnight in May.",
+   "lesson": "Leave the last check for the morning."
+  }
+ ],
+ "lessons": [
+  {
+   "id": "l1",
+   "text": "Say what done means. 29 of 100 requests did, and the rest often needed a second try."
+  },
+  {
+   "id": "l2",
+   "text": "Ask for proof. Problems came back in 3 chats after October, down from 11 before."
+  },
+  {
+   "id": "l3",
+   "text": "Keep rest days. The 5 days of August were followed by the month with 15 new tests."
+  }
+ ],
+ "questions": [
+  "What was the last thing you were sure about and did not check?",
+  "Which problem came back, and what did you not ask the first time?",
+  "What would you like to understand, not only finish?"
+ ],
+ "goals": [
+  {
+   "id": "o1",
+   "title": "Say what done means",
+   "from": "29 of 100 requests",
+   "to": "40 of 100 requests"
+  },
+  {
+   "id": "o2",
+   "title": "Plan first",
+   "from": "12 of 100 messages",
+   "to": "15 of 100 messages"
+  }
+ ],
+ "carry": [
+  "It is done when I can do this: ... Do not change anything else.",
+  "Show me how you know it works: what you ran and what came out."
+ ]
+}

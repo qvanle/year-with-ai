@@ -1,0 +1,54 @@
+// The fixed words and the invented story. Usage: node tests/test_words.mjs
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+
+const root = new URL('..', import.meta.url), read = p => readFileSync(new URL(p, root), 'utf8')
+const w = await import('data:text/javascript,' + encodeURIComponent(read('assets/report/words.js')))
+const filled = (o, keys) => keys.forEach(k => assert.ok(typeof o[k] === 'string' && o[k].trim(), `empty: ${k} in ${JSON.stringify(o)}`))
+
+assert.deepEqual(w.TABS.map(t => t.id), ['recap', 'journey', 'achievements', 'character', 'glimmers', 'stumbles', 'wisdom'])
+w.TABS.forEach(t => filled(t, ['name', 'day', 'night']))
+assert.equal(w.title(11), 'One year'); assert.equal(w.title(10), 'One road')
+assert.equal(w.opening('recap', 'day', 3), 'One road. Every turn in the road.')
+for (const t of w.TABS) for (const world of ['day', 'night']) assert.doesNotMatch(w.opening(t.id, world, 3), /year/i)
+
+const codes = []
+for (const a of 'MP') for (const b of 'CF') for (const c of 'WH') for (const d of 'RB') codes.push(a + b + c + d)
+assert.deepEqual(Object.keys(w.TYPES).sort(), [...codes].sort())
+for (const c of codes) {
+  filled(w.TYPES[c], ['name', 'line', 'gift', 'shadow']); assert.ok(w.FAMILIES[w.TYPES[c].family])
+  const o = w.companion(c); assert.ok(w.TYPES[o]); assert.equal(w.companion(o), c)
+  assert.deepEqual([0, 1, 2, 3].map(i => o[i] === c[i]), [false, false, false, true])
+}
+assert.equal(new Set(codes.map(c => w.TYPES[c].name)).size, 16)
+assert.equal(w.companion('MCWB'), 'PFHB')
+assert.equal(w.typeName('MCHR', 'moon'), 'The Pathfinder, under the Moon')
+assert.deepEqual(Object.values(w.SIDES).flatMap(s => Object.keys(s.ways)), [...'MPCFWHRB'])
+assert.deepEqual(Object.keys(w.HABITS), ['clear', 'proof', 'understand', 'plan', 'wrong', 'control', 'focus'])
+for (const group of [w.CAPTIONS, w.SENTENCES, w.EMPTY, w.FIRST_STEPS]) filled(group, Object.keys(group))
+
+const s = JSON.parse(read('tests/sample_story.json'))
+assert.deepEqual(Object.keys(s), ['headline', 'private_warning', 'turns', 'months', 'glimmers', 'stumbles', 'lessons', 'questions', 'goals', 'carry'])
+filled(s, ['headline']); assert.ok(s.private_warning === null || s.private_warning.trim())
+const parts = { turns: [['date', 'week', 'title', 'text'], 3, 7], months: [['month', 'text'], 1, 12], glimmers: [['title', 'text'], 3, 5], stumbles: [['title', 'text', 'lesson'], 2, 6], lessons: [['text'], 3, 5], goals: [['title', 'from', 'to'], 2, 4] }
+const ids = []
+for (const [name, [keys, min, max]] of Object.entries(parts)) {
+  assert.ok(s[name].length >= min && s[name].length <= max, `how many ${name}`)
+  for (const x of s[name]) {
+    filled(x, keys); assert.deepEqual(Object.keys(x), name === 'months' ? keys : ['id', ...keys])
+    if (x.id) ids.push(x.id)
+    assert.ok((x.text ?? '').split(/[.?!](?:\s|$)/).filter(Boolean).length <= 3, `too long: ${x.text}`) // two sentences, plus "My reading"
+  }
+}
+assert.equal(new Set(ids).size, ids.length)
+for (const t of s.turns) { assert.match(t.date, /^2026-\d\d-\d\d$/); const d = new Date(t.date); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); assert.equal(t.week, d.toISOString().slice(0, 10)) }
+for (const m of s.months) assert.match(m.month, /^2026-\d\d$/)
+for (const [name, n] of [['questions', 3], ['carry', 2]]) { assert.equal(s[name].length, n); s[name].forEach(x => assert.ok(x.trim())) }
+
+// The borrowed idea's own names appear nowhere in the skill. Written in halves so this file passes.
+const banned = new RegExp(['MB' + 'TI', 'My' + 'ers', 'Socio' + 'nics'].join('|'), 'i')
+for (const f of readdirSync(root, { recursive: true })) {
+  if (/(^|\/)(\.git|__pycache__|fonts)(\/|$)|\.pyc$/.test(f) || !/\.\w+$|LICENSE$/.test(f)) continue
+  assert.doesNotMatch(read(f), banned, f)
+}
+console.log('words: all checks passed')
