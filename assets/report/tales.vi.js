@@ -1,7 +1,7 @@
 // Truyện về mỗi kiểu người, kể lại bằng tiếng Việt. Cùng khóa với tales.js.
 export const TALES = {
   MCWR: {
-    tale: 'Trong ngôi chùa đổ bên đầm nước mặn, còn một ngọn đèn cháy giữa những giá sách xiêu vẹo. Người Giữ Chuyện Xưa ngồi đó, trải trên gối tấm bản vẽ một con đường cũ. Họ chưa bước bước nào khi chưa biết ai đã lát từng viên đá, và vì sao đường vòng qua gốc đa. Họ đi thật chậm, tay lần theo tường, hỏi rêu đã bao nhiêu tuổi. Có khi câu chuyện hay quá, cổng làng đóng lại mà họ vẫn còn ngồi nghe. Đi đến đâu, họ nhét mảnh giấy nhỏ vào kẽ đá cho người sau. Vài mảnh trả lời đúng câu mà chưa ai kịp hỏi.',
+    tale: 'Trong ngôi chùa đổ bên đầm nước mặn, còn một ngọn đèn cháy giữa những giá sách xiêu vẹo. Người Giữ Chuyện Xưa ngồi đó, trải trên gối tấm bản vẽ một con đường cũ. Họ chưa chịu cất bước khi chưa biết ai đã lát từng viên đá, và vì sao đường vòng qua gốc đa. Họ đi thật chậm, tay lần theo tường, hỏi rêu đã bao nhiêu tuổi. Có khi câu chuyện hay quá, cổng làng đóng lại mà họ vẫn còn ngồi nghe. Đi đến đâu, họ nhét mảnh giấy nhỏ vào kẽ đá cho người sau. Vài mảnh trả lời đúng câu mà chưa ai kịp hỏi.',
     strengths: [
       { title: 'Gốc rễ sâu', text: 'Hỏi đến tận cùng, tới khi hiểu rõ từng khúc mắc.' },
       { title: 'Đường đã vạch', text: 'Thống nhất cách làm rồi mới để AI sửa.' },
@@ -278,7 +278,7 @@ export const TALES = {
       { title: 'Dám nhảy', text: 'Việc khó cũng làm ngay, không đợi thấy sẵn sàng.' },
     ],
     weaknesses: [
-      { title: 'Hạ cánh xóc', text: 'Đồ đã đưa ra mà chưa ai kiểm cho kỹ.' },
+      { title: 'Hạ cánh xóc', text: 'Giao đi rồi mà chưa ai kiểm cho kỹ.' },
       { title: 'Gió không tên', text: 'Được hay hỏng cũng chẳng rõ tại đâu.' },
       { title: 'Dép rơi rớt', text: 'Đầu mối nhỏ còn dang dở khắp nơi.' },
     ],

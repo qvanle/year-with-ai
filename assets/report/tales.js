@@ -37,7 +37,7 @@ export const TALES = {
     ],
   },
   MFWR: {
-    tale: 'Far out on the black water, where the tide breathes slowly, the Star Reader lies awake in a single small boat. They have set the course by a silver astrolabe, tied the wheel and let the sail decide the rest. They do not hurry toward any shore. They want to learn why the moon drags the sea, and why the gulls turn home before the fog. The sky holds them so long that the keel may wander while their eyes are lifted. Fishermen find their star charts floating in corked bottles. Each one is marked with a reef that nobody else has seen, not yet.',
+    tale: 'Far out on the black water, where the tide breathes slowly, the Star Reader lies awake in a single small boat. They have set the course by a silver astrolabe, tied the wheel and let the sail decide the rest. They do not hurry toward any shore. They want to learn why the moon drags the sea, and why the gulls turn home before the fog. The sky holds them so long that the keel may wander while their eyes are lifted. Fishermen find their star charts floating in corked bottles. Each one is marked with a reef that no other sailor has ever seen.',
     strengths: [
       { title: 'Long sight', text: 'Thinks about where one project should be months from now.' },
       { title: 'Calm trust', text: 'Hands the AI a clear course and lets it work.' },
@@ -91,7 +91,7 @@ export const TALES = {
     ],
   },
   MCHB: {
-    tale: 'Seven camps sleep on the high pass, and in each one a lamp is turned low at the same moment. The Quartermaster has just walked by. They wrote every camp into a red book before the first tent rose, and they hum while counting loaves, coils of rope and jars of honey. At each fire they lean over the cook\'s shoulder to taste and to put things right. Nothing they love more than a full shelf and a line struck through. Only their ring of keys opens the stores, so hungry people lie awake listening for it. Tonight the jingling has stopped halfway up the hill.',
+    tale: 'Seven camps sleep on the high pass, and in each one a lamp is turned low at the same moment. The Quartermaster has just walked by. They wrote every camp into a red book before the first tent rose, and they hum while counting loaves, coils of rope and jars of honey. At each fire they lean over the cook\'s shoulder to taste and to put things right. They love nothing more than a full shelf and a line struck through. Only their ring of keys opens the stores, so hungry people lie awake listening for it. Tonight the jingling has stopped halfway up the hill.',
     strengths: [
       { title: 'Full ledger', text: 'Keeps several projects moving and knows where each stands.' },
       { title: 'Ordered lists', text: 'Turns a pile of jobs into clear tasks for the AI.' },
