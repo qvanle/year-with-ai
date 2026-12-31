@@ -3,7 +3,7 @@
  "conclusion": {
   "good": {"title": "Asking for proof", "text": "Requests for a test rose from 6 to 17 of 100 messages.", "chart": {"kind": "change", "from": 6, "to": 17, "unit": "of 100 messages"}},
   "gap": {"title": "No clear finish", "text": "71 of 100 requests did not say what done means.", "chart": {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}, "explain": "Filled dots are requests that gave no clear finish."},
-  "next": {"title": "Say the result", "text": "Say the result you expect, in 45 of 100 requests, up from 29.", "chart": {"kind": "change", "from": 29, "to": 45, "unit": "of 100 requests"}}
+  "next": {"title": "Say the result", "text": "Say the result in 45 of 100 requests, up from 29.", "chart": {"kind": "change", "from": 29, "to": 45, "unit": "of 100 requests"}}
  },
  "findings": {
   "glimmers": "In 48 chats the traveller asked for a test before moving on.",
@@ -205,8 +205,6 @@
   "Show me how you know it works: what you ran and what came out."
  ],
  "character": {
-  "summary": "A pathfinder who plans the route and walks it to the end.",
-  "story": "In January the traveller set out with short orders and much faith. The road was walked on 285 days, one project at a time. A long rebuild in spring showed what guessing costs. After it, requests grew clearer, and the traveller spoke up when the trail bent wrong. Of 90 chats, 60 reached the far side. Some bridges were crossed twice, and a few lamps still burn in chats nobody closed. The map is better now, and still being drawn.",
   "strengths": [
    {
     "id": "k1",

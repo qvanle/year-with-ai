@@ -34,24 +34,27 @@ filled(s, ['headline']); filled(s.findings, ['glimmers', 'stumbles', 'wisdom'])
 const words = t => t.trim().split(/\s+/).length
 assert.ok(words(s.headline) <= 10)
 for (const k of ['good', 'gap', 'next']) {
-  const { title, text, chart } = s.conclusion[k]; filled(s.conclusion[k], ['title', 'text']); assert.ok(words(title) <= 3, title)
+  const { title, text, chart } = s.conclusion[k]; filled(s.conclusion[k], ['title', 'text']); assert.ok(words(title) <= 3, title); assert.ok(words(text) <= 12, text)
   assert.ok(['change', 'share', 'count'].includes(chart.kind))
   for (const n of chart.kind === 'change' ? [chart.from, chart.to] : [chart.value]) assert.match(text, new RegExp(`\\b${n}\\b`), `${n} is not in: ${text}`)
 }
-// Every chart has its own line of 12 words at most, and at most two sentences behind it. A shared page uses the same words.
-const about = { on: 186, total: 365, walk: 9, peak: 10, night: 3, best: 'May', low: 'Sunday', weak: 'Focus', value: 96, unit: 'saved changes', what: 'changes', code: true,
-  done: 60, chats: 90, waiting: 12, ways: ['Map', 'Close', 'Harvest', 'River'], start: true, date: '11 March', day: 'Monday', hour: 9, rest: 4, count: 5, close: 1, gift: 'Arrives', shadow: 'Trusts', name: 'The Sailor', line: 'Goes far.', found: 'The traveller saved 3 changes.', text: s.conclusion.gap.text }
+// Every chart has two lines: what it says (12 words at most) and how to read it (10 at most), for a full year, a short
+// history and a shared page.
+const about = { on: 186, total: 365, walk: 9, rest: 4, quiet: 'August', peak: 10, night: 3, best: 'Wednesday', low: 'Sunday', weak: 'Speak up', value: 96, unit: 'saved changes', what: 'changes', code: true,
+  features: 40, commits: 300, chats: 90, months: 12, done: 60, waiting: 12, pct: 83, from: 22, to: 61, date: '11 March', day: 'Wednesday', hour: 14, count: 4, month: 'September', family: 'Roadmakers', about: 'plan and deliver',
+  close: 1, name: 'Harvest', start: true, lit: 7, grew: 5, say: w.fits('PFWR', 'The Pathfinder'), own: true, title: 'Asking for proof', of: 100,
+  ways: ['Map', 'Close', 'Harvest', 'River'], text: s.conclusion.gap.text }
 const charts = ['sun', 'good', 'gap', 'next', 'hours', 'week', 'months', 'endings', 'habits', 'calendar', 'weekhours', 'walks', 'turns', 'made', 'ends', 'craft', 'kind', 'sides', 'habitlines', 'mate', 'strengths', 'shadows', 'lights', 'stones', 'lessons', 'goals', 'type']
 assert.deepEqual(Object.keys(w.CHARTS), charts)
-for (const kind of ['change', 'share', 'count']) {
-  const lines = charts.map(c => w.CHARTS[c].line({ ...about, kind }))
-  lines.forEach(l => assert.ok(l && words(l) <= 12, `too long or empty: ${l}`)); assert.equal(new Set(lines).size, lines.length)
-  assert.ok(!lines.includes(s.headline))
+for (const n of [about, { ...about, short: true }, { ...about, shared: true }, { ...about, short: true, shared: true }]) for (const kind of ['change', 'share', 'count']) {
+  const say = charts.map(c => w.CHARTS[c].say({ ...n, kind })), read = charts.map(c => w.CHARTS[c].read({ ...n, kind }))
+  say.forEach(l => assert.ok(l && words(l) <= 12 && !/undefined|NaN|null/.test(l), `what it says is too long or empty: ${l}`))
+  read.forEach(l => assert.ok(l && words(l) <= 10 && !/undefined|NaN/.test(l), `how to read is too long or empty: ${l}`))
+  assert.equal(new Set(say.slice(3)).size, say.length - 3); assert.ok(!say.includes(s.headline))
+  if (n.shared) for (const c of ['sun', 'walks', 'made']) assert.doesNotMatch(w.CHARTS[c].say(n), /\bdays?\b.*\d|\d+ (of \d+ )?days/, c)
 }
-for (const c of charts) for (const n of [about, { ...about, on: 15, total: 21, walk: 4, ways: null, first: true, best: c === 'habits' ? undefined : 'May' }]) {
-  const more = w.CHARTS[c].more(n); assert.ok(more.length >= 1 && more.length <= 2, c)
-  assert.doesNotMatch(more.join(' '), /undefined|NaN/, c)
-}
+assert.equal(w.fits('PFWR', 'The Pathfinder'), 'Jumps in where the Pathfinder plans.')
+for (const end of Object.values(w.ENDS)) for (const n of [{ code: true }, { guess: true }, { unlit: true }, {}]) assert.ok(words(end(n)) <= 20, end(n))
 assert.equal(w.unit(1, 'projects a day'), 'project a day'); assert.equal(w.unit(3, 'messages'), 'messages'); filled(w.CONCLUSION, ['good', 'gap', 'next'])
 assert.equal(w.FINDINGS.journey({ on: 317, total: 365 }), 'The traveller walked 317 of 365 days.'); assert.ok(s.private_warning === null || s.private_warning.trim())
 const parts = { turns: [['date', 'week', 'title', 'text'], 3, 7], months: [['month', 'text'], 1, 12], glimmers: [['title', 'text'], 3, 5], stumbles: [['title', 'text', 'lesson'], 2, 6], lessons: [['text'], 3, 5], goals: [['title', 'from', 'to'], 2, 4] }
@@ -64,8 +67,8 @@ for (const [name, [keys, min, max]] of Object.entries(parts)) {
     assert.ok((x.text ?? '').split(/[.?!](?:\s|$)/).filter(Boolean).length <= 3, `too long: ${x.text}`) // two sentences, plus "My reading"
   }
 }
-// The character: a short tale, and three of each, with every chart's numbers in its line.
-const who = s.character; filled(who, ['summary', 'story']); assert.ok(words(who.story) <= 90, 'the story is too long')
+// The character: three of each, with every chart's numbers in its line. The legend of the type is fixed, not in the story.
+const who = s.character; assert.deepEqual(Object.keys(who), ['strengths', 'weaknesses', 'advice'])
 for (const name of ['strengths', 'weaknesses', 'advice']) {
   assert.equal(who[name].length, 3, name)
   for (const x of who[name]) {

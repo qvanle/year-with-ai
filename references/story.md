@@ -37,13 +37,13 @@ A login key found in a chat goes **only** in `private_warning`, in plain words, 
  "questions": ["...", "...", "..."],
  "goals":    [{"id": "o1", "title": "...", "from": "...", "to": "..."}],
  "carry":    ["...", "..."],
- "character": {"summary": "...", "story": "...",
+ "character": {
    "strengths":  [{"id": "k1", "title": "...", "text": "...", "chart": {...}}],
    "weaknesses": [{"id": "w1", "title": "...", "text": "...", "chart": {...}, "about": ["s1"]}],
    "advice":     [{"id": "a1", "title": "...", "text": "...", "for": "w1"}]}
 }
 ```
-Each of `good`, `gap` and `next` has a `title` of at most 3 words (2 is better), one sentence as `text`, and a `chart`. The page draws the chart and shows the sentence on a tap. Every number in the chart is also in the text. The chart is one of:
+Each `text` of the three is at most 12 words and stands on the page over its picture; `explain` (at most 10 words) may say how to read that picture. Each of `good`, `gap` and `next` has a `title` of at most 3 words (2 is better), one sentence as `text`, and a `chart`. The page draws the chart and shows the sentence on a tap. Every number in the chart is also in the text. The chart is one of:
 ```
 {"kind": "change", "from": 6, "to": 17, "unit": "of 100 messages"}
 {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}
@@ -54,9 +54,7 @@ For `next`, `from` is today and `to` is the goal. A `glimmers`, `stumbles`, `les
 Every `id` is used once in the whole file. `week` is the Monday of the week that holds `date`.
 
 ## The character
-The last tab is the end of the tale: who this traveller turned out to be. Recap ends with a short form of it.
-- `summary`: one sentence.
-- `story`: a real little tale of 70 to 90 words about how this traveller walks: how they set out, what changed, what still trips them, where they stand now. Not a list of adjectives. The first two sentences also stand on Recap.
+The last tab is the end of the tale. Its legend describes the type in general and comes with the page: do not write it, and do not sum up the year there. You write what belongs to this person. Recap ends with a short form of it.
 - `strengths` and `weaknesses`: 3 of each, a `title` of at most 3 words, one line as `text`, and a `chart`. Each one needs evidence: a number from the files, in the line and in the chart.
 - They are about **ways of working**, never about the person's worth, mind or character. "Asks for proof late" is a way of working; "careless" is a judgement.
 - No diagnosis and no names of conditions. Never guess at health, mood or private life.

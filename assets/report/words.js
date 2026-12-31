@@ -84,87 +84,82 @@ export const CAPTIONS = {
 }
 
 export const SENTENCES = {
-  moreCode: 'More code is not more value, and time saved cannot be measured here.',
-  notATest: 'This shows how someone works with AI. It is not a personality test.',
-  forFun: 'This is for fun. Nothing here is measured.',
-  firstGuess: 'This is a first guess. The full reading checks it with 200 messages or more.',
-  noScore: 'There is no total score in a quick journey.',
-  unlit: 'Ask for the full reading to light them.',
   notMeasured: 'This could not be measured.',
-  estimate: 'Talk time is an estimate. Pauses longer than 15 minutes are left out.',
-  reading: 'Why it changed is a reading, not a fact.',
-  lines: 'The lines between weak and strong were chosen for this review. There is no official pass mark.',
-  rest: 'Rest is part of the road.',
   warning: 'Do this today',
 }
-// Every chart: one line that says how to read it (12 words at most), and at most two sentences that open on a tap:
-// what it says about this traveller, with their numbers, and why it matters. No count of one single day:
-// these words are used on a shared page too.
+// Every chart has two lines that are always there: `say`, what it shows about this traveller (12 words at most), and
+// `read`, how to read it (10 words at most). `n` holds the numbers, and `short` (less than 11 months) or `shared`.
+// A shared page gets no exact count of days.
 const n0 = v => v.toLocaleString('en-US')
+const s_ = (v, one, more = one + 's') => `${n0(v)} ${v === 1 ? one : more}`
+const verdict = read => ({ say: n => n.text, read: n => n.explain || read[n.kind] })
 export const CHARTS = {
-  sun: { line: () => 'Each ray is one day. A longer ray is busier.',
-    more: n => [`Work happened on ${n0(n.on)} of ${n0(n.total)} days, ${n0(n.walk)} in a row at best.`, 'The gaps are rest, and rest is part of the road.'] },
-  good: { line: n => ({ change: 'Left is the start, right is now. Higher means more.', share: 'A hundred dots, and the filled ones are what went well.', count: 'Each dot is one good moment. More dots mean more.' })[n.kind],
-    more: n => [n.text, 'This one is worth keeping.'] },
-  gap: { line: n => ({ change: 'The line runs from before to now. Higher means more.', share: 'Each dot is one in a hundred. Filled ones count.', count: 'Each dot is one miss. More dots mean more.' })[n.kind],
-    more: n => [n.text, 'A small change helps most here.'] },
-  next: { line: n => ({ change: 'The walker is today. The flag is the goal.', share: 'A hundred dots, and the filled ones show the goal.', count: 'Each dot is one step toward the goal.' })[n.kind],
-    more: n => [n.text, 'One clear step is easier than many.'] },
-  hours: { line: () => 'Each spoke is one hour. Longer means more messages.',
-    more: n => [`Most messages came from ${n.peak}:00, and ${n.night}% from midnight to 6:00.`, 'Hard work is easier to check in a fresh hour.'] },
-  week: { line: () => 'Each column is a weekday. Taller means busier.',
-    more: n => [`${n.best} was the busiest day of the week, and ${n.low} the quietest.`, 'A quiet day is a good place for rest.'] },
-  months: { line: n => `Each column is a month. Taller means more ${n.what}.`,
-    more: n => [`${n.best} was the biggest month, with ${n0(n.value)} ${n.unit}.`, n.code ? 'More changes are not the same as more value.' : 'A busy month is not always a better one.'] },
-  endings: { line: () => 'Each dot is one chat. Its shape shows the ending.',
-    more: n => [`${n0(n.done)} of ${n0(n.chats)} chats ended done, and ${n0(n.waiting)} still wait for an answer.`, 'A waiting chat is a loose end to close.'] },
-  habits: { line: n => n.start ? 'Farther out is stronger. The dashed line is the start.' : 'Each point is a habit. Farther out means stronger.',
-    more: n => n.best ? [`${n.best} reaches farthest, and ${n.weak} has the most room.`, 'The weakest habit is the easiest one to grow.'] : ['No habit is lit yet.', 'The full reading lights them.'] },
-  calendar: { line: () => 'Each square is one day. Bigger and darker means busier.',
-    more: n => [`Work happened on ${n0(n.on)} of ${n0(n.total)} days${n.date ? `, the fullest on ${n.date}` : ''}.`, 'The small dots are rest days.'] },
-  weekhours: { line: () => 'Each dot is one weekday hour. Bigger means more messages.',
-    more: n => [`The fullest hour of the week was ${n.day} at ${n.hour}:00.`, 'The shaded columns are the night, from 0:00 to 6:00.'] },
-  walks: { line: () => 'Joined dots are days worked in a row. Open dots rest.',
-    more: n => [`The longest walk was ${n0(n.walk)} days and the longest rest ${n0(n.rest)}.`, 'A rest is not a gap to fill.'] },
-  turns: { line: () => 'The curve is messages each week. Flags mark turning points.',
-    more: n => [n.count ? `There are ${n.count} flags, and each opens what changed then.` : 'No turning point yet. A longer road will show one.', 'Why it changed is a reading, not a fact.'] },
-  made: { line: n => n.code ? 'Taller columns added more. Tap a month for its story.' : 'Taller columns are fuller months. Tap one for its story.',
-    more: n => [n.code ? 'Switch between lines of code and features added.' : 'No saved code was found, so this counts the chats.', n.code ? 'More changes are not the same as more value.' : 'A busy month is not always a better one.'] },
-  ends: { line: () => 'The bar is all chats. A wider part ended that way.',
-    more: n => [n.found, `${n0(n.waiting)} of ${n0(n.chats)} chats still wait for an answer.`] },
-  craft: { line: () => 'Each line runs from the first quarter to the latest.',
-    more: n => [n.found, 'A change in a line is something to ask why about.'] },
-  kind: { line: () => 'The emblem and four letters show how this traveller works.',
-    more: n => n.gift ? [`The gift: ${n.gift.toLowerCase()}.`, `The shadow: ${n.shadow.toLowerCase()}.`] : [n.first ? FIRST_STEPS.why : EMPTY.type] },
-  sides: { line: () => 'A dot farther from the middle leans harder that way.',
-    more: n => ['The mark in the middle is the line between two ways.', n.close ? 'A ringed dot is near the line, so it may change.' : 'Neither way is better than the other.'] },
-  habitlines: { line: n => n.start ? 'Ring at the start, dot now. Farther right is stronger.' : 'A dot farther right is a stronger habit.',
-    more: n => n.best ? [`${n.best} is farthest right, and ${n.weak} has the most room.`, 'Grow one habit at a time.'] : ['No habit is lit yet.', 'The full reading lights them.'] },
-  mate: { line: () => 'This type fills the gaps of the traveller.',
-    more: n => [`${n.name}: ${n.line}`, 'This is for fun. Nothing here is measured.'] },
-  strengths: { line: n => n.own ? 'Each picture is one strength, drawn from its number.' : 'Three strengths that come with this type.',
-    more: n => [n.own ? 'Each one comes with a number from this year.' : 'This one comes with the type, not from this year.', 'Keep doing what already works.'] },
-  shadows: { line: () => 'Each shadow is a way of working. Its line leads to advice.',
-    more: n => [n.own ? 'Each one comes with a number from this year.' : 'This shadow comes with the type, not from this year.', 'Try one piece of advice in the next chat.'] },
-  lights: { line: () => 'The largest matters most. Each spark counts one.',
-    more: n => [n.found || 'Each light is something the traveller did well.', 'Tap a light to read what happened.'] },
-  stones: { line: () => 'The largest matters most. Each pebble counts one.',
-    more: n => [n.found || 'Each stone is a place where the road was hard.', 'Under each stone is the lesson to take along.'] },
-  lessons: { line: () => 'Grey dots show before, blue dots show now.',
-    more: n => [n.found || 'Each lesson comes from something that happened this year.', 'Tap one to read all of it.'] },
-  goals: { line: () => 'The dot is today. The flag is the goal.',
-    more: n => [`${n.count} goals, each a step from today's number.`, 'A longer dotted line is a longer way to go.'] },
-  type: { line: n => n.ways ? 'Four letters, four ways of working. Neither side is better.' : 'A type shows how someone works with AI.',
-    more: n => n.ways ? [`This traveller's ${n.ways.length} letters stand for ${n.ways.join(', ')}.`, 'Trying the other side now and then can help.'] : [n.first ? FIRST_STEPS.why : EMPTY.type] },
+  sun: { say: n => n.shared ? (n.short ? 'Each busy stretch of this road shows here.' : `${n.quiet} was the quietest month of the road.`) : n.short ? `Walked ${n0(n.on)} of ${n0(n.total)} days so far.` : `Walked ${n0(n.on)} of ${n0(n.total)} days. ${n.quiet} was quietest.`,
+    read: () => 'Each ray is one day. Longer is busier.' },
+  good: verdict({ change: 'Start at left, now at right. Higher is more.', share: 'A hundred dots. Filled ones went well.', count: 'Each dot is one good moment.' }),
+  gap: verdict({ change: 'Before at left, now at right. Higher is more.', share: 'A hundred dots. Filled ones count.', count: 'Each dot is one miss.' }),
+  next: verdict({ change: 'The walker is today. The flag is the goal.', share: 'A hundred dots. Filled ones show the goal.', count: 'Each dot is one step to the goal.' }),
+  hours: { say: n => n.shared ? `Most messages came around ${n.peak}:00.` : `Busiest at ${n.peak}:00${n.short ? ' so far' : ''}, ${n.night}% between midnight and 6:00.`,
+    read: () => 'Each spoke is an hour. Longer, more messages.' },
+  week: { say: n => n.short ? `So far ${n.best} is the busiest weekday.` : `${n.best} was the busiest weekday, ${n.low} the quietest.`,
+    read: () => 'Each column is a weekday. Taller is busier.' },
+  months: { say: n => n.shared ? `${n.best} was the biggest month.` : n.short ? `${n0(n.value)} ${n.unit} in ${n.best}, the most yet.` : `${n.best} was biggest, with ${n0(n.value)} ${n.unit}.`,
+    read: n => `Each column is a month. Taller, more ${n.what}.` },
+  endings: { say: n => `${n0(n.done)} of ${n0(n.chats)} chats ended done, ${n0(n.waiting)} still wait.`,
+    read: () => 'Each dot is a chat. Shape shows the ending.' },
+  habits: { say: n => n.best ? `${n.best} reaches farthest, ${n.weak} has most room.` : 'No habit is lit yet.',
+    read: n => n.start ? 'Farther out is stronger. Dashed is the start.' : 'Farther out is stronger.' },
+  calendar: { say: n => !n.date ? 'Work and rest, day by day.' : n.short ? `${n.date} is the fullest day so far.` : `${n.date} was the fullest day of the year.`,
+    read: () => 'One square a day. Bigger and darker is busier.' },
+  weekhours: { say: n => n.day ? `${n.day} at ${n.hour}:00 was the fullest hour${n.short ? ' yet' : ''}.` : 'The messages of a week, hour by hour.',
+    read: () => 'Each dot is a weekday hour. Bigger, more messages.' },
+  walks: { say: n => n.shared ? 'Work and rest both had their long stretches.' : `Longest run: ${s_(n.walk, 'day')}${n.short ? ' so far' : ''}. Longest rest: ${s_(n.rest, 'day')}.`,
+    read: () => 'Joined dots are work days. Open dots rest.' },
+  turns: { say: n => `${s_(n.count, 'turning point')}${n.short ? ' so far' : ''}, the first in ${n.month}.`,
+    read: () => 'Weekly messages. Flags mark turns; tap one.' },
+  made: { say: n => !n.code ? `${s_(n.chats, 'chat')} across ${s_(n.months, 'month')}${n.short ? ' so far' : ''}.` : n.shared ? 'This is what was built, month by month.' : `${s_(n.features, 'feature')} added across ${s_(n.commits, 'saved change')}.`,
+    read: n => n.code ? 'Taller added more. Tap a month for its story.' : 'Taller is fuller. Tap a month for its story.' },
+  ends: { say: n => `${n.pct} of 100 chats ended done or mostly done.`,
+    read: () => 'The bar is all chats. Wider means more.' },
+  craft: { say: n => n.to == null ? 'How the way of making changes moved.' : `Changes with tests went from ${n.from} to ${n.to} of 100.`,
+    read: () => 'Each line runs from first quarter to latest.' },
+  kind: { say: n => n.family ? `One of 16 types. ${n.family} ${n.about}.` : n.first ? 'A type appears after 14 days on the road.' : 'No type yet. Some sides still need an answer.',
+    read: () => 'The emblem and letters stand for the type.' },
+  sides: { say: n => n.close ? `${4 - n.close} of 4 sides are clear, ${n.name} is close.` : 'All 4 sides stand clear of the middle line.',
+    read: () => 'A dot farther from the middle leans harder.' },
+  habitlines: { say: n => !n.lit ? 'No habit is lit yet.' : n.start ? `${n.grew} of ${n.lit} habits grew since the start.` : `${n.lit} of 7 habits are lit${n.short ? ' so far' : ''}.`,
+    read: n => n.start ? 'Ring is start, dot is now. Right is stronger.' : 'Farther right is stronger.' },
+  mate: { say: n => n.say, read: () => 'For fun, not measured.' },
+  strengths: { say: n => !n.own ? `These ${n.count} strengths come with the type.` : n.value == null ? `${n.title} stands first of ${n.count}.` : `${n.title} stands first, at ${n.value}${n.of ? ` of ${n.of}` : ` ${n.unit}`}.`,
+    read: n => n.own ? 'Each picture comes from its number.' : 'They are not counted from this year.' },
+  shadows: { say: n => n.own ? `${s_(n.count, 'way')} to work better, each with one step.` : `${s_(n.count, 'shadow')} of this type, each with advice.`,
+    read: () => 'A line joins each shadow to its advice.' },
+  lights: { say: n => `${s_(n.count, 'good moment')}. ${n.title} matters most.`,
+    read: () => 'The largest matters most. Each spark counts one.' },
+  stones: { say: n => `${s_(n.count, 'hard place')}. ${n.title} matters most.`,
+    read: () => 'The largest matters most. Each pebble counts one.' },
+  lessons: { say: n => `${s_(n.count, 'lesson')} came out of this ${n.short ? 'road' : 'year'}.`,
+    read: () => 'Grey is before, blue is now. Tap to read.' },
+  goals: { say: n => `${s_(n.count, 'goal')}, each starting from today's number.`,
+    read: () => 'The dot is today. The flag is the goal.' },
+  type: { say: n => n.ways ? `${n.name} works by ${n.ways.slice(0, 3).join(', ')} and ${n.ways[3]}.` : n.first ? 'A type appears after 14 days on the road.' : 'No type yet. Some sides still need an answer.',
+    read: n => n.ways ? 'Four letters, four ways of working. Neither is better.' : 'A type shows how someone works with AI.' },
 }
+// The companion begins differently: say where one jumps in and the other plans.
+export const fits = (mate, name) => `${mate[0] === 'P' ? 'Jumps in' : 'Plans'} where ${name.replace(/^The /, 'the ')} ${mate[0] === 'P' ? 'plans' : 'jumps in'}.`
 
-// Behind "How to read this", at the bottom of a tab.
-export const READ = {
-  ray: 'A busier day is one with more messages and saved changes, in five steps.',
-  tap: 'Tap a picture or its line to read more.',
+// One small line at the end of a tab (20 words at most).
+export const ENDS = {
+  recap: () => 'A busier day has more messages and saved changes. This is no test.',
+  journey: () => 'Why something changed is a reading, not a fact. Rest is part of the road.',
+  achievements: n => n.code ? 'More code is not more value, and time saved cannot be measured here.' : 'A busy month is not always a better one.',
+  glimmers: () => 'These say how the traveller worked, not what was made.',
+  stumbles: () => 'A stumble is about a way of working, never about worth.',
+  wisdom: () => 'Why something changed is a reading, not a fact.',
+  character: n => n.guess ? 'A first guess until 200 messages. This is not a personality test.' : n.unlit ? 'Not a personality test. The full reading lights the other habits.'
+    : 'Not a personality test. The habit lines were chosen for this review.',
 }
 export const OUTCOMES = { done: 'Done', mostly: 'Mostly', notDone: 'Unfinished', talk: 'Talk', waiting: 'Waiting' }
-export const closeTo = code => `Close to ${TYPES[code].name}.`
 
 // What a part says when it has nothing to show, and what would fill it.
 export const EMPTY = {
@@ -202,7 +197,7 @@ export const unit = (n, label) => Number(n) === 1 ? ONE[label] || label : label
 // Short labels on the pictures.
 export const LABELS = {
   walked: 'days on the road', messages: 'messages', changes: 'saved changes', chats: 'chats',
-  turn: 'Turning point', busyDay: 'a busy day', quietDay: 'a quiet day', busyWeekday: 'busier weekday', quietWeekday: 'quieter weekday', waiting: 'waiting for you', how: 'How to read this', more: 'Open', to: 'to', points: 'points',
+  turn: 'Turning point', busyDay: 'a busy day', quietDay: 'a quiet day', busyWeekday: 'busier weekday', quietWeekday: 'quieter weekday', waiting: 'waiting for you', more: 'Open', to: 'to', points: 'points',
   sun: 'One ray for each day.', week: 'Days of the week:', saved: 'Changes', chatsName: 'Chats', habits: 'Habits', type: 'Type',
   calendar: 'Every day', rest: 'rest', quiet: 'quieter', busy: 'busier',
   busyHours: 'Busy hours', walkRest: 'Walk and rest', aWeek: 'messages a week',
@@ -212,7 +207,7 @@ export const LABELS = {
   outcomes: 'How chats ended', done: 'Done', mostly: 'Mostly done', notDone: 'Not done', talk: 'Talk only',
   craft: 'Craft', per_active_day: 'Changes a day', with_tests_pct: 'With tests', fix_pct: 'Fixes', undo_pct: 'Undone',
   sides: 'Four sides', closeCall: 'Close call', told: 'You told us', line: 'Line', companion: 'Companion', gift: 'Gift', shadow: 'Shadow',
-  then: 'Seven habits', proof: 'The proof', lights: 'Bright moments', stones: 'Hard places', wasThen: 'before', strengths: 'Strengths', shadows: 'Weaknesses and advice', strength: 'Strength', weakness: 'Weakness', advice: 'Advice', weak: 'weak', strong: 'strong', before: 'at the start', now: 'now', start: 'start', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
+  you: 'You, on this road', then: 'Seven habits', proof: 'The proof', lights: 'Bright moments', stones: 'Hard places', wasThen: 'before', strengths: 'Strengths', shadows: 'Weaknesses and advice', strength: 'Strength', weakness: 'Weakness', advice: 'Advice', weak: 'weak', strong: 'strong', before: 'at the start', now: 'now', start: 'start', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
   lesson: 'Lesson', lessons: 'Lessons', goals: 'Goals', today: 'Today', goal: 'Goal', carry: 'Take with you', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
 }
 export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', understand: 'of 100 messages', plan: 'of 100 messages', wrong: 'of 100 messages', control: 'stops or corrections per 100 messages', focus: 'projects a day' }

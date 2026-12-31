@@ -22,7 +22,7 @@ function visible() {
   const out = [], walk = document.createTreeWalker(document.getElementById('panel'), NodeFilter.SHOW_TEXT)
   for (let n; (n = walk.nextNode());) {
     const e = n.parentElement
-    if (e.closest('.sr, .explain, .said, .warning, .tale, .day-only, .night-only, defs, .how ul') || !e.getClientRects().length) continue
+    if (e.closest('.sr, .explain, .kept, .how, .warning, .tale, .day-only, .night-only, defs') || !e.getClientRects().length) continue
     out.push(...n.textContent.split(/\s+/).filter(w => /[A-Za-z]{2}/.test(w) && !months.test(w)))
   }
   return out
@@ -71,16 +71,25 @@ try {
       assert.doesNotMatch(await run(`document.getElementById('body').textContent`), /\[object|undefined|NaN/, where)
       assert.ok(await run('document.documentElement.scrollWidth') <= 360, `sideways scroll: ${where}`)
       assert.deepEqual(errors, [], where)
-      // Every chart has its line, and the words stay few.
-      const charts = await run(`[...document.querySelectorAll('[data-chart]')].map(p => [p.dataset.chart, p.querySelector('.explain span')?.textContent || ''])`)
-      charts.forEach(([chart, line]) => assert.ok(line && line.split(/\s+/).length <= 12, `${chart} has no short explanation: ${where}`))
+      // Every chart has both lines, nothing opens or closes, and the words stay few.
+      const charts = await run(`[...document.querySelectorAll('[data-chart]')].map(p => [p.dataset.chart, p.querySelector('.say')?.textContent || '', p.querySelector('.read')?.textContent || ''])`)
+      charts.forEach(([chart, say, read]) => {
+        assert.ok(say && say.split(/\s+/).length <= 12, `${chart} says too much or nothing: ${say}, ${where}`)
+        assert.ok(read && read.split(/\s+/).length <= 10, `${chart} has no short way to read it: ${read}, ${where}`)
+      })
+      assert.equal(await run(`document.querySelectorAll('[aria-expanded], details').length`), 0, `something opens: ${where}`)
       const seen = await run(`(${visible})()`)
       const most = tab === 'recap' ? 60 : 90
       assert.ok(seen.length <= most, `${seen.length} visible words, at most ${most}, ${where}: ${seen.join(' ')}`)
-      if (tab !== 'recap') continue
-      assert.ok(charts.length >= 8, where)
-      await run(`document.querySelectorAll('.explain')[0].click(), document.querySelectorAll('.explain')[1].click()`)
-      assert.equal(await run(`document.querySelectorAll('.said:not(.sr)').length`), 1, `one open sentence: ${where}`)
+      if (tab === 'recap') assert.ok(charts.length >= 8, where)
+      // No tap changes the height of a section. Marks are drawn again by some taps, so they are found by number.
+      const heights = () => run(`[...document.querySelectorAll('#body > section')].map(s => Math.round(s.getBoundingClientRect().height))`)
+      const before = await heights(), targets = `[...document.querySelectorAll('#body [role=button], #body button')]`
+      for (let i = 0, n = await run(`${targets}.length`); i < n; i++) {
+        await run(`${targets}[${i}].dispatchEvent(new MouseEvent('click', { bubbles: true }))`)
+        assert.deepEqual(await heights(), before, `a tap moves the page: ${where}, ${await run(`${targets}[${i}].getAttribute('aria-label') || ${targets}[${i}].textContent`)}`)
+      }
+      assert.deepEqual(errors, [], where)
     }
   }
   console.log('page: all checks passed')
