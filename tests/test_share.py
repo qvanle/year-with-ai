@@ -430,10 +430,13 @@ def review():
         findings={})
     out = made(reworded, dict(ASK, stumbles=False))
     assert {x["item"] for x in out["ask"]} == {"headline", "turns t1", "months 2026-05", "conclusion next"}, out["ask"]
-    # a small count, a year, "of 100" and one shared word are not enough; at most 8, most alike first
-    quiet = dict(FALLS, headline="In 2026 the traveller saved 2 of 100 payment files.", conclusion={}, findings={}, turns=[],
+    # a small count, a year, "of 100" and everyday words are not enough; at most 8, most alike first
+    quiet = dict(FALLS, headline="In 2026 the traveller saved 2 of 100 short files.", conclusion={}, findings={}, turns=[],
                  glimmers=[], lessons=[])
     assert made(quiet, dict(ASK, stumbles=False))["ask"] == []
+    # a rare word counts by itself, and the question names the stumbles it points to
+    asked = made(dict(quiet, headline="The payment files were kept."), dict(ASK, stumbles=False))["ask"]
+    assert [(x["item"], x["why"]) for x in asked] == [("headline", ["payment"])] and asked[0]["like"], asked
     many = dict(quiet, months=[dict(month=f"2026-{m:02}", text="There were 71 files.") for m in range(1, 11)],
                 headline="The payment problem came back in 71 of 7 chats.")
     out = made(many, dict(ASK, stumbles=False))
@@ -890,6 +893,13 @@ def words(sample):
         return s
     return change
 
+def everyday_words():
+    """A common word never counts by itself; in Vietnamese a word of two syllables is one word."""
+    for text, lang in (("The guest was told what it costs.", "en"), ("Kết quả.", "vi")):
+        assert all(w == 0 for k, (_, w) in share.units(text, lang).items() if " " not in k or lang == "vi"), (text, share.units(text, lang))
+    assert share.units("Zebra in November.")["zebra"][1] == share.units("Zebra in November.")["november"][1] == 2
+    assert share.units("Bấm thanh toán.", "vi")["thanh toán"][1] == 2
+
 def main():
     make(DATA, "full", "MCHB")      # four projects: client-zebra, garden, kite, lantern
     facts = journey.journey(2026); save("journey.json", dict(facts, secret_extra=MARKERS[0]))
@@ -1064,7 +1074,7 @@ def main():
     one = journey.journey(2026)
     one["week_hours"] = [[7] * 24] * 7
     assert share.shared_facts(one)["week_hours"] == [[5] * 24] * 7
-    one_day_counts(); review(); vietnamese(); two_languages(); before_the_page(); folder_names(); stale(); one_file()
+    everyday_words(); one_day_counts(); review(); vietnamese(); two_languages(); before_the_page(); folder_names(); stale(); one_file()
     print("share: all checks passed")
 
 if __name__ == "__main__":

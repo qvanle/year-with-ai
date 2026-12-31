@@ -422,17 +422,106 @@ def holds(a, b, either=True):
     short, long = sorted((a, b), key=len) if either else (b, a)
     return len(short.split()) >= 2 and f" {short} " in f" {long} "
 
-# Words too usual to tell one tale from another.
-USUAL = COMMON | set("about after again also before been chat day days done first into just made make message month months new next only "
-                     "over part parts request some still thing things time traveller week weeks work year years".split())
+# A hidden stumble is pointed at by a word. Words of NOTHING say nothing about a tale; PLAIN words only when two
+# stand together, or several come at once; every other word (a name, a month, a rare word) counts by itself.
+def stem(word):
+    """One form for send, sends, sending and sent's likes: a plain cut of the common endings."""
+    for end in ("ing", "ed", "es", "s", "ly"):
+        if word.endswith(end) and len(word) - len(end) >= 3 and not word.endswith("ss"):
+            word = word[:-len(end)]
+            break
+    if len(word) > 3 and word[-1] == word[-2] and word[-1] not in "lsz":
+        word = word[:-1]
+    return word[:-1] if len(word) > 3 and word.endswith("e") else word
+
+def stems(words):
+    return {stem(w) for w in words.split()}
+
+NOTHING = stems(" ".join(COMMON) + " about after again all also always am another any anyone anything around away back because been "
+    "before being best better between both bring came can cannot come could day did does done down each else enough even ever every "
+    "few find first found get gets give given goes going gone good got had has have having her here him his how however its just "
+    "keep kept kind knew know known last later least less let like little long look looked looking lot made make many may maybe mean "
+    "means meant might month more most much must name need needed never new next nobody none nor not nothing now off often old once "
+    "one only onto other others our own part parts put rather really right said same saw say says see seen set shall she should "
+    "show shown since some someone something soon still such sure take taken tell than thank that the their them then there these "
+    "they thing things think this those though three through time together told too took toward traveller two under until upon use "
+    "used very want wanted was way week well went were what when where whether which while who whole whom whose why will with within "
+    "without work would year yes yet you your sign second end point")
+
+PLAIN = stems("able accept account across act add address admin age ago agree ahead aim allow almost alone along already answer "
+    "appear apply ask asked aware bad base begin behind believe below big bit body book box break bring broke broken build built busy "
+    "buy call called care carry case catch cause certain chance change check choose chose clean clear clearly click close closed code "
+    "come compare complete confirm cost count cover create cut date deal decide deep delete describe design detail different direct "
+    "do door draw drop due early easy edit effort empty enter error exact example except expect explain extra eye face fact fail fair "
+    "fall far fast fault feel field figure file fill final fine finish fire fit five fix fixed follow foot force forget form forward "
+    "free friend front full further game general glad grow guess guest half hand happen happy hard head hear heart heavy held help "
+    "hide high hit hold home hope hour house huge human idea imagine important include indeed inside instead interest issue item job "
+    "join jump land large late lead learn leave left level lie life light line link list listen live load local lock lose loss lost "
+    "love low mail main mark match matter measure meet message mind minute miss mistake model money morning move much near nearly "
+    "neat nice night note notice number offer office old open order outside over page paper pass past path pay people perhaps person "
+    "pick picture piece place plan play please plenty possible post power prepare present press pretty price print problem produce "
+    "program project promise proof prove pull push quick quiet quite raise range reach read ready real reason receive record redo "
+    "refuse remain remember remove repair repeat replace reply report request require rest result return reveal ride ring rise risk "
+    "road room round rule run safe save scene screen search seat second see seem sell send sent serve service session settle several "
+    "shape share sharp shift ship short shot side sight sign signal simple single sit site size skip sleep slip slow small smart "
+    "solve soon sort sound space speak spend spent split spot spread stage stand start state stay step stick stop store story "
+    "straight street strong study stuff style subject succeed sudden suggest suit support suppose surface surprise switch system "
+    "table talk target task taste team term test text thank thick thin third thought throw thus tidy tie tight tiny title today "
+    "token tomorrow tonight tool top total touch town track trade train travel treat tree trial trick trip trouble true trust truth "
+    "try turn twice type understand unit unless update upper usual value various version view visit voice wait wake walk wall want "
+    "warm warn wash waste watch water wave wear weather weigh welcome whatever wheel whenever wide wild win wind window wish wonder "
+    "wooden word worker world worry worse worst worth wrap write wrote wrong yesterday young button customer visitor user app "
+    "website web online data page booking bug click agree send sent open answer number email phone password login shop product market money bill second minute attempt "
+    "approve approval success failure spring summer autumn winter ago return returned stayed running working works")
+
+# Vietnamese words of two syllables (and a few longer ones, by their pairs) that any tale may use.
+PLAIN_VI = set("""bắt đầu|kết quả|kiểm tra|trò chuyện|cuộc trò|yêu cầu|nguyên nhân|đồng ý|trả lời|câu trả|câu hỏi|cho tôi|cho xem|
+công việc|làm lại|làm việc|việc làm|sửa lại|quay lại|thay đổi|thông báo|xác nhận|đăng ký|đăng nhập|địa chỉ|trang web|người dùng|
+khách hàng|chạy thử|làm thử|dùng thử|thử lại|mở ra|mở lên|viết ra|đọc lại|bấm thử|tự mở|tự bấm|phát hiện|hoàn thành|thế nào|vì sao|
+tại sao|như vậy|như thế|có thể|không thể|bao giờ|chưa ai|không ai|chẳng ai|lần đầu|lần nữa|mỗi lần|một lần|lần sau|sau đó|trước đó|
+khi nào|bây giờ|hôm nay|ngày mai|rồi mới|mới được|đã xong|việc đã|khi xong|làm xong|cách làm|hai cách|bước nhỏ|từng bước|danh sách|
+kế hoạch|phần cũ|phần mới|bản mới|lần lưu|lưu bản|người lữ|lữ hành|đề nghị|so sánh|giải thích|chứng minh|chắc chắn|tin chắc|quên hỏi|
+điều gì|chuyện gì|việc gì|cái gì|một chỗ|chỗ nào|ở chỗ|tiếp theo|đi tiếp|làm tiếp|giữ lại|bỏ đi|bỏ phần|lên mạng|xây lại|dọn dẹp|
+ai sửa|ai nói|ai biết|ai làm|báo lỗi|trang báo|thứ hai|sửa trang|sửa đi|sửa lỗi|thử một|trường hợp|dễ sai|mất công|tốn công|khó tìm|muốn thấy|nhìn thấy|nhận được|gửi đi|viết một|một câu|câu ngắn""".replace("\n", "").split("|"))
+
 MOST_ASKED, RARE_UNDER = 8, 3
 
-def said(text, lang="en"):
-    """The words of a sentence that can tell what it is about. Vietnamese keeps its accents, which tell words apart."""
-    if lang == "vi":
-        return {w for w in re.findall(r"[^\W_]+", unicodedata.normalize("NFC", text).casefold())
-                if len(w) >= 2 and w not in USUAL_VI and not w.isdigit()}
-    return {w.rstrip("s") for w in tokens(text) if len(w) >= 3 and w not in USUAL and w.rstrip("s") not in USUAL and not w.isdigit()}
+def units(text, lang="en"):
+    """{key: (as written, weight)} of what a sentence says. Weight 2 counts by itself (a name, a month, a word that is
+    not everyday), 1 is two everyday words standing together, 0 is one everyday word, which never counts. A Vietnamese
+    word is often two syllables, so there a pair of syllables is the word."""
+    text = unicodedata.normalize("NFC", text)
+    found = {}
+    def put(key, seen, weight):
+        if key not in found or found[key][1] < weight:
+            found[key] = (seen, weight)
+    for piece in re.split(r"[.!?;:\n]+", text):
+        last = None                                          # the word before, when it can make a pair
+        row = []                                             # Vietnamese: the syllables that stand in a row
+        for i, m in enumerate(re.finditer(r"[^\W_]+", piece)):
+            seen = m.group()
+            low = seen.casefold()
+            name = i > 0 and seen[:1].isupper() and not seen.isupper()
+            key = low if lang == "vi" else stem(fold(seen))
+            skip = low in USUAL_VI if lang == "vi" else key in NOTHING
+            if low.isdigit() or len(low) < (2 if lang == "vi" else 3) or (skip and not name):
+                last, row = None if lang == "vi" else last, []
+                continue
+            put(key, low, 2 if name or lang != "vi" and key not in PLAIN else 0)
+            if last and (lang != "vi" or not piece[last[2]:m.start()].strip()):
+                if lang == "vi":
+                    both = f"{last[1]} {low}"
+                    put(f"{last[0]} {key}", both, 0 if both in PLAIN_VI else 2)
+                    row = (row or [last[1]])[-3:] + [low]
+                    two = [" ".join(row[:2]), " ".join(row[2:])]
+                    if len(row) == 4 and all(w in PLAIN_VI for w in two):
+                        put(" ".join(row), " ".join(row), 1)
+                else:
+                    put(f"{last[0]} {key}", (last[1], low), 1)
+            else:
+                row = []
+            last = (key, low, m.end())
+    return found
 
 def numbers(x):
     """The numbers in the words and the chart of a part that could point at a stumble: no small count, year or "of 100"."""
@@ -472,19 +561,37 @@ def sentences(x):
     return " ".join(s if s[-1:] in ".?!" else s + "." for s in texts(x) if s)
 
 def tells(story, title, falls):
-    """(how alike, entry) for the parts that may still tell a hidden stumble: they share a number with one, or two rare words.
-    A Vietnamese word is often two syllables, so there it takes three rare syllables."""
-    lang = story["lang"]; two_words = 3 if lang == "vi" else 2
-    theirs = set().union(set(), *(numbers(x) for x in falls))
-    words = set().union(set(), *(said(s, lang) for x in falls for s in texts(x)))
-    every = [(name, x, set().union(set(), *(said(s, lang) for s in texts(x)))) for name, x in parts(story, title) if x]
+    """(how alike, entry) for the parts that may still tell a hidden stumble: they share a number with one, a rare word
+    that says something by itself, or two everyday words standing together. `falls` is {id: part}."""
+    lang = story["lang"]
+    def read(x):
+        every = {}
+        for s in texts(x):
+            for k, v in units(s, lang).items():
+                if k not in every or every[k][1] < v[1]:
+                    every[k] = v
+        return every
+    theirs = {i: (numbers(x), read(x)) for i, x in falls.items()}
+    every = [(name, x, read(x)) for name, x in parts(story, title) if x]
     stand = collections.Counter(w for _, _, mine in every for w in mine)
     found = []
     for name, x, mine in every:
-        same = sorted(numbers(x) & theirs, key=float)
-        rare = sorted(w for w in mine & words if stand[w] - 1 < RARE_UNDER)
-        if same or len(rare) >= two_words:
-            found.append(((-(len(same) + len(rare)), -len(rare), len(found)), dict(item=name, text=sentences(x), why=same + rare)))
+        numbered = numbers(x)
+        same = sorted({n for nums, _ in theirs.values() for n in numbered & nums}, key=float)
+        rare = {k for k in mine if stand[k] - 1 < RARE_UNDER and any(k in w for _, w in theirs.values())}
+        weight = {k: max([mine[k][1]] + [w[k][1] for _, w in theirs.values() if k in w]) for k in rare}
+        strong = [k for k in rare if weight[k]]
+        if not (same or strong):
+            continue
+        why = []
+        for k in sorted(strong):
+            seen = mine[k][0]
+            why += [seen] if isinstance(seen, str) else list(seen)
+        why = [w for w in dict.fromkeys(why) if not any(w != o and f" {w} " in f" {o} " for o in why)]
+        share = {i: len(numbered & nums) * 2 + sum(k in w for k in strong) for i, (nums, w) in theirs.items()}
+        like = sorted((i for i in share if share[i]), key=lambda i: (-share[i], i))
+        score = (-(len(same) * 2 + sum(weight[k] for k in strong)), -len(strong), len(found))
+        found.append((score, dict(item=name, text=sentences(x), why=same + sorted(why), like=like)))
     return found
 
 def telling(name, x):
@@ -651,7 +758,7 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
             if "date" in x:
                 x["date"] = x["date"][:7]
 
-    ask = [] if show else tells(story, title, stones)       # with stumbles off, the person reads these again
+    ask = [] if show else tells(story, title, {x["id"]: x for x in stones})       # with stumbles off, the person reads these again
     return dropped, similar, ask
 
 # ---- the check ----
@@ -965,12 +1072,22 @@ def chosen(files, show, leave_out, title):
             similar.setdefault(d["item"], d)
         for score, entry in found:
             name = entry["item"]
-            if name in ask:
-                ask[name][0] = min(ask[name][0], score)
+            if name not in ask:
+                if story is not main:
+                    entry = dict(entry, text=sentences(whole.get(name, "")) or entry["text"], why=[], lang=story["lang"],
+                                 **({"other": dict(lang=story["lang"], text=entry["text"], why=entry["why"])} if whole.get(name) else {}))
+                ask[name] = [score, entry]
                 continue
-            if story is not main:
-                entry = dict(entry, text=sentences(whole.get(name, "")) or entry["text"], lang=story["lang"])
-            ask[name] = [score, entry]
+            ask[name][0] = min(ask[name][0], score)
+            first = ask[name][1]
+            first["other"] = dict(lang=story["lang"], text=entry["text"], why=entry["why"])
+            first["like"] = list(dict.fromkeys(first["like"] + entry["like"]))
+    # Every question has the part in each language that has it, so a page can show its own.
+    for story, _ in done[1:]:
+        there = {name: x for name, x in parts(story, title)}
+        for name, (_, entry) in ask.items():
+            if there.get(name) and "other" not in entry and entry.get("lang") != story["lang"]:
+                entry["other"] = dict(lang=story["lang"], text=sentences(there[name]), why=[])
     ordered = [entry for _, entry in sorted(ask.values(), key=lambda x: x[0])]
     # Each moment that would be shared tells a real chat: one entry for each, first, whether or not it reads like a fall.
     moments = {}
@@ -981,11 +1098,14 @@ def chosen(files, show, leave_out, title):
                 if not told:
                     continue
                 item = f"{name} {x['id']}"
+                alike = ask.get(item, [None, {}])[1]
+                why = next((side.get("why", []) for side in (alike.get("other", {}), alike)
+                            if side.get("lang", main["lang"]) == story["lang"]), [])
                 if item not in moments:
-                    alike = next((e["why"] for e in ordered if e["item"] == item), [])
-                    moments[item] = dict(item=item, text=told, why=alike, moment=True, **({} if story is main else {"lang": story["lang"]}))
+                    moments[item] = dict(item=item, text=told, why=why, like=alike.get("like", []), moment=True,
+                                         **({} if story is main else {"lang": story["lang"]}))
                 else:
-                    moments[item]["other"] = dict(lang=story["lang"], text=told)
+                    moments[item]["other"] = dict(lang=story["lang"], text=told, why=why)
     ordered = list(moments.values()) + [e for e in ordered if e["item"] not in moments]
     return [s for s, _ in done], list(dropped.values()), list(similar.values()), ordered
 
@@ -1320,7 +1440,7 @@ def main():
         question_ = "read this real moment again:" if x.get("moment") else "does this still tell a stumble?"
         print("  " + question_, x["item"], f"({', '.join(x['why'])}) -" if x["why"] else "-", x["text"])
         if "other" in x:
-            print("    ", x["other"]["lang"] + ":", x["other"]["text"])
+            print("    ", x["other"]["lang"] + ":", f"({', '.join(x['other']['why'])})" if x["other"]["why"] else "-", x["other"]["text"])
     if out["more"]:
         print("  and", out["more"], "more")
     if out["look"]:

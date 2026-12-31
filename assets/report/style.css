@@ -309,7 +309,7 @@ svg text.mid-hour{font-size:22px;font-weight:800}
 .share .go{border:1.5px solid var(--accent);background:var(--accent);color:var(--page);border-radius:99px;padding:7px 24px;font-weight:700;font-size:15px}.share .go:disabled{opacity:.4;cursor:default}
 .share-hits li{border-left:4px solid var(--bad);padding:2px 0 2px 14px;font-weight:600}.share-hits li+li{margin-top:12px}
 .share-parts li+li{margin-top:22px}.share fieldset{border:0;margin:0;padding:0}.share legend{font-size:14px;font-weight:700;color:var(--text-2);padding:0}.share fieldset p{margin:2px 0 8px;line-height:1.45}
-.share-note{color:var(--text-2);font-size:14px}.share-note:empty{display:none}
+.share fieldset p.share-why,.share fieldset p.share-lang{color:var(--text-2);font-size:14px}.share-note{color:var(--text-2);font-size:14px}.share-note:empty{display:none}
 .share-frame{display:block;width:100%;height:min(440px,52dvh);border:1px solid var(--line);border-radius:12px}
 .share-foot{flex-wrap:wrap}.share-sent{flex:1 1 100%;font-size:14px;color:var(--text-2);overflow-wrap:anywhere}.share-sent p{margin:0}
 .share-steps{list-style:none;padding:0;counter-reset:step}.share-steps li{display:flex;align-items:center;gap:12px;padding:6px 0;color:var(--text-2);counter-increment:step}

@@ -175,8 +175,23 @@ function item(path, story) {
 // The sentence with the shared numbers and words marked.
 function marked(text, why) {
   if (!why.length) return text
-  const terms = why.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  return text.split(new RegExp(`\\b((?:${terms})s?)\\b`, 'i')).map((t, i) => i % 2 ? el('mark', {}, t) : t)
+  const terms = [...why].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  // \b knows no Vietnamese letters, so the ends of a word are letters and numbers of any language.
+  return text.normalize('NFC').split(new RegExp(`(?<![\\p{L}\\p{N}])((?:${terms})s?)(?![\\p{L}\\p{N}])`, 'iu')).map((t, i) => i % 2 ? el('mark', {}, t) : t)
+}
+
+// Which side of a question to read: the page's language, unless the part has none or only the other one has the words.
+function side(a, main, page) {
+  const sides = a.other ? { [main]: a, [a.other.lang]: a.other } : { [a.lang || main]: a }
+  const mine = sides[page], [lang, theirs] = Object.entries(sides).find(([l]) => l !== page) || []
+  return !mine || theirs && !mine.why.length && theirs.why.length ? { text: theirs.text, why: theirs.why, lang } : { text: mine.text, why: mine.why, lang: page }
+}
+
+// The titles of the hidden stumbles a part points to, or of the weaknesses when it points to no stumble.
+function pointed(like, story) {
+  const titles = list => (list || []).filter(x => like.includes(x.id)).map(x => x.title || x.text || x.id)
+  const falls = titles(story.stumbles)
+  return (falls.length ? falls : titles(story.character?.weaknesses)).slice(0, 2)
 }
 
 export function offer(data, story) {
@@ -288,19 +303,23 @@ function build(data, story) {
 
   // Sentences that may still tell a stumble, and names that may be private. One answer for each part.
   function compare(answer) {
-    const parts = new Map()
-    const add = (path, text, why = []) => {
-      if (state.kept.has(path + '|' + text)) return
+    const parts = new Map(), page = document.documentElement.lang, main = answer.see.story.lang
+    // `kept` is what a "Keep" remembers, whichever language was read.
+    const add = (path, kept, shown, like = [], moment) => {
+      if (state.kept.has(path + '|' + kept)) return
       const it = item(path, story)
-      if (!parts.has(it.key)) parts.set(it.key, { ...it, texts: [], marks: [], why: [] })
-      const p = parts.get(it.key); p.marks.push(path + '|' + text); p.why.push(...why); if (text) p.texts.push(text)
+      if (!parts.has(it.key)) parts.set(it.key, { ...it, texts: [], marks: [], like: [], moment })
+      const p = parts.get(it.key); p.marks.push(path + '|' + kept); p.like.push(...like); if (shown.text) p.texts.push(shown)
     }
-    answer.ask.forEach(a => add(a.item, a.text, a.why))
+    answer.ask.forEach(a => add(a.item, a.text, side(a, main, page), a.like, a.moment))
     // A part that only reads like a stumble comes without its words.
     answer.similar.forEach(s => {
-      const [name, id] = s.item.split(' '), x = (answer.see.story[name] || []).find(v => v.id === id)
-      const words = x && [x.title, x.text, x.from, x.to].filter(Boolean).join('. ')
-      add(s.item, words || '')
+      const [name, id] = s.item.split(' ')
+      const found = [answer.see.story, answer.see.other].filter(Boolean).map(v => {
+        const x = (v[name] || []).find(y => y.id === id)
+        return { lang: v.lang, why: [], text: x && [x.title, x.text, x.from, x.to].filter(Boolean).join('. ') || '' }
+      }).filter(v => v.text)
+      add(s.item, found[0]?.text || '', found.find(v => v.lang === page) || found[0] || { text: '' }, s.like)
     })
     const names = answer.look.filter(n => !state.kept.has('name|' + n))
     if (!parts.size && !names.length) return ready(answer)
@@ -318,7 +337,9 @@ function build(data, story) {
     }
     const rows = [...parts].map(([key, p], n) => {
       const radio = (label, v) => el('label', { class: 'share-pick' }, el('input', { type: 'radio', name: 'share-part-' + n, value: v, onchange: () => { choice.set(key, v); check() } }), label)
-      return el('li', {}, el('fieldset', {}, el('legend', {}, p.name), p.texts.map(t => el('p', {}, marked(t, p.why))),
+      const falls = pointed(p.like, story), reason = falls.length ? T.points(falls) : p.moment && T.realMoment
+      return el('li', {}, el('fieldset', {}, el('legend', {}, p.name), reason && el('p', { class: 'share-why' }, reason),
+        p.texts.map(t => [t.lang !== page && el('p', { class: 'share-lang' }, T.inLang[t.lang]), el('p', { lang: t.lang }, marked(t.text, t.why))]),
         el('div', { class: 'share-row' }, p.id ? radio(T.out, 'out') : radio(T.change, 'change'), radio(T.keep, 'keep'))))
     })
     const rest = parts.size > 3 && button(T.keepRest, () => {
