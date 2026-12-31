@@ -219,7 +219,7 @@ function year(d, turns) {
       const m = sum(group.map(x => x[1])), c = sum(group.map(x => x[2]))
       const told = d.shared ? how(Math.round(v) || (v ? 1 : 0)) : T.dayCounts(m, c)
       const inBox = d.shared ? box(when, ['', told]) : box(when, ...m || c ? [m && counts(m, L.messages), c && counts(c, L.changes)] : [['', cap(L.rest)]])
-      nodes.push(tap(path(`M${xy(a, near - 4)}L${xy(a, far)}L${xy(a + span, far)}L${xy(a + span, near - 4)}Z`, 'none'), T.sentence(when, told), inBox))
+      nodes.push(tap(path(`M${xy(a, near - 4)}L${xy(a, far)}L${xy(a + span, far)}L${xy(a + span, near - 4)}Z`, 'none'), T.sentence(when, told), inBox)); nodes.at(-1).dataset.v = v / 5
     }
     rove(nodes)
     // Turning points sit on the rim; close ones move apart so that the numbers never touch.
@@ -282,7 +282,7 @@ function columns(label, items, noun, high = () => 200, numbered = true) {
     const n = items.length, step = Math.min(120, W / n), left = (W - step * n) / 2 + step / 2, base = high(W), bw = clamp(step * .56, 8, 46)
     const nodes = rove(items.map(([, , v, sentence, short], i) => {
       const x = left + i * step, h = v ? Math.max(2, v / top * (base - 30)) : 0, r = Math.min(bw / 2, 5, h)
-      return tap(S('g', {}, S('rect', { x: x - step / 2, y: 0, width: step, height: base, fill: 'transparent' }),
+      return tap(S('g', { 'data-v': v / top }, S('rect', { x: x - step / 2, y: 0, width: step, height: base, fill: 'transparent' }),
         h > 0 && path(`M${x - bw / 2} ${base}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}Z`, i === best ? 'f1' : 'f2')), sentence, short)
     }))
     return svg(W, base + 26, label, path(`M0 ${base}H${W}`, 'base'), nodes,
@@ -444,7 +444,7 @@ function calendar(d) {
       if (day.endsWith('-01')) names.push(text(late ? W : x - cell / 2, Math.floor(week / span) * tall + 14, MONTHS_SHORT[monthOf(day)], { class: 'axis', 'text-anchor': late ? 'end' : 'start' }))
       if (!by[day]) { names.push(dot(x, y, 1, 'fq')); continue }
       const [, m, c] = by[day], l = level(by[day])
-      nodes.push(tap(S('g', {}, S('rect', { x: x - cell / 2, y: y - cell / 2, width: cell, height: cell, fill: 'transparent' }), square(x, y, cell, Math.min(4, l))),
+      nodes.push(tap(S('g', { 'data-v': l / 4 }, S('rect', { x: x - cell / 2, y: y - cell / 2, width: cell, height: cell, fill: 'transparent' }), square(x, y, cell, Math.min(4, l))),
         T.sentence(nice(day), d.shared ? how(l) : m || c ? T.plainDay(m, d.has_code ? c : null) : L.rest),
         box(`${WEEK[(new Date(utc(day)).getUTCDay() + 6) % 7]}, ${nice(day)}`, ...d.shared ? [['', how(l)]] : m || c ? [m && counts(m, L.messages), d.has_code && c && counts(c, L.changes)] : [['', cap(L.rest)]])))
     }
@@ -462,7 +462,7 @@ function hours(d) {
     const [a, b, c, e] = [at(0, R + 8), at(6, R + 8), at(6, r - 8), at(0, r - 8)]
     const nodes = rove(d.hours.map((n, h) => {
       const tip = at(h + .5, r + (R - r) * n / top)
-      return hit(S('g', {}, path(through([at(h + .5, r), at(h + .5, R)]), 'wide'), n ? [path(through([at(h + .5, r), tip]), 'spoke'), dot(...tip, clamp(R / 30, 3.5, 6), 'f1')] : dot(...at(h + .5, r), 2.2, 'fm')),
+      return hit(S('g', { 'data-v': n / top }, path(through([at(h + .5, r), at(h + .5, R)]), 'wide'), n ? [path(through([at(h + .5, r), tip]), 'spoke'), dot(...tip, clamp(R / 30, 3.5, 6), 'f1')] : dot(...at(h + .5, r), 2.2, 'fm')),
         box(T.hourSpan(h), counts(n, L.messages)))
     }))
     const out = svg(W, 2 * R + 60, T.clockLabel(d.night_pct),
@@ -482,7 +482,7 @@ function weekHours(d) {
     const left = 34, cell = Math.min(34, (W - left) / 24), row = clamp(cell, 20, 30), x = h => left + (h + .5) * cell, y = i => (i + .5) * row
     const nodes = rove(grid.flatMap((day, i) => day.map((n, h) => {
       const told = T.sentence(T.weekHour(WEEK[i], h), d.shared ? (n ? how(n) : L.rest) : T.count('messages', n))
-      return tap(S('g', {}, S('rect', { x: x(h) - cell / 2, y: y(i) - row / 2, width: cell, height: row, fill: 'transparent' }),
+      return tap(S('g', { 'data-v': n / top }, S('rect', { x: x(h) - cell / 2, y: y(i) - row / 2, width: cell, height: row, fill: 'transparent' }),
         n ? dot(x(h), y(i), Math.max(1.8, Math.sqrt(n / top) * Math.min(cell, row) * .48), 'f1') : dot(x(h), y(i), 1.2, 'fm')), told,
         box(T.weekHour(WEEK[i], h), d.shared ? ['', n ? how(n) : L.rest] : counts(n, L.messages)))
     })), 1, 24)
@@ -601,7 +601,7 @@ function endBar(q) {
     let x = 0
     const nodes = kinds.map(([k, n]) => {
       const w = n / all * (W - 3 * (kinds.length - 1)), x0 = x; x += w + 3
-      return tap(S('g', {}, S('rect', { x: x0, y: 0, width: Math.max(2, w), height: high, rx: 6, class: 'part-' + k }),
+      return tap(S('g', { 'data-v': n / all }, S('rect', { x: x0, y: 0, width: Math.max(2, w), height: high, rx: 6, class: 'part-' + k }),
         w >= 26 && text(x0 + w / 2, high / 2 + 7, w >= 110 ? T.pictured(n, 'chats') : num(n), { class: 'inbar ' + (k === 'done' || k === 'notDone' ? 'on-dark' : '') })), T.ended(k, n), box(OUTCOMES[k], counts(n, L.chats)))
     })
     // Waiting chats can have ended any way, so they stand apart from the parts, one ring each.

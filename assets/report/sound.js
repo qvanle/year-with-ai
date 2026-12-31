@@ -1,6 +1,7 @@
 // The quiet sound of the place, all made here with Web Audio: wind, birds and a warm string by day; crickets, an owl and
 // small bells by night; lake water on Character and the river near its bridge. No files and nothing from outside. It
 // starts after the first click, tap or key, and the button beside the sun and moon turns it off for good.
+// Short effects tell what just happened: steps, a change of tab or world, a tap, a mark in a chart, the mirror.
 import { PAGE } from './words.js'
 import { toBridge } from './road.js'
 
@@ -124,8 +125,8 @@ export function soundscape(ctx) {
     g.gain.linearRampToValueAtTime(level * .6, at + long * .65); g.gain.linearRampToValueAtTime(0, at + long)
     o.connect(g); o.start(at); o.stop(at + long + .05)
   }
-  function bird(at) {
-    const far = between(.35, 1), to = filter('lowpass', 2500 + 4000 * far, panned(between(-.85, .85), days)), level = .05 * far, f = between(2100, 3100)
+  function bird(at, into = days) {
+    const far = between(.35, 1), to = filter('lowpass', 2500 + 4000 * far, panned(between(-.85, .85), into)), level = .05 * far, f = between(2100, 3100)
     const kind = pick(['whistle', 'trill', 'fall'])
     if (kind === 'whistle') {
       tone(at, f, f * 1.12, .22, level, to, .04); tone(at + between(.3, .4), f * .84, f * .82, .34, level * .8, to, .05)
@@ -142,25 +143,25 @@ export function soundscape(ctx) {
     }
   }
   const strings = new Map()
+  const stringOf = f => strings.get(f) || strings.set(f, string(ctx, f)).get(f)
   let note = 4
   const step = () => { note += pick([-3, -2, -1, -1, 1, 1, 2, 3]); if (note < 0 || note >= SCALE.length) note = 2 + Math.floor(between(0, 5)); return SCALE[note] }
   function pluck(at) {
     const to = filter('lowpass', 1900, panned(between(-.35, .35), days))
     for (let i = 0, n = pick([1, 1, 2, 2, 3]), t = at; i < n; i++, t += between(.38, .7)) {
-      const f = step()
-      if (!strings.has(f)) strings.set(f, string(ctx, f))
-      play(strings.get(f), gain(between(.075, .12), to), t)
+      play(stringOf(step()), gain(between(.075, .12), to), t)
     }
   }
-  function bell(at) {
-    const f = step() * (note > 5 ? .5 : 1), to = panned(between(-.5, .5), nights), level = between(.075, .1)
+  // A small bell: three partials, the higher ones gone sooner.
+  function chime(at, f, level, to, long = 1, attack = .035) {
     for (const [times, share, dies] of [[1, 1, 1.3], [2, .35, .7], [3.01, .1, .4]]) {
       const o = ctx.createOscillator(), g = gain(0, to)
       o.frequency.value = f * times
-      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level * share, at + .035); g.gain.setTargetAtTime(0, at + .035, dies)
-      o.connect(g); o.start(at); o.stop(at + .035 + dies * 7)
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level * share, at + attack); g.gain.setTargetAtTime(0, at + attack, dies * long)
+      o.connect(g); o.start(at); o.stop(at + attack + dies * long * 7)
     }
   }
+  const bell = at => { const f = step() * (note > 5 ? .5 : 1); chime(at, f, between(.075, .1), panned(between(-.5, .5), nights)) }
   // Three crickets, each with its own pitch and pace; they sing for a while and rest.
   const crickets = [[3650, 3, -.7, .015], [4050, 4, .55, .0095], [3350, 3, .15, .0065]].map(([f, pulses, pan, level]) => {
     const song = chirp(ctx, f, pulses), to = gain(level, panned(pan, nights)), pace = between(.75, 1.25)
@@ -200,11 +201,86 @@ export function soundscape(ctx) {
       while (v.next < until) v.next += v.call(v.next)
     }
   }
+  // ---- Effects. Each is a little above the background, steps below it, and says how long it lasts.
+  const fx = gain(1, master)
+  fx.connect(gain(.35, echo))
+  let grain = null
+  // A sound that starts softly and dies away: the envelope of one knock or rustle.
+  function env(at, level, attack, decay, to) {
+    const g = gain(0, to)
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level, at + attack); g.gain.setTargetAtTime(0, at + attack, decay / 4)
+    return g
+  }
+  function rustle(at, type, f, q, level, attack, decay, to = fx) {
+    const src = ctx.createBufferSource()
+    src.buffer = grain ||= noise(ctx, 2); src.connect(filter(type, f, env(at, level, attack, decay, to), q))
+    src.start(at, Math.random()); src.stop(at + attack + decay * 2)
+  }
+  function ping(at, f, level, attack, decay, to = fx) {
+    const o = ctx.createOscillator()
+    o.frequency.value = f; o.connect(env(at, level, attack, decay, to)); o.start(at); o.stop(at + attack + decay * 2)
+  }
+  const EFFECTS = {
+    step(at, wood) {
+      const to = panned(between(-.15, .15), fx), r = between(.88, 1.12)
+      if (wood) { ping(at, 180 * r, .06, .004, .11, to); ping(at, 437 * r, .022, .003, .06, to); rustle(at, 'bandpass', 760 * r, 2, .2, .004, .05, to) }
+      else { rustle(at, 'bandpass', 1500 * r, .6, .17, .014, .09, to); rustle(at, 'lowpass', 260 * r, .7, .2, .008, .07, to) }
+      return .2
+    },
+    // A breath of wind as the mist passes.
+    tab(at) {
+      const src = ctx.createBufferSource(), g = gain(0, fx), band = filter('bandpass', 320, g, .8)
+      band.frequency.setValueAtTime(320, at); band.frequency.exponentialRampToValueAtTime(950, at + .42); band.frequency.exponentialRampToValueAtTime(330, at + 1.05)
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.34, at + .2); g.gain.linearRampToValueAtTime(.8, at + .45); g.gain.linearRampToValueAtTime(0, at + 1.05)
+      src.buffer = grain ||= noise(ctx, 2); src.connect(band); src.start(at, Math.random() * .8); src.stop(at + 1.1)
+      return 1.1
+    },
+    dusk(at) { chime(at, 220, .15, fx, .55); chime(at + .45, 146.83, .17, fx, .65); return 2.6 },
+    dawn(at) { chime(at, 587.33, .14, fx, .35, .02); chime(at + .2, 880, .12, fx, .35, .02); bird(at + .55, fx); return 1.8 },
+    tap(at) {
+      const r = between(.95, 1.05)
+      ping(at, 540 * r, .21, .004, .05); ping(at, 1180 * r, .048, .003, .025); rustle(at, 'bandpass', 2200, 1.5, .14, .003, .025)
+      return .11
+    },
+    // `value` from 0 to 1: the higher, the higher the note.
+    note(at, value) {
+      play(stringOf(SCALE[Math.round(Math.max(0, Math.min(1, value)) * (SCALE.length - 1))]), filter('lowpass', 2600, gain(.27, fx)), at)
+      return 1.6
+    },
+    shimmer(at) {
+      [587.33, 659.25, 739.99, 880, 987.77, 1174.66].forEach((f, i) => chime(at + i * .1, f, .075, panned(-.5 + i * .2, fx), .3, .02))
+      return 1.8
+    },
+    ready(at) {
+      [293.66, 369.99, 440].forEach((f, i) => { play(stringOf(f), gain(.2, fx), at + i * .2); ping(at + i * .2, f, .035, .03, .5) })
+      return 2.2
+    },
+  }
+  // Never the same effect twice within 80 ms, and no more than six at once. Says how long it lasts, or 0 when left out.
+  const last = {}
+  let busy = []
+  function effect(name, value, at = ctx.currentTime) {
+    busy = busy.filter(end => end > at)
+    if (at - last[name] < .08 || busy.length >= 6) return 0
+    last[name] = at
+    const long = EFFECTS[name](at, value)
+    busy.push(at + long)
+    return long
+  }
+
   const volume = (value, slow, at = ctx.currentTime) => master.gain.setTargetAtTime(value * LEVEL, at, slow)
-  return { set, fill, volume }
+  return { set, fill, volume, effect }
 }
 
 // ---- The button, and when the sound is heard.
+let sounding = null
+// Asks for one effect. Nothing happens while the sound is off, and a failed sound never stops the page.
+export function play(name, value) {
+  try {
+    if (sounding?.(name, value)) dispatchEvent(new CustomEvent('sound-effect', { detail: name })) // (for the test)
+  } catch (e) { console.warn(e) }
+}
+
 const Context = window.AudioContext || window.webkitAudioContext
 if (Context) listen()
 
@@ -228,6 +304,7 @@ function listen() {
 
   const state = () => ({ world: root.dataset.world, tab: panel.getAttribute('aria-labelledby')?.slice(4), near })
   const tell = () => { if (ctx) { scape.set(state()); scape.fill(ctx.currentTime + 2.5) } }
+  sounding = (name, value) => beat && on && !document.hidden && scape.effect(name, value)
   function start() {
     clearTimeout(sleep)
     if (!ctx) { ctx = new Context(); scape = soundscape(ctx) }
@@ -271,8 +348,40 @@ function listen() {
     if (performance.now() - checked > 250) scrolled()
     clearTimeout(later); later = setTimeout(scrolled, 400)
   }, { passive: true })
-  // A change of world or tab shows on the page itself.
-  const changed = new MutationObserver(() => { if (beat) { look(); tell() } })
+  // A change of world or tab shows on the page itself, and so does the arrival at the mirror.
+  let world = root.dataset.world, tab = state().tab, mirrored = false
+  const changed = new MutationObserver(() => {
+    const now = state()
+    if (now.world !== world) play(now.world === 'night' ? 'dusk' : 'dawn')
+    if (now.tab !== tab) mirrored = false
+    world = now.world; tab = now.tab
+    if (!mirrored && panel.classList.contains('at-mirror')) { mirrored = true; play('shimmer') }
+    if (beat) { look(); tell() }
+  })
   changed.observe(root, { attributeFilter: ['data-world'] })
-  changed.observe(panel, { attributeFilter: ['aria-labelledby'] })
+  changed.observe(panel, { attributeFilter: ['aria-labelledby', 'class'] })
+  // The wind of a change of tab starts with the walk there, before the page behind the mist changes.
+  addEventListener('hashchange', () => { const to = location.hash.slice(1); if (to !== 'main' && to !== state().tab) play('tab') })
+
+  // A step each time the walking traveller's stride turns (the animation `stride` in style.css).
+  let stepped = 0
+  const stride = e => {
+    if (e.animationName !== 'stride' || performance.now() - stepped < 300) return
+    stepped = performance.now()
+    const far = toBridge()
+    play('step', far != null && Math.abs(far) < (innerWidth < 700 ? 32 : 58))
+  }
+  addEventListener('animationstart', stride, true); addEventListener('animationiteration', stride, true)
+
+  // A mark in a chart gives its note (`data-v`, from 0 to 1), any other button or link a wooden tap. The sun and moon
+  // and the sound button speak for themselves.
+  const chosen = e => {
+    const mark = e.target.closest?.('.hit')
+    if (mark) return play('note', +(mark.dataset.v ?? .5))
+    const b = e.target.closest?.('button, a[href], summary, [role=button]')
+    if (b && !b.matches('#world, #sound')) play('tap')
+  }
+  addEventListener('click', e => { if (e.isTrusted) chosen(e) }, true)
+  // (a chart's mark is chosen by Enter or Space too, which makes no click)
+  addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && e.target.closest?.('.hit')) chosen(e) }, true)
 }

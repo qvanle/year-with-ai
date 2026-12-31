@@ -3,6 +3,7 @@
 import { TABS, TYPES, SKY, FIRST_STEPS, short, num, SHARE as T } from './words.js'
 import * as world from './world.js'
 import { emblem } from './people.js'
+import { play } from './sound.js'
 
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag)
@@ -352,7 +353,7 @@ function build(data, story) {
       el('a', { href: url, download: `my-year-with-ai-${data.year}-${size}-${look}.png` }).click()
       setTimeout(() => URL.revokeObjectURL(url), 10000)
     }, 'image/png')
-    show(T.ready, [
+    play('ready'); show(T.ready, [
       el('div', { class: 'share-row', role: 'group', 'aria-label': T.world }, worlds), frame,
       el('h3', {}, T.save),
       el('div', { class: 'share-covers' }, canvases.map(([size, c]) => el('figure', {}, c, button(size === 'wide' ? T.wide : T.square, save(size))))),

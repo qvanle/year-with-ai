@@ -92,6 +92,55 @@ try {
 
       ;({ page, errors } = await open(browser, pathToFileURL(`${tmp}/one.html`).href))
       await page.mouse.click(5, 400); await sounds(page); assert.deepEqual(errors, []); await page.close()
+
+      // Each action asks for its effect once, and none while the sound is off.
+      ;({ page, errors } = await open(browser, `${address}/?world=day&lang=en#recap`, [() => { window.effects = []; addEventListener('sound-effect', e => window.effects.push(e.detail)) }]))
+      const asked = async (what, act, wanted, ms = 900) => {
+        await page.evaluate(() => window.effects.length = 0); await act(); await page.waitForTimeout(ms)
+        const got = await page.evaluate(() => window.effects.filter(e => e !== 'step'))
+        assert.deepEqual(got.sort(), [...wanted].sort(), what)
+      }
+      const column = '#body [data-chart] .hit[data-v]'
+      // A real click in the middle of a mark.
+      const press = async () => {
+        await page.waitForSelector(column, { state: 'attached' })
+        const [x, y] = await page.$eval(column, e => { e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })
+        await page.mouse.click(x, y)
+      }
+      const walks = async () => { for (let i = 0; i < 25; i++) { await page.mouse.wheel(0, 160); await page.waitForTimeout(60) } }
+      const actions = async on => {
+        const say = list => on ? list : []
+        await asked('a tab', () => page.click('#tab-journey'), say(['tap', 'tab']), 1600)
+        await asked('to night', () => page.click('#world'), say(['dusk']), 1600)
+        await asked('to day', () => page.click('#world'), say(['dawn']), 1600)
+        await asked('a mark in a chart', press, say(['note']))
+        await asked('the same by keyboard', async () => { await page.focus('#body .hit[tabindex="0"]'); await page.keyboard.press('Enter') }, say(['note']))
+        await asked('hover', () => page.locator(column).nth(1).hover({ force: true }), [])
+        await page.evaluate(() => window.effects.length = 0); await walks()
+        const steps = await page.evaluate(() => window.effects.filter(e => e === 'step').length)
+        on ? assert.ok(steps >= 2 && steps <= 8, `steps while walking: ${steps}`) : assert.equal(steps, 0)
+        await page.evaluate(() => location.hash = 'character'); await page.waitForTimeout(1500)
+        await asked('the mirror', () => page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })), say(['shimmer']), 2000)
+        await asked('the mirror again in the same visit', async () => { await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(600); await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })) }, [], 2000)
+        await page.evaluate(() => { location.hash = 'recap' }); await page.waitForTimeout(1500)
+        await asked('the share button', () => page.click('#share'), say(['tap']))
+        const next = () => page.click('.share-foot .go')
+        await next(); await page.check('.share input[value=no]'); await next()
+        await page.evaluate(() => window.effects.length = 0)
+        await (async () => {
+          await next(); await page.waitForSelector('.share-frame, .share-parts')
+          if (await page.$('.share-parts')) { await page.$$eval('.share-parts input[value=keep]', all => all.forEach(e => e.click())); await next() }
+          await page.waitForSelector('.share-frame'); await page.waitForTimeout(600)
+        })()
+        assert.equal(await page.evaluate(() => window.effects.filter(e => e === 'ready').length), on ? 1 : 0, 'ready')
+        await page.click('.share-close')
+      }
+      await page.mouse.click(5, 400); await sounds(page)
+      await actions(true)
+      await page.click('#sound'); await page.reload(); await page.waitForSelector('#body > *')
+      await page.evaluate(() => location.hash = 'recap'); await page.waitForTimeout(1200)
+      await actions(false)
+      assert.deepEqual(errors, []); await page.close()
       console.log(`sound: ${engine} passed`)
     } catch (e) { failed = true; console.log(`sound: ${engine} FAILED`, e.message, e.stack) } finally { await browser.close() }
   }
@@ -123,6 +172,46 @@ try {
     }, [kind, !!process.env.SOUNDS])
     assert.ok(got.seams.length && got.seams.every(s => s <= 1), `a seam in ${kind}: ${got.seams}`)
     if (got.wav) { mkdirSync(process.env.SOUNDS, { recursive: true }); writeFileSync(`${process.env.SOUNDS}/${kind}.wav`, Buffer.from(got.wav, 'base64')) }
+  }
+  // Each effect alone: its peak and its length. Twice within 80 ms is once, and no seventh joins six.
+  const table = await page.evaluate(async wanted => {
+    const { soundscape } = await import('./sound.js'), rate = 48000
+    const wav = out => {
+      const n = out.length, v = new DataView(new ArrayBuffer(44 + n * 4)), side = [out.getChannelData(0), out.getChannelData(1)]
+      const text = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)))
+      text(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); text(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true)
+      v.setUint32(24, rate, true); v.setUint32(28, rate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); text(36, 'data'); v.setUint32(40, n * 4, true)
+      for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) v.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, side[c][i])) * 32767, true)
+      const bytes = new Uint8Array(v.buffer)
+      let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768))
+      return btoa(s)
+    }
+    const rows = []
+    for (const [file, name, value, times = [0]] of [['step-grass', 'step', false], ['step-wood', 'step', true], ['walk', 'step', false, [0, .42, .84, 1.26, 1.68, 2.1]],
+      ['tab', 'tab'], ['dusk', 'dusk'], ['dawn', 'dawn'], ['tap', 'tap'], ['note-low', 'note', 0], ['note-high', 'note', 1], ['shimmer', 'shimmer'], ['ready', 'ready']]) {
+      let peak = 0, end = 0, out
+      // (several runs, as each is shaped a little by chance)
+      for (let run = 0; run < 5; run++) {
+        const ctx = new OfflineAudioContext(2, rate * 5, rate), scape = soundscape(ctx)
+        scape.volume(1, .001, 0)
+        times.forEach((t, i) => scape.effect(name, file === 'walk' ? i > 2 && i < 5 : value, .05 + t))
+        out = await ctx.startRendering()
+        for (const c of [0, 1]) out.getChannelData(c).forEach((v, i) => { peak = Math.max(peak, Math.abs(v)); if (Math.abs(v) > .001) end = Math.max(end, i) })
+      }
+      const ctx = new OfflineAudioContext(2, end + rate / 10, rate), part = ctx.createBuffer(2, end + rate / 10, rate)
+      for (const c of [0, 1]) part.copyToChannel(out.getChannelData(c).subarray(0, part.length), c)
+      rows.push({ file, peak: 20 * Math.log10(peak), length: end / rate - .05, wav: wanted && wav(part) })
+    }
+    const scape = soundscape(new OfflineAudioContext(2, rate, rate))
+    const limits = [scape.effect('tap', 0, 1) > 0, scape.effect('tap', 0, 1.05), scape.effect('tap', 0, 1.2) > 0,
+      ['dusk', 'dawn', 'shimmer', 'ready', 'tab', 'note', 'step'].map(n => scape.effect(n, 0, 3) > 0)]
+    return { rows, limits }
+  }, !!process.env.SOUNDS)
+  assert.deepEqual(table.limits, [true, 0, true, [true, true, true, true, true, true, false]])
+  for (const { file, peak, length, wav } of table.rows) {
+    console.log(`  ${file.padEnd(10)} peak ${peak.toFixed(1)} dBFS, ${length.toFixed(2)} s`)
+    assert.ok(peak < -9, `${file} is too loud`)
+    if (wav) { mkdirSync(`${process.env.SOUNDS}/effects`, { recursive: true }); writeFileSync(`${process.env.SOUNDS}/effects/${file}.wav`, Buffer.from(wav, 'base64')) }
   }
   await browser.close()
   if (!failed) console.log('sound: all checks passed')
