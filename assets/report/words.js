@@ -3,10 +3,10 @@ export const TABS = [
   { id: 'recap', name: 'Recap', day: 'One year. Every turn in the road.', night: 'Sit by the fire. This is how the year went.' },
   { id: 'journey', name: 'Journey', day: 'The road is open. Look how far the traveller came.', night: 'Count the lanterns. Each one is a day on the road.' },
   { id: 'achievements', name: 'Achievements', day: 'Open the bags. This is what the traveller carried home.', night: "By lantern light, the traveller lays out the year's treasures." },
-  { id: 'character', name: 'Character', day: 'Who walked this road?', night: 'Look into the water. Who looks back?' },
   { id: 'glimmers', name: 'Glimmers', day: 'Some moments caught the sun.', night: 'Hold still. The fireflies are coming out.' },
   { id: 'stumbles', name: 'Stumbles', day: 'Not every step was a good one.', night: 'Mind the roots. The traveller fell here.' },
   { id: 'wisdom', name: 'Wisdom', day: 'What the road taught.', night: 'What the forest whispered.' },
+  { id: 'character', name: 'Character', day: 'Who walked this road?', night: 'Look into the water. Who looks back?' },
 ]
 
 // Less than 11 months is not called a year.
@@ -78,20 +78,9 @@ export const HABITS = {
   focus: { name: 'Focus', short: 'Focus', question: 'How many projects in one day?' },
 }
 
-// One sentence for each picture.
+// What a drawing says to a screen reader.
 export const CAPTIONS = {
-  calendar: 'Every day is one square, and a bigger square means a busier day.',
   clock: 'When the messages were sent, hour by hour.',
-  turns: 'The moments when the road changed.',
-  months: 'Each month: switch between code and features.',
-  craft: 'How the way of making code changed.',
-  sides: 'Each dot shows where the traveller stands, and the mark in the middle is the line.',
-  companion: 'The type that walks well with this one.',
-  then: 'Each habit at the start and now.',
-  glimmers: 'One light for each good moment.',
-  stumbles: 'One mark for each fall.',
-  goals: 'Each trail goes from today to the goal.',
-  carry: 'Two sentences to copy into your next chat.',
 }
 
 export const SENTENCES = {
@@ -145,6 +134,26 @@ export const CHARTS = {
     more: n => [n.found, `${n0(n.waiting)} of ${n0(n.chats)} chats still wait for an answer.`] },
   craft: { line: () => 'Each line runs from the first quarter to the latest.',
     more: n => [n.found, 'A change in a line is something to ask why about.'] },
+  kind: { line: () => 'The emblem and four letters show how this traveller works.',
+    more: n => n.gift ? [`The gift: ${n.gift.toLowerCase()}.`, `The shadow: ${n.shadow.toLowerCase()}.`] : [n.first ? FIRST_STEPS.why : EMPTY.type] },
+  sides: { line: () => 'A dot farther from the middle leans harder that way.',
+    more: n => ['The mark in the middle is the line between two ways.', n.close ? 'A ringed dot is near the line, so it may change.' : 'Neither way is better than the other.'] },
+  habitlines: { line: n => n.start ? 'Ring at the start, dot now. Farther right is stronger.' : 'A dot farther right is a stronger habit.',
+    more: n => n.best ? [`${n.best} is farthest right, and ${n.weak} has the most room.`, 'Grow one habit at a time.'] : ['No habit is lit yet.', 'The full reading lights them.'] },
+  mate: { line: () => 'This type fills the gaps of the traveller.',
+    more: n => [`${n.name}: ${n.line}`, 'This is for fun. Nothing here is measured.'] },
+  strengths: { line: () => 'Each picture is one strength, drawn from its number.',
+    more: n => [n.own ? 'Each one comes with a number from this year.' : 'This one comes with the type, not from this year.', 'Keep doing what already works.'] },
+  shadows: { line: () => 'Each shadow is a way of working. Its line leads to advice.',
+    more: n => [n.own ? 'Each one comes with a number from this year.' : 'This shadow comes with the type, not from this year.', 'Try one piece of advice in the next chat.'] },
+  lights: { line: () => 'A bigger light is a bigger number. Sparks show it.',
+    more: n => [n.found || 'Each light is something the traveller did well.', 'Tap a light to read what happened.'] },
+  stones: { line: () => 'A bigger stone is a bigger number. Pebbles show it.',
+    more: n => [n.found || 'Each stone is a place where the road was hard.', 'Under each stone is the lesson to take along.'] },
+  lessons: { line: () => 'Grey dots show before, blue dots show now.',
+    more: n => [n.found || 'Each lesson comes from something that happened this year.', 'Tap one to read all of it.'] },
+  goals: { line: () => 'The dot is today. The flag is the goal.',
+    more: n => [`${n.count} goals, each a step from today's number.`, 'A longer dotted line is a longer way to go.'] },
   type: { line: n => n.ways ? 'Four letters, four ways of working. Neither side is better.' : 'A type shows how someone works with AI.',
     more: n => n.ways ? [`This traveller's ${n.ways.length} letters stand for ${n.ways.join(', ')}.`, 'Trying the other side now and then can help.'] : [n.first ? FIRST_STEPS.why : EMPTY.type] },
 }
@@ -202,7 +211,7 @@ export const LABELS = {
   outcomes: 'How chats ended', done: 'Done', mostly: 'Mostly done', notDone: 'Not done', talk: 'Talk only',
   craft: 'Craft', per_active_day: 'Changes a day', with_tests_pct: 'With tests', fix_pct: 'Fixes', undo_pct: 'Undone',
   sides: 'Four sides', closeCall: 'Close call', told: 'You told us', line: 'Line', companion: 'Companion', gift: 'Gift', shadow: 'Shadow',
-  then: 'Seven habits', before: 'at the start', now: 'now', start: 'start', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
+  then: 'Seven habits', lights: 'Bright moments', stones: 'Hard places', wasThen: 'before', strengths: 'Strengths', shadows: 'Weaknesses and advice', strength: 'Strength', weakness: 'Weakness', advice: 'Advice', weak: 'weak', strong: 'strong', before: 'at the start', now: 'now', start: 'start', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
   lesson: 'Lesson', lessons: 'Lessons', goals: 'Goals', today: 'Today', goal: 'Goal', carry: 'Take with you', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
 }
 export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', understand: 'of 100 messages', plan: 'of 100 messages', wrong: 'of 100 messages', control: 'stops or corrections per 100 messages', focus: 'projects a day' }

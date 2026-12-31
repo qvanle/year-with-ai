@@ -36,7 +36,11 @@ A login key found in a chat goes **only** in `private_warning`, in plain words, 
  "lessons":  [{"id": "l1", "text": "..."}],
  "questions": ["...", "...", "..."],
  "goals":    [{"id": "o1", "title": "...", "from": "...", "to": "..."}],
- "carry":    ["...", "..."]
+ "carry":    ["...", "..."],
+ "character": {"summary": "...", "story": "...",
+   "strengths":  [{"id": "k1", "title": "...", "text": "...", "chart": {...}}],
+   "weaknesses": [{"id": "w1", "title": "...", "text": "...", "chart": {...}, "about": ["s1"]}],
+   "advice":     [{"id": "a1", "title": "...", "text": "...", "for": "w1"}]}
 }
 ```
 Each of `good`, `gap` and `next` has a `title` of at most 3 words (2 is better), one sentence as `text`, and a `chart`. The page draws the chart and shows the sentence on a tap. Every number in the chart is also in the text. The chart is one of:
@@ -48,6 +52,17 @@ Each of `good`, `gap` and `next` has a `title` of at most 3 words (2 is better),
 For `next`, `from` is today and `to` is the goal. A `glimmers`, `stumbles`, `lessons` or `goals` item may have a `chart` too. A plain sentence in place of the object still works, without a picture.
 
 Every `id` is used once in the whole file. `week` is the Monday of the week that holds `date`.
+
+## The character
+The last tab is the end of the tale: who this traveller turned out to be. Recap ends with a short form of it.
+- `summary`: one sentence.
+- `story`: a real little tale of 70 to 90 words about how this traveller walks: how they set out, what changed, what still trips them, where they stand now. Not a list of adjectives. The first two sentences also stand on Recap.
+- `strengths` and `weaknesses`: 3 of each, a `title` of at most 3 words, one line as `text`, and a `chart`. Each one needs evidence: a number from the files, in the line and in the chart.
+- They are about **ways of working**, never about the person's worth, mind or character. "Asks for proof late" is a way of working; "careless" is a judgement.
+- No diagnosis and no names of conditions. Never guess at health, mood or private life.
+- `advice`: one for each weakness (`for` names it), something to do **in the next chat**.
+- A weakness that comes from a stumble names it in `about`, so that it stays at home when stumbles are off.
+- Without this part the page shows the fixed words of the type.
 
 ## How many
 | Part | How many |

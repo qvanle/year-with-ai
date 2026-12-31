@@ -1,6 +1,7 @@
 // The content of the seven tabs, in pictures. The drawing language follows the logo: dots joined by lines.
 // All text goes in as text, never as HTML. Colours come from style.css.
-import { traveller } from './world.js'
+import { TALES } from './tales.js'
+import * as world from './world.js'
 import { CAPTIONS, CHARTS, companion, closeTo, CONCLUSION, EMPTY, FINDINGS, FIRST_STEPS, FAMILIES, HABITS, LABELS as L, OUTCOMES, READ, SENTENCES, SIDES, SKY, TYPES, unit, UNITS } from './words.js'
 
 export const $ = (t, p = {}, ...kids) => { const e = document.createElement(t); set(e, p); e.append(...kids.flat(9).filter(k => k != null && k !== false)); return e }
@@ -61,15 +62,36 @@ function rove(nodes, across = 1, down = 1) {
   return nodes
 }
 
-const section = (title, caption, ...kids) => $('section', {}, title && $('h2', {}, title), caption && $('p', { class: 'caption' }, caption), ...kids)
 const empty = key => $('p', { class: 'empty' }, $('i'), EMPTY[key])
-const note = s => $('p', { class: 'note' }, s)
-const finding = s => $('p', { class: 'finding' }, s)
-const figure = (n, label) => $('div', { class: 'figure' }, $('b', {}, typeof n === 'number' ? num(n) : n), $('span', {}, label))
 // A small mark for a legend: the same shape and class as in the drawing.
 const key = (label, ...shapes) => $('span', {}, S('svg', { width: 18, height: 18, viewBox: '-9 -9 18 18', 'aria-hidden': 'true' }, shapes), label)
 
+// ---- The character of the tale. What the story leaves out, the type fills with its own fixed words.
+function character_(d, s) {
+  const t = d.type, type = !t.first_steps && t.code ? TYPES[t.code] : null, c = s.character || {}, fixed = TALES[t.first_steps ? 'FIRST' : t.code] || {}
+  // With stumbles hidden on a shared page, the person's own weaknesses stay at home.
+  const own = { strengths: !!c.strengths?.length, weaknesses: !!c.weaknesses?.length && !(d.shared && d.stumbles_shown === false) }
+  const summary = c.summary || type?.line || (t.first_steps ? FIRST_STEPS.line : ''), story = c.story || fixed.tale || ''
+  return { type, summary, story, own,
+    strengths: own.strengths ? c.strengths : fixed.strengths || (type ? [{ text: type.gift }] : []),
+    weaknesses: own.weaknesses ? c.weaknesses : fixed.weaknesses || (type ? [{ text: type.shadow }] : []),
+    advice: (own.weaknesses ? c.advice : fixed.advice) || [] }
+}
+// Three marks: a sun for a strength, a shadow for a weakness, a flag for advice.
+const sign = k => S('svg', { class: 'sign-' + k, viewBox: '-10 -10 20 20', 'aria-hidden': 'true' }, k === 'strength' ? [dot(0, 0, 4.5, 'f1'), path('M0-9v2.5M0 6.5V9M-9 0h2.500M6.500 0H9M-6.400-6.400l1.800 1.800M4.600 4.600l1.800 1.800M6.400-6.400l-1.800 1.800M-4.600 4.600l-1.800 1.800', 's1')]
+  : k === 'weakness' ? [dot(2.5, 2.5, 6.5, 'fm'), dot(-2, -2, 6.5, 'ring-grey')] : [path('M-5 9V-9', 's1'), path('M-5-9H7L3-4.5L7 0H-5Z', 'f1')])
+
 // ---- Recap
+// The end of the page: who the traveller is, in a few lines.
+function short_(d, s) {
+  const c = character_(d, s), t = d.type, two = (c.story || c.summary).match(/[^.?!]+[.?!]+/g)?.slice(0, 2).join('').trim() || c.story
+  const w = c.weaknesses[0], advice = c.advice.find(a => a.for === w?.id) || c.advice[0]
+  const line = (k, x) => x && $('li', {}, sign(k), $('span', { class: 'kindname' }, L[k]), $('span', { class: 'tale' }, x.title || x.text))
+  if (!t.code && !t.first_steps) return who(t)
+  return [c.type && emblem(t.code, 'middle'), who(t), two && $('p', { class: 'tale two' }, two),
+    c.type && $('ul', { class: 'three' }, line('strength', c.strengths[0]), line('weakness', w), line('advice', advice))]
+}
+
 // One sentence is open at a time, under the picture that was used.
 let opened = null
 function open(close, show) { const same = opened?.key === close.key; opened?.shut(); opened = null; if (!same) { show(); opened = close } }
@@ -153,7 +175,6 @@ function year(d, turns) {
     })
     const fade = (id, ...stops) => S('radialGradient', { id, gradientUnits: 'userSpaceOnUse', cx: R, cy: R, r: far }, stops.map(([r, cls]) => S('stop', { offset: clamp(r / far, 0, 1), class: cls })))
     const moonlit = S('radialGradient', { id: 'moon', cx: '.38', cy: '.34', r: '.75' }, S('stop', { offset: 0, class: 'moon0' }), S('stop', { offset: 1, class: 'moon1' }))
-    const rand = i => (Math.sin(i * 91.7) * 4375.85 % 1 + 1) % 1
     const stars = Array.from({ length: 70 }, (_, i) => { const a = rand(i) * 2 * Math.PI, [x, py] = at(a, near + 20 + rand(i + 31) * (R - near - 20)); return dot(x, py, .5 + rand(i + 7) * .9, 'spark') })
     // A soft flame behind the rays follows the two weeks around each day, so the sun keeps one living outline.
     const soft = d.days.map((_, i) => { let sum_ = 0, weight = 0; for (let k = -9; k <= 9; k++) { const x = d.days[i + k]; if (!x) continue; const w = 10 - Math.abs(k); sum_ += level(x) * w; weight += w } return [turn(dayOf(d.days[i][0]) + .5), near + 6 + sum_ / weight / 5 * (far - near - 8) * 1.12] })
@@ -204,7 +225,7 @@ function drawn(k, c, W) {
       path(`M${x0} ${y(c.from)}L${x1} ${y(c.to)}`, 'slope'), dot(x0, y(c.from), 7, 'ring'), dot(x1, y(c.to), 9, 'f1'),
       big(x0, y(c.from) - 18, c.from, { class: 'huge soft-ink' }), big(x1, y(c.to) - 18, c.to), beside(x1 + 14, y(c.to) + 22, 'middle'))
     const mid = (x0 + x1) / 2, far = x1 - 4
-    const man = S('g', { class: 'man' }); man.innerHTML = traveller(x0, 112, 1.5, 'currentColor')
+    const man = S('g', { class: 'man' }); man.innerHTML = world.traveller(x0, 112, 1.5, 'currentColor')
     return out(path(`M${x0 - 20} 116C${x0 + 30} 110 ${mid - 30} 138 ${mid} 120S${far - 40} 92 ${far} 96`, 'trailway'), man,
       path(`M${far} 97V46`, 's1'), path(`M${far} 46h30l-8 10l8 10h-30Z`, 'f1'), big(x0 + 4, 52, c.from, { class: 'huge soft-ink' }), big(far - 8, 32, c.to), beside(far + 4, 84, 'start'))
   }
@@ -293,7 +314,6 @@ function compass(habits) {
       const [x, y] = at(i, R + 18), c = Math.cos(turn(i)), s = Math.sin(turn(i))
       return text(x, y + (s > .5 ? 10 : s < -.5 ? -2 : 5), HABITS[h.id].short, { class: 'axis', 'text-anchor': c > .3 ? 'start' : c < -.3 ? 'end' : 'middle', 'aria-hidden': 'true' })
     })
-    const rand = i => (Math.sin(i * 91.7) * 4375.85 % 1 + 1) % 1
     const before = habits.map((h, i) => then(h) != null && h.lit && spot(h, i, then(h))).filter(Boolean)
     return svg(W, cy + R + 36, `${L.habits} ${habits.map(told).join(' ')}`,
       S('g', { class: 'day-only' }, [1, 2, 3, 4].map(k => dot(cx, cy, R * k / 4, 'grid')), habits.map((_, i) => path(through([[cx, cy], at(i, R)]), 'grid'))),
@@ -335,7 +355,7 @@ function recap(d, s) {
       chats && picture('achievements', '', 'endings', { done: d.quests.done, chats: d.quests.chats, waiting: d.quests.waiting }, L.outcomes, ...endings(d.quests)))),
     $('section', {}, picture('character', '', 'habits', { ...strongest(d.habits), start }, L.habits, compass(d.habits),
         start && $('div', { class: 'legend' }, key(L.start, path('M-8 0H8', 'start')), key(L.now, dot(0, 0, 6, 'f1'))))),
-    $('section', {}, picture('character', 'whois', 'type', typed(d.type), L.who, who(d.type))),
+    $('section', {}, picture('character', 'whois', 'type', typed(d.type), L.who, short_(d, s))),
     $('section', {}, $('details', { class: 'how' }, $('summary', {}, L.how), $('ul', {}, [READ.ray, READ.tap, d.has_code && SENTENCES.moreCode, SENTENCES.reading, SENTENCES.notATest,
       d.habits.some(h => !h.lit) && SENTENCES.unlit, !d.score && SENTENCES.noScore, d.type.first_guess && d.type.code && SENTENCES.firstGuess].filter(Boolean).map(x => $('li', {}, x))))),
   ]
@@ -559,18 +579,20 @@ const skyIcon = sky => S('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
   ? path('M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z', 'f1')
   : [dot(12, 12, 5, 'f1'), path('M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', 's1')])
 
+// The round place for the type's own drawing. world.js draws it when it has one (`emblem(code)`); until then a ring.
+function emblem(code, cls = '') {
+  const box = $('div', { class: 'emblem ' + cls, 'aria-hidden': 'true' }), art = world.emblem?.(code)
+  if (typeof art === 'string') box.innerHTML = art
+  else box.append(art || S('svg', { viewBox: '0 0 100 100' }, dot(50, 50, 47, 'grid'), dot(50, 50, 40, 'dash'), path('M30 62L44 36L62 54L72 32', 's1'), [[30, 62], [44, 36], [62, 54], [72, 32]].map(([x, y]) => dot(x, y, 4.5, 'f1'))))
+  return box
+}
+
 function kind(t) {
-  if (t.first_steps) return $('section', { class: 'type' }, $('p', { class: 'typename' }, FIRST_STEPS.name), $('p', { class: 'typeline' }, FIRST_STEPS.line), $('p', {}, FIRST_STEPS.why))
-  if (!t.code) return $('section', {}, empty('type'))
-  const type = TYPES[t.code], family = FAMILIES[type.family]
-  return $('section', { class: 'type' },
-    $('h2', { class: 'typename' }, type.name),
-    $('p', { class: 'sign' }, $('span', { class: 'code' }, [...t.code].map(l => $('b', {}, l))), t.sky && $('span', {}, skyIcon(t.sky), SKY[t.sky].under)),
-    $('p', { class: 'typeline' }, type.line),
-    $('div', { class: 'pair' }, $('div', {}, $('h3', {}, L.gift), $('p', {}, type.gift)), $('div', {}, $('h3', {}, L.shadow), $('p', {}, type.shadow))),
-    $('p', { class: 'family' }, `${family.name} ${family.about}.`), t.sky && $('p', { class: 'family' }, SKY[t.sky].means),
-    t.first_guess && note(SENTENCES.firstGuess),
-    t.near.length > 0 && $('div', {}, t.near.map(c => $('p', {}, closeTo(c)))))
+  const type = !t.first_steps && t.code && TYPES[t.code]
+  const words = t.first_steps ? [$('p', { class: 'typename' }, FIRST_STEPS.name)]
+    : type ? [$('p', { class: 'typename' }, type.name), $('p', { class: 'sign' }, $('span', { class: 'code' }, [...t.code].map(l => $('b', {}, l))), t.sky && skyIcon(t.sky), t.sky && $('span', { class: 'sr' }, SKY[t.sky].under))]
+      : [empty('type')]
+  return chartSection('kind', { gift: type?.gift, shadow: type?.shadow, first: t.first_steps }, L.who, $('div', { class: 'kind' }, emblem(type ? t.code : null), $('div', {}, words)))
 }
 
 // Where the line is in the middle: the way on the left, the way on the right, and the value at the far right.
@@ -580,65 +602,194 @@ function sides(all) {
     const [a, b, max] = SCALE[s.id], side = SIDES[s.id]
     const at = s.value != null ? s.value <= s.line ? s.value / s.line * 50 : 50 + Math.min(1, (s.value - s.line) / (max - s.line)) * 50 : s.letter ? (s.letter === a ? 22 : 78) : null
     const value = s.value == null ? (s.asked ? L.told : SENTENCES.notMeasured) : `${side.measure}: ${Math.round(s.value * 10) / 10}${s.id === 'begin' || s.id === 'look' ? '%' : ''}`
-    const way = l => $('span', { class: l === s.letter ? 'mine' : null }, $('b', {}, `${l} ${side.ways[l].name}`), side.ways[l].means)
-    return $('div', {}, $('h3', {}, side.question), $('div', { class: 'ways' }, way(a), way(b)),
-      $('div', { class: 'track', role: 'img', 'aria-label': `${side.question} ${s.letter ? side.ways[s.letter].name : SENTENCES.notMeasured}. ${value}. ${side.line}.` },
-        $('s'), at != null && $('i', { style: `left:${at}%`, class: s.close_call ? 'close' : s.value == null ? 'told' : null })),
-      $('p', { class: 'when' }, `${value}. ${side.line}.`, s.close_call && $('strong', {}, ` ${L.closeCall}.`)))
+    const way = l => $('span', { class: l === s.letter ? 'mine' : null }, side.ways[l].name)
+    const node = $('div', { class: 'side', tabindex: 0 }, $('div', { class: 'ways', 'aria-hidden': 'true' }, way(a), way(b)),
+      $('div', { class: 'track' }, $('s'), at != null && $('i', { style: `left:${at}%`, class: s.close_call ? 'close' : s.value == null ? 'told' : null })),
+      s.close_call && $('p', { class: 'when' }, L.closeCall))
+    return tap(node, `${side.question} ${s.letter ? side.ways[s.letter].name : SENTENCES.notMeasured}. ${value}. ${side.line}.${s.close_call ? ` ${L.closeCall}.` : ''}`, value)
   }))
 }
 
-function mate(code) {
-  const c = companion(code), t = TYPES[c]
-  return section(L.companion, CAPTIONS.companion, $('div', { class: 'mate' }, S('svg', { viewBox: '0 0 120 40', 'aria-hidden': 'true' }, path('M14 26C40 4 80 40 106 14', 's1'), dot(14, 26, 9, 'f1'), dot(106, 14, 9, 'f2')),
-    $('div', {}, $('h3', {}, `${t.name}, ${c}`), $('p', {}, t.line))), note(SENTENCES.forFun))
+// Seven habits on one scale: from a ring at the start to a dot now. Red only where a habit fell.
+function habitLines(habits) {
+  return fluid(W => {
+    const left = 82, right = W - 14, row = 36, y = i => i * row + row / 2
+    const nodes = rove(habits.map((h, i) => {
+      const x = p => left + (p - 1) / (h.max - 1) * (right - left), then = h.lit && h.first != null ? points(h, h.first) : null, name = HABITS[h.id].name
+      const said = !h.lit ? L.unlit : h.first == null ? `${h.value} ${unit(h.value, UNITS[h.id])}` : `${L.before} ${h.first}, ${L.now} ${h.value} ${unit(h.value, UNITS[h.id])}`
+      return tap(S('g', {}, S('rect', { x: 0, y: y(i) - row / 2, width: W, height: row, fill: 'transparent' }),
+        text(0, y(i) + 5, HABITS[h.id].short, { class: 'axis', 'text-anchor': 'start' }),
+        path(`M${left} ${y(i)}H${right}`, h.lit ? 'grid' : 'dash'), Array.from({ length: h.max }, (_, k) => dot(x(k + 1), y(i), 2.5, 'fq')),
+        h.lit && then != null && then !== h.points && path(`M${x(then)} ${y(i)}H${x(h.points)}`, h.points < then ? 's-bad move' : 's1 move'),
+        then != null && dot(x(then), y(i), 8.5, 'then'), h.lit && dot(x(h.points), y(i), 6, 'f1')), `${name}: ${h.lit ? `${h.points} ${L.of} ${h.max}. ` : ''}${said}.`, `${name}: ${said}`)
+    }))
+    return svg(W, habits.length * row + 24, L.habits, nodes,
+      text(left, habits.length * row + 18, L.weak, { class: 'axis', 'text-anchor': 'start' }), text(right, habits.length * row + 18, L.strong, { class: 'axis', 'text-anchor': 'end' }))
+  })
 }
 
-function habitRows(habits) {
-  const rows = habits.map(h => {
-    const then = h.lit && h.first != null ? points(h, h.first) : null, name = HABITS[h.id].name
-    const said = !h.lit ? L.unlit : h.first == null ? `${h.value} ${unit(h.value, UNITS[h.id])}` : `${L.before} ${h.first}, ${L.now} ${h.value} ${unit(h.value, UNITS[h.id])}`
-    const x = i => 10 + (i - 1) * 40, w = x(h.max) + 10
-    return $('div', {}, $('dt', {}, name), $('dd', {}, S('svg', { width: w, height: 24, viewBox: `0 0 ${w} 24`, role: 'img', 'aria-label': `${name}: ${h.lit ? `${h.points} ${L.of} ${h.max}. ` : ''}${said}` },
-      path(`M10 12H${w - 10}`, h.lit ? 'base' : 'dash'), h.lit && path(`M10 12H${x(h.points)}`, 's1'),
-      Array.from({ length: h.max }, (_, i) => dot(x(i + 1), 12, 5, h.lit && i < h.points ? 'f1' : 'ring')),
-      then != null && dot(x(then), 12, 9.5, 'then'), h.lit && dot(x(h.points), 12, 7, 'f1')), $('p', { class: 'when' }, said)))
-  })
-  return [$('dl', { class: 'rows habits' }, rows), habits.some(h => h.first != null) && $('p', { class: 'legend' }, key(L.before, dot(0, 0, 7, 'then')), key(L.now, dot(0, 0, 6, 'f1'))),
-    habits.some(h => !h.lit) && note(SENTENCES.unlit)]
+// One question at a time.
+function pager(title, list) {
+  let i = 0
+  const q = $('p', { class: 'question', 'aria-live': 'polite' }, list[0]), dots = list.map((_, k) => $('i', { class: k ? null : 'on' }))
+  const next = () => { i = (i + 1) % list.length; q.textContent = list[i]; dots.forEach((d, k) => d.classList.toggle('on', k === i)) }
+  return $('section', {}, $('div', { class: 'pager' }, $('h2', {}, title), q,
+    list.length > 1 && $('div', { class: 'steps' }, $('button', { type: 'button', class: 'soft', onclick: next }, L.next), $('span', { class: 'dots', 'aria-hidden': 'true' }, dots))))
+}
+
+// One strength, one weakness or one piece of advice: its mark, its name, its line and, if it has one, its number.
+function trait(k, x) {
+  return $('div', { class: 'trait ' + k }, $('h3', {}, sign(k), $('span', { class: 'tale' }, x.title || L[k])), $('p', { class: 'tale' }, x.text),
+    x.chart && fluid(W => drawn('good', x.chart, Math.min(W, 230))))
+}
+// Each weakness with a line to the advice that answers it.
+function answered(c) {
+  const rows = c.weaknesses.map((w, i) => [w, c.advice.find(a => a.for === w.id) || (!c.own.weaknesses && c.advice[i])])
+  return $('div', { class: 'answers' }, rows.map(([w, a]) => $('div', { class: a ? 'pairing' : 'pairing alone' }, trait('weakness', w), a && [$('i', { 'aria-hidden': 'true' }), trait('advice', a)])))
 }
 
 function character(d, s) {
-  const t = d.type, missing = (d.missing || []).filter(m => SIDES[m])
+  const c = character_(d, s)
+  const t = d.type, missing = (d.missing || []).filter(m => SIDES[m]), type = !t.first_steps && t.code && TYPES[t.code]
+  const mate = type && companion(t.code), start = d.habits.some(h => h.lit && h.first != null)
   return [
     kind(t),
-    !t.first_steps && missing.length > 0 && section(L.ask, null, $('ul', { class: 'lines' }, missing.map(m => $('li', {}, $('span', {}, SIDES[m].ask))))),
-    section(L.sides, CAPTIONS.sides, sides(t.sides)),
-    t.code && !t.first_steps && mate(t.code),
-    section(L.then, d.habits.some(h => h.first != null) ? CAPTIONS.then : null, ...habitRows(d.habits), d.score ? note(SENTENCES.lines) : note(SENTENCES.noScore)),
-    section(L.questions, null, s.questions?.length ? $('ol', { class: 'questions' }, s.questions.map(q => $('li', {}, q))) : empty('story'), note(SENTENCES.notATest)),
+    c.summary && $('section', {}, $('div', { class: 'story' }, $('p', { class: 'tale summary' }, c.summary), c.story && $('p', { class: 'tale' }, c.story))),
+    !t.first_steps && missing.length > 0 && pager(L.ask, missing.map(m => SIDES[m].ask)),
+    c.strengths.length > 0 && chartSection('strengths', { own: c.own.strengths }, L.strengths, $('div', { class: 'traits' }, c.strengths.map(x => trait('strength', x)))),
+    c.weaknesses.length > 0 && chartSection('shadows', { own: c.own.weaknesses }, c.advice.length ? L.shadows : L.weakness, answered(c)),
+    chartSection('sides', { close: t.sides.filter(x => x.close_call && SCALE[x.id]).length }, L.sides, sides(t.sides)),
+    chartSection('habitlines', { ...strongest(d.habits), start }, L.then, habitLines(d.habits),
+      start && $('div', { class: 'legend' }, key(L.start, dot(0, 0, 7, 'then')), key(L.now, dot(0, 0, 6, 'f1')))),
+    mate && chartSection('mate', { name: TYPES[mate].name, line: TYPES[mate].line }, L.companion,
+      $('div', { class: 'mate' }, emblem(mate, 'small'), $('div', {}, $('h3', {}, TYPES[mate].name), $('span', { class: 'code' }, [...mate].map(l => $('b', {}, l)))))),
+    s.questions?.length ? pager(L.questions, s.questions) : $('section', {}, empty('story')),
+    howTo([READ.tap, type && `${FAMILIES[type.family].name} ${FAMILIES[type.family].about}.`, t.sky && SKY[t.sky].means, ...(type ? t.near.map(closeTo) : []),
+      t.first_guess && type && SENTENCES.firstGuess, d.habits.some(h => !h.lit) && SENTENCES.unlit, d.score ? SENTENCES.lines : SENTENCES.noScore, SENTENCES.notATest]),
   ]
 }
 
-// ---- The words of the road
-function onRoad(list, key, cls, body) {
-  return list?.length ? $('ul', { class: 'path ' + cls }, list.map(x => $('li', {}, mark(cls), $('div', {}, body(x))))) : empty(key)
+// ---- Glimmers, Stumbles, Wisdom
+// The number behind a part of the story: its chart, or else the first number in its sentence.
+function counted_(x) {
+  if (x.chart) return x.chart
+  const share = /\b(\d+) of 100\b/.exec(x.text || ''), n = /\b\d+\b/.exec(x.text || '')
+  return share ? { kind: 'share', value: +share[1], of: 100, unit: '' } : n ? { kind: 'count', value: +n[0], unit: '' } : null
 }
-const mark = cls => S('svg', { viewBox: '-20 -20 40 40', 'aria-hidden': 'true' },
-  cls === 'lights' ? [dot(0, 0, 17, 'halo'), dot(0, 0, 6, 'f1'), S('g', { class: 'day-only' }, path('M0-15v5M0 10v5M-15 0h5M10 0h5M-10.5-10.5l3.5 3.5M7 7l3.5 3.5M10.500-10.500l-3.500 3.500M-7 7l-3.500 3.500', 's1')), S('g', { class: 'night-only' }, dot(12, -9, 2, 'f1'), dot(-11, 10, 1.5, 'f1'))]
-    : cls === 'falls' ? [path('M0-12L12 0 0 12-12 0Z', 's-bad'), path('M-4-4L4 4M4-4L-4 4', 's-bad')] : [dot(0, 0, 12, 'ring'), dot(0, 0, 5, 'f1')])
+const main = c => c ? c.kind === 'change' ? c.to : c.value : 0
+const short = c => c.kind === 'share' || c.of === 100 || /\bof 100\b/.test(c.unit || '') ? `${L.of} 100` : (c.unit || '')
+const rand = i => (Math.sin(i * 91.7) * 4375.85 % 1 + 1) % 1
+// A part that opens its own sentence right under itself.
+function opener(cls, sentence, key, ...kids) {
+  const said = $('p', { class: 'said sr', 'aria-live': 'polite' }, sentence)
+  const button = $('button', { type: 'button', class: 'open', 'aria-expanded': 'false', onclick: () => {
+    hide(); open({ key, shut: () => { said.classList.add('sr'); button.setAttribute('aria-expanded', 'false') } }, () => { said.classList.remove('sr'); button.setAttribute('aria-expanded', 'true') })
+  } }, kids)
+  return $('li', { class: cls }, button, said)
+}
 
-// What a tab found, in one sentence: the story's own choice, or else its first item.
-const found = (s, part) => s[part]?.length > 0 && finding(s.findings?.[part === 'lessons' ? 'wisdom' : part] || s[part][0].text)
+// A light: the bigger the number, the bigger the light. The sparks around it count the number.
+function light(c, biggest, i) {
+  const v = main(c), R = c ? 30 + 24 * Math.sqrt(v / biggest) : 36, C = 110, sparks = []
+  const at = (turn, r) => [C + Math.sin(turn * 2 * Math.PI) * r, C - Math.cos(turn * 2 * Math.PI) * r]
+  const of100 = c && short(c) === `${L.of} 100`
+  if (of100) for (let k = 0; k < 100; k++) {
+    const lit = k < v, before = c.kind === 'change' && k < c.from
+    sparks.push(path(`M${at(k / 100, R + 9)}L${at(k / 100, R + (lit ? 22 : 13))}`, lit ? (before ? 'spark-was' : 'spark-on') : 'spark-off'))
+  } else if (c) {
+    const n = Math.min(Math.round(v), 120), r = R + 15
+    for (let k = 0; k < n; k++) sparks.push(dot(...at(k / n, r), Math.min(4, Math.PI * r / n * .7), 'spark-dot'))
+  }
+  return S('svg', { viewBox: '0 0 220 220', 'aria-hidden': 'true' }, dot(C, C, R + 38, 'halo-light'), sparks, dot(C, C, R, 'core'),
+    c && text(C, C + R * .18, num(v), { class: 'inlight', style: `font-size:${Math.round(R * .72)}px` }),
+    c && text(C, C + R * .58, short(c), { class: 'inunit' }))
+}
 
-const glimmers = (d, s) => [found(s, 'glimmers'), section(null, CAPTIONS.glimmers, onRoad(s.glimmers, 'glimmers', 'lights', g => [$('h2', {}, g.title), $('p', {}, g.text)]))]
-const stumbles = (d, s) => [found(s, 'stumbles'), section(null, CAPTIONS.stumbles, onRoad(s.stumbles, 'stumbles', 'falls', g => [$('h2', {}, g.title), $('p', {}, g.text), $('p', { class: 'lesson' }, $('b', {}, L.lesson), ' ', g.lesson)]))]
+// A cracked stone: the bigger the number, the bigger the stone. The pebbles under it count the number.
+function stone(c, biggest, i) {
+  const v = main(c), R = c ? 46 + 26 * Math.sqrt(v / biggest) : 54, W = 200, base = 150, cy = base - R * .72
+  const shape = Array.from({ length: 11 }, (_, k) => {
+    const a = k / 11 * 2 * Math.PI - Math.PI / 2, r = R * (.9 + rand(i * 13 + k) * .2)
+    return [100 + Math.cos(a) * r * 1.12, Math.min(base, cy + Math.sin(a) * r * .8)]
+  })
+  const top = Math.min(...shape.map(p => p[1])), of100 = c && short(c) === `${L.of} 100`
+  const n = !c ? 0 : of100 ? 100 : Math.min(Math.round(v), 100), across = of100 ? 25 : Math.min(20, n)
+  const pebbles = Array.from({ length: n }, (_, k) => {
+    const row = Math.floor(k / across), inRow = Math.min(across, n - row * across), x = 100 + (k % across - (inRow - 1) / 2) * (of100 ? 7.4 : 9.6), y = base + 16 + row * (of100 ? 7.4 : 10)
+    const on = !of100 || k < v
+    return dot(x, y, of100 ? (on ? 3 : 1.8) : 4, on ? 'pebble' : 'pebble-off')
+  })
+  const high = base + 22 + Math.ceil(n / (across || 1)) * (of100 ? 7.4 : 10)
+  return S('svg', { viewBox: `0 0 ${W} ${high}`, 'aria-hidden': 'true' },
+    S('ellipse', { cx: 100, cy: base + 1, rx: R * 1.35, ry: 7, class: 'shadow' }),
+    path(through(shape) + 'Z', 'rock'),
+    path(through([shape[0], shape[1], shape[2], [100 + R * .62, cy - R * .12], [100 - R * .2, cy - R * .5], shape[10]]) + 'Z', 'rocklit'),
+    path(through([shape[3], shape[4], shape[5], shape[6], [100 + R * .25, cy + R * .52]]) + 'Z', 'rockdark'),
+    path(through([shape[1], [100 + R * .5, cy - R * .42], [100 + R * .76, cy - R * .3], [100 + R * .7, cy], [shape[3][0] - 3, shape[3][1]]]), 'crack'),
+    path(through([[100 + R * .76, cy - R * .3], [shape[2][0] - 4, shape[2][1] + 2]]), 'crack thin'),
+    c && text(100, cy + R * .16, num(v), { class: 'onrock', style: `font-size:${Math.round(R * .58)}px` }),
+    c && text(100, cy + R * .44, short(c), { class: 'onrock unit' }),
+    pebbles)
+}
 
-function goal(g) {
-  const end = (cls, head, value) => $('div', { class: cls }, $('span', {}, head), $('b', {}, value))
-  return $('div', { class: 'goal' }, $('h3', {}, g.title),
-    $('div', { class: 'way', 'aria-hidden': 'true' }, S('svg', { viewBox: '-12 -12 24 24' }, dot(0, 0, 8, 'f1')), $('i'), S('svg', { viewBox: '-12 -12 24 24' }, dot(0, 0, 9, 'ring'), dot(0, 0, 3.500, 'f1'))),
-    $('div', { class: 'ends' }, end('', L.today, g.from), end('', L.goal, g.to)))
+function glimmers(d, s) {
+  const all = s.glimmers || [], biggest = Math.max(1, ...all.map(g => main(counted_(g)))), top = all.findIndex(g => main(counted_(g)) === biggest)
+  return [
+    all.length ? chartSection('lights', { found: s.findings?.glimmers }, L.lights,
+      $('ul', { class: 'lights cluster n' + all.length }, all.map((g, i) => opener(i === Math.max(0, top) ? 'light lead-one' : 'light', g.text, 'light' + i, light(counted_(g), biggest, i), $('span', { class: 'named' }, g.title))))) : $('section', {}, empty('glimmers')),
+    howTo([READ.tap]),
+  ]
+}
+
+function stumbles(d, s) {
+  const all = s.stumbles || [], biggest = Math.max(1, ...all.map(x => main(counted_(x)))), top = all.findIndex(x => main(counted_(x)) === biggest)
+  return [
+    all.length ? chartSection('stones', { found: s.findings?.stumbles }, L.stones,
+      $('ul', { class: 'stones cluster n' + all.length }, all.map((x, i) => {
+        const item = opener(i === Math.max(0, top) ? 'stone lead-one' : 'stone', x.text, 'stone' + i, stone(counted_(x), biggest, i), $('span', { class: 'named' }, x.title))
+        item.append($('p', { class: 'lesson' }, sign('advice'), $('span', { class: 'sr' }, L.lesson + ': '), x.lesson))
+        return item
+      }))) : $('section', {}, empty('stumbles')),
+    howTo([READ.tap, SENTENCES.rest]),
+  ]
+}
+
+// A lesson as a picture: how it was, and how it is now.
+function beforeAfter(c) {
+  if (!c) return null
+  const of100 = short(c) === `${L.of} 100`
+  const field = (v, cls, x) => Array.from({ length: of100 ? 100 : Math.min(60, Math.round(v)) }, (_, k) =>
+    dot(x + (k % 10) * 9.4, 8 + Math.floor(k / 10) * 9.4, of100 ? (k < v ? 3.6 : 2) : 3.6, of100 && k >= v ? 'fq' : cls))
+  const high = of100 ? 104 : 14 + Math.ceil(Math.min(60, Math.max(c.from || 0, main(c))) / 10) * 9.4
+  const side = (v, cls, x, word) => [field(v, cls, x), text(x + 42, high + 24, num(v), { class: 'huge' + (word === L.wasThen ? ' soft-ink' : '') }), word && text(x + 42, high + 44, word, { class: 'axis' })]
+  const two = c.kind === 'change'
+  return S('svg', { viewBox: `-5 0 ${two ? 240 : 96} ${high + 50}`, class: two ? 'two-fields' : 'one-field', 'aria-hidden': 'true' },
+    two ? [side(c.from, 'fm', 0, L.wasThen), path(`M103 ${high / 2}h22M119 ${high / 2 - 6}l6 6l-6 6`, 's1'), side(c.to, 'f1', 142, L.now)] : side(c.value, 'f1', 0, ''),
+    text(two ? 115 : 42, high + (two ? 24 : 44), short(c), { class: 'axis' }))
+}
+
+// Every goal on one kind of scale: a dot for today, a flag for the goal.
+function scales(goals) {
+  const read = v => +(/\d+(\.\d+)?/.exec(String(v))?.[0] ?? NaN)
+  const rows = goals.map(g => {
+    const from = g.chart?.from ?? read(g.from), to = g.chart?.to ?? read(g.to), of100 = /of 100\b/.test(`${g.to} ${g.chart?.unit || ''}`)
+    return { ...g, a: from, b: to, max: of100 ? 100 : Math.max(from, to) * 1.25 || 1 }
+  })
+  return fluid(W => {
+    const high = 92, nodes = rove(rows.map((g, i) => {
+      const y = i * high, x = v => 12 + clamp(v / g.max, 0, 1) * (W - 24), ok = Number.isFinite(g.a) && Number.isFinite(g.b)
+      const [a, b] = ok ? [x(g.a), x(g.b)] : [12, W - 12], apart = Math.abs(b - a) < 30
+      return tap(S('g', {}, S('rect', { x: 0, y, width: W, height: high - 8, fill: 'transparent' }),
+        text(0, y + 18, g.title, { class: 'goalname', 'text-anchor': 'start' }),
+        path(`M12 ${y + 50}H${W - 12}`, 'base'), ok && path(`M${a} ${y + 50}H${b}`, 'trailway'),
+        dot(a, y + 50, 8, 'f1'), path(`M${b} ${y + 52}v-24`, 's1'), path(`M${b} ${y + 28}h18l-5 6l5 6h-18Z`, 'f1'),
+        text(apart ? a - 4 : a, y + 76, ok ? num(g.a) : g.from, { class: 'value', 'text-anchor': ok ? apart ? 'end' : 'middle' : 'start' }),
+        text(apart ? b + 4 : b, y + 76, ok ? num(g.b) : g.to, { class: 'value', 'text-anchor': ok ? apart ? 'start' : 'middle' : 'end' }),
+        g.max === 100 && text(W, y + 18, `${L.of} 100`, { class: 'axis', 'text-anchor': 'end' })),
+      `${g.title}: ${L.today.toLowerCase()} ${g.from}, ${L.goal.toLowerCase()} ${g.to}.`)
+    }))
+    return svg(W, rows.length * high - 6, L.goals, nodes)
+  })
 }
 
 function carry(sentence) {
@@ -646,11 +797,17 @@ function carry(sentence) {
   return $('li', {}, $('p', {}, sentence), $('button', { type: 'button', class: 'soft', onclick: () => copy(sentence, label) }, label))
 }
 
-const wisdom = (d, s) => [
-  found(s, 'lessons'),
-  section(L.lessons, null, onRoad(s.lessons, 'lessons', 'kept', x => [$('p', {}, x.text)])),
-  section(L.goals, s.goals?.length ? CAPTIONS.goals : null, s.goals?.length ? s.goals.map(goal) : empty('goals')),
-  section(L.carry, s.carry?.length ? CAPTIONS.carry : null, s.carry?.length ? $('ul', { class: 'carry' }, s.carry.map(carry)) : empty('story')),
-]
+// The first sentence of a lesson names it; a tap opens all of it.
+function wisdom(d, s) {
+  const lessons = s.lessons || [], found = typeof s.findings?.wisdom === 'object' ? s.findings.wisdom.text : s.findings?.wisdom
+  return [
+    lessons.length ? chartSection('lessons', { found }, L.lessons, $('ul', { class: 'lessons' }, lessons.map((x, i) =>
+      opener('lesson-item', x.text, 'lesson' + i, $('span', { class: 'named' }, (x.text.match(/^[^.?!:]+/) || [x.text])[0]), beforeAfter(x.chart))))) : $('section', {}, empty('lessons')),
+    s.goals?.length ? chartSection('goals', { count: s.goals.length }, L.goals, scales(s.goals),
+      $('div', { class: 'legend' }, key(L.today, dot(0, 0, 6, 'f1')), key(L.goal, path('M-4 7V-7', 's1'), path('M-4-7H7L4-3.500L7 0H-4Z', 'f1')))) : $('section', {}, empty('goals')),
+    $('section', {}, s.carry?.length ? [$('h2', {}, L.carry), $('ul', { class: 'carry' }, s.carry.map(carry))] : empty('story')),
+    howTo([READ.tap, SENTENCES.reading]),
+  ]
+}
 
 export const PAGES = { recap, journey, achievements, character, glimmers, stumbles, wisdom }

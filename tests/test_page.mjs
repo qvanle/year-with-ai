@@ -22,7 +22,7 @@ function visible() {
   const out = [], walk = document.createTreeWalker(document.getElementById('panel'), NodeFilter.SHOW_TEXT)
   for (let n; (n = walk.nextNode());) {
     const e = n.parentElement
-    if (e.closest('.sr, .explain, .said, .warning, .day-only, .night-only, defs, .how ul') || !e.getClientRects().length) continue
+    if (e.closest('.sr, .explain, .said, .warning, .tale, .day-only, .night-only, defs, .how ul') || !e.getClientRects().length) continue
     out.push(...n.textContent.split(/\s+/).filter(w => /[A-Za-z]{2}/.test(w) && !months.test(w)))
   }
   return out
@@ -52,7 +52,7 @@ try {
   await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable')
   await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true })
 
-  const tabs = ['recap', 'journey', 'achievements', 'character', 'glimmers', 'stumbles', 'wisdom']
+  const tabs = ['recap', 'journey', 'achievements', 'glimmers', 'stumbles', 'wisdom', 'character']
   for (const kind of ['full', 'short', 'nocode']) {
     const data = `${tmp}/${kind}`, env = { YEAR_WITH_AI_DATA: data }
     execFileSync('python3', [`${root}/tests/make_sample.py`, data, kind])
@@ -71,12 +71,14 @@ try {
       assert.doesNotMatch(await run(`document.getElementById('body').textContent`), /\[object|undefined|NaN/, where)
       assert.ok(await run('document.documentElement.scrollWidth') <= 360, `sideways scroll: ${where}`)
       assert.deepEqual(errors, [], where)
-      if (tab !== 'recap') continue
-      // Every chart has its line, a tap opens at most one sentence on the page, and the words stay few.
+      // Every chart has its line, and the words stay few.
       const charts = await run(`[...document.querySelectorAll('[data-chart]')].map(p => [p.dataset.chart, p.querySelector('.explain span')?.textContent || ''])`)
-      assert.ok(charts.length >= 8, where); charts.forEach(([chart, line]) => assert.ok(line && line.split(/\s+/).length <= 12, `${chart} has no short explanation: ${where}`))
+      charts.forEach(([chart, line]) => assert.ok(line && line.split(/\s+/).length <= 12, `${chart} has no short explanation: ${where}`))
       const seen = await run(`(${visible})()`)
-      assert.ok(seen.length <= 60, `${seen.length} visible words on Recap, ${where}: ${seen.join(' ')}`)
+      const most = tab === 'recap' ? 60 : 90
+      assert.ok(seen.length <= most, `${seen.length} visible words, at most ${most}, ${where}: ${seen.join(' ')}`)
+      if (tab !== 'recap') continue
+      assert.ok(charts.length >= 8, where)
       await run(`document.querySelectorAll('.explain')[0].click(), document.querySelectorAll('.explain')[1].click()`)
       assert.equal(await run(`document.querySelectorAll('.said:not(.sr)').length`), 1, `one open sentence: ${where}`)
     }

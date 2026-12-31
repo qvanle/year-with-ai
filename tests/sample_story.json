@@ -167,7 +167,8 @@
   },
   {
    "id": "l3",
-   "text": "Keep rest days. The 5 days of August were followed by the month with 15 new tests."
+   "text": "Keep rest days. The 5 days of August were followed by the month with 15 new tests.",
+   "chart": {"kind": "count", "value": 15, "unit": "tests"}
   },
   {
    "id": "l4",
@@ -203,5 +204,101 @@
  "carry": [
   "It is done when I can do this: ... Do not change anything else.",
   "Show me how you know it works: what you ran and what came out."
- ]
+ ],
+ "character": {
+  "summary": "A pathfinder who plans the route and walks it to the end.",
+  "story": "In January the traveller set out with short orders and much faith. The road was walked on 285 days, one project at a time. A long rebuild in spring showed what guessing costs. After it, requests grew clearer, and the traveller spoke up when the trail bent wrong. Of 90 chats, 60 reached the far side. Some bridges were crossed twice, and a few lamps still burn in chats nobody closed. The map is better now, and still being drawn.",
+  "strengths": [
+   {
+    "id": "k1",
+    "title": "Clear requests",
+    "text": "Messages with a result or a limit rose from 30 to 55 of 100.",
+    "chart": {
+     "kind": "change",
+     "from": 30,
+     "to": 55,
+     "unit": "of 100 messages"
+    }
+   },
+   {
+    "id": "k2",
+    "title": "Finishing the road",
+    "text": "60 of 90 chats ended done.",
+    "chart": {
+     "kind": "count",
+     "value": 60,
+     "unit": "chats"
+    }
+   },
+   {
+    "id": "k3",
+    "title": "Steady walking",
+    "text": "Work happened on 285 of 365 days.",
+    "chart": {
+     "kind": "count",
+     "value": 285,
+     "unit": "days"
+    }
+   }
+  ],
+  "weaknesses": [
+   {
+    "id": "w1",
+    "title": "No clear finish",
+    "text": "71 of 100 requests did not say what done means.",
+    "chart": {
+     "kind": "share",
+     "value": 71,
+     "of": 100,
+     "unit": "of 100 requests"
+    },
+    "about": [
+     "s2"
+    ]
+   },
+   {
+    "id": "w2",
+    "title": "Loose ends",
+    "text": "12 of 90 chats still wait for an answer.",
+    "chart": {
+     "kind": "count",
+     "value": 12,
+     "unit": "chats"
+    }
+   },
+   {
+    "id": "w3",
+    "title": "One problem twice",
+    "text": "7 chats came back to the same payment problem.",
+    "chart": {
+     "kind": "count",
+     "value": 7,
+     "unit": "chats"
+    },
+    "about": [
+     "s1"
+    ]
+   }
+  ],
+  "advice": [
+   {
+    "id": "a1",
+    "title": "Name the result",
+    "text": "In the next chat, write what you expect to see before you send.",
+    "for": "w1"
+   },
+   {
+    "id": "a2",
+    "title": "Close one first",
+    "text": "Before a new chat, answer one that is still waiting.",
+    "for": "w2"
+   },
+   {
+    "id": "a3",
+    "title": "Cause, then fix",
+    "text": "When something breaks again, ask why before asking for a fix.",
+    "for": "w3"
+   }
+  ]
+ }
 }
