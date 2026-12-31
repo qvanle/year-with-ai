@@ -1,8 +1,10 @@
 // The last step of "Prepare to share": publish on RotexAI, and the steps as they happen. serve.py does the work and
 // holds the sign-in; this page only starts it, watches it, passes on a yes or a no and stops it. RotexAI's words go in
 // as text, never as HTML.
-import { SHARE as T } from './words.js'
+import { SHARE as T, TYPES, FIRST_STEPS } from './words.js'
 import { play } from './sound.js'
+import { emblem } from './people.js'
+import { qrSvg } from './qr.js'
 
 const P = T.publish
 const STEPS = ['signin', 'place', 'sending', 'building', 'ready']
@@ -21,8 +23,9 @@ async function ask(path, body = {}) {
   return got
 }
 
-// `ui` is the dialog of share.js: {el, button, show, dialog, body}.
-export function publishing({ el, button, show, dialog, body }) {
+// `ui` is the dialog of share.js: {el, button, show, dialog, body}. `traveller` is {type, title}: the type of data.json
+// and the cover's own first words.
+export function publishing({ el, button, show, dialog, body, traveller }) {
   let key = '', marker = null, timer = 0, seen = true, updating = false, going = false, start = () => {}
 
   const out = (href, text, kind) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', class: kind }, text)
@@ -39,24 +42,65 @@ export function publishing({ el, button, show, dialog, body }) {
 
   const toStart = () => { seen = true; start() }
 
+  // ---- the card: the QR and the link, in RotexAI's look ----
+
+  const code = traveller.type.first_steps ? null : traveller.type.code
+  const cards = new Map()                                  // one for each link: it draws itself in only once
+
+  // RotexAI's mark and name, as the page's header draws them.
+  const logo = () => {
+    const holder = el('p', { class: 'card-brand' })
+    holder.innerHTML = '<svg width="20" height="20" viewBox="0 0 26 26" fill="none"><rect x="1" y="1" width="24" height="24" rx="6" stroke="#0e1a24" stroke-width="1.6"/><path d="M10 9.6l6 2.6M16.2 14.2l-5.4 3.2" stroke="#0e1a24" stroke-width="1.3"/><circle cx="8" cy="9" r="2.4" fill="#2445e8"/><circle cx="18" cy="13" r="2.4" fill="#2445e8"/><circle cx="9" cy="18.5" r="2.4" fill="#f26a1b"/></svg><span class="word">Rotex<span class="ai">AI</span><i></i></span>'
+    return holder
+  }
+  const head = () => el('div', { class: 'card-head' },
+    logo(),
+    el('p', { class: 'card-name' }, code ? TYPES[code].name : FIRST_STEPS.name), el('p', { class: 'card-sub' }, traveller.title))
+
+  // What the line under the QR may say: who can read, only as RotexAI told it.
+  const friends = who => who === 'signed_in' ? P.scan.signed_in : who === 'public' ? P.scan.public : who === 'outside' ? P.scan.outside : who ? P.scan.after : P.scan.unsure
+
+  // Without a link: the traveller, and where the QR will be.
+  function card(url, who, wide) {
+    if (!url) {
+      const picture = el('div', { class: 'card-qr', 'aria-hidden': 'true' })
+      picture.innerHTML = emblem(code || 'FIRST', 'day', true)
+      return el('div', { class: 'share-card wait' }, head(), picture, el('p', { class: 'card-line' }, P.scan.wait))
+    }
+    let made = cards.get(url)
+    if (!made) {
+      const svg = qrSvg(url), picture = svg && el('div', { class: 'card-qr draw', role: 'img', 'aria-label': P.scan.picture })
+      if (svg) picture.innerHTML = svg
+      const link = el('input', { type: 'text', readonly: true, value: url, id: 'share-link', 'aria-label': P.link, onfocus: () => link.select() })
+      const said = el('span', { role: 'status' })
+      const copy = button(P.copy, async () => {
+        try { await navigator.clipboard.writeText(url); said.textContent = P.copied } catch { link.focus(); link.select() }
+      })
+      const line = el('p', { class: 'card-line' })
+      made = { line, node: el('div', { class: 'share-card' }, head(), picture, el('div', { class: 'card-link' }, link, el('div', { class: 'card-copy' }, copy, said), line)) }
+      cards.set(url, made)
+    } else made.node.querySelector('.card-qr')?.classList.remove('draw')
+    made.node.classList.toggle('wide', !!wide)
+    made.line.textContent = friends(who)
+    return made.node
+  }
+
+  // The words on the left, the card on the right (under them on a phone).
+  const beside = (left, right) => el('div', { class: 'share-pub' }, el('div', { class: 'share-left' }, left), right)
+
   function failed(v) {
     key = ''
     const words = v.code === 'silent' ? T.silent : P.why[v.code] || P.why.failed
-    show(P.failed, [
+    show(P.failed, [beside([
       el('p', { role: 'alert' }, words),
       v.message && SAID.includes(v.code) && el('div', {}, el('p', { class: 'share-label' }, P.says), el('p', { class: 'share-said' }, v.message)),
       v.link && el('p', {}, out(v.link, P.confirm)),
-    ], toStart, v.again && button(T.again, () => send('start', { again: true }), true))
+    ], v.published && card(v.published))], toStart, v.again && button(T.again, () => send('start', { again: true }), true))
   }
 
   function done(v) {
-    const link = el('input', { type: 'text', readonly: true, value: v.url, id: 'share-link', onfocus: () => link.select() })
     const who = v.readers?.who, open = who === 'signed_in' || who === 'public' || who === 'outside'     // as RotexAI told it
-    const said = el('span', { role: 'status' })
-    const copy = button(P.copy, async () => {
-      try { await navigator.clipboard.writeText(v.url); said.textContent = P.copied } catch { link.focus(); link.select() }
-    })
-    show(updating ? P.updated : P.done, [
+    show(updating ? P.updated : P.done, [beside([
       v.unchanged && el('p', {}, P.same),
       v.cover === false && el('p', {}, P.noCover),
       v.cover === 'kept' && el('p', {}, P.keptCover),
@@ -64,9 +108,7 @@ export function publishing({ el, button, show, dialog, body }) {
       who && el('p', { class: 'share-readers' }, who === 'members' ? P.readers.members(v.readers.count) : P.readers[who]),
       !open && el('p', {}, P.letThem),
       el('p', {}, out(v.open, P.open, 'go')),
-      el('label', { for: 'share-link' }, who === 'me' ? P.linkAfter : P.link), link,
-      el('div', { class: 'share-row' }, copy, said),
-    ], toStart, button(T.done, () => dialog.close()))
+    ], card(v.url, who))], toStart, button(T.done, () => dialog.close()))
     if (going) play('ready')                                 // once, when the steps end here
     going = false
   }
@@ -114,16 +156,18 @@ export function publishing({ el, button, show, dialog, body }) {
       const stop = button(P.stop, () => { stop.disabled = true; send('cancel') })
       stop.disabled = !!v.stopping
       const box = v.question && question(v.question)
-      show(P.heading, [marker,
+      // A question stands first, above the steps.
+      show(P.heading, [beside([box, marker,
         el('p', { class: 'share-now share-hidden', role: 'status' }),
         el('div', { class: 'share-signin' }, el('p', {}, P.signin), el('p', {}, el('a', { target: '_blank', rel: 'noopener noreferrer' }, P.signinOpen))),
-        box,
         !v.mine && el('p', {}, P.elsewhere),
         el('p', { class: 'share-note' }, v.stopping ? P.stopping : P.away),
-      ], null, stop)
-      box?.focus()
-      box?.scrollIntoView({ block: 'nearest' })
+      ], el('div', { class: 'share-slot' }))], null, stop)
+      box?.focus({ preventScroll: true })
     }
+    // The card: waiting, then the QR as soon as the link is known.
+    const slot = body.querySelector('.share-slot'), url = v.published || ''
+    if (slot.dataset.url !== url || !slot.firstChild) { slot.dataset.url = url; slot.replaceChildren(card(url || null)) }
     const at = STEPS.indexOf(v.step)
     marker.querySelectorAll('li').forEach((li, i) => {
       li.className = i < at ? 'past' : ''
@@ -139,6 +183,7 @@ export function publishing({ el, button, show, dialog, body }) {
 
   return {
     status,
+    card: url => card(url, null, true),                     // of a page published before
     // The dialog was opened: where publishing is, if there is anything to tell, else the first step.
     async open(first) {
       start = first

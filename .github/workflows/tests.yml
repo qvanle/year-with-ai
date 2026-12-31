@@ -33,5 +33,6 @@ jobs:
       - run: python3 tests/test_share.py
       - run: python3 tests/test_publish.py
       - run: node tests/test_words.mjs
+      - run: node tests/test_qr.mjs
       - run: node tests/test_tales.mjs
       - run: node tests/test_tales_vi.mjs

@@ -225,7 +225,7 @@ function build(data, story) {
     foot.replaceChildren(back ? button(T.back, back) : el('span'), next || el('span'))
     body.scrollTop = 0; h.focus()
   }
-  const pub = publishing({ el, button, show, dialog, body })
+  const pub = publishing({ el, button, show, dialog, body, traveller: { type: data.type, title: short(data.covered.months) ? T.myRoad : T.myYear } })
 
   // 1. What others see.
   function see() {
@@ -395,7 +395,7 @@ function build(data, story) {
       if (!published || !go.isConnected) return
       go.textContent = T.publish.update
       note.remove()
-      sent.append(el('p', {}, T.publish.before + ' ', el('a', { href: published, target: '_blank', rel: 'noopener noreferrer' }, published)))
+      body.querySelector('h2').after(pub.card(published))
     })
   }
 

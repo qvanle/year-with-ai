@@ -390,7 +390,7 @@ export const SHARE = {
   notYet: 'Chưa có gì lên mạng.', done: 'Đóng lại',
   publish: {
     sent: 'Trang của bạn và hình bìa được gửi lên RotexAI. Tin nhắn và tệp riêng của bạn không bao giờ được gửi.',
-    go: 'Đăng lên RotexAI', update: 'Cập nhật trang', before: 'Trang của bạn ở',
+    go: 'Đăng lên RotexAI', update: 'Cập nhật trang',
     heading: 'Đang đăng', steps: { signin: 'Đăng nhập', place: 'Tạo chỗ cho trang', sending: 'Gửi trang lên', building: 'Dựng trang', ready: 'Xong' },
     signin: 'Đăng nhập ở thẻ RotexAI vừa mở. Bạn có thể lập tài khoản miễn phí ở đó.', signinOpen: 'Mở trang đăng nhập',
     away: 'Bạn đóng khung này cũng được. Việc đăng vẫn chạy, bấm Chia sẻ để xem tới đâu.', stop: 'Dừng lại', stopping: 'Đang dừng\u2026', asking: 'RotexAI hỏi bạn một câu.',
@@ -405,7 +405,8 @@ export const SHARE = {
     useIt: 'Dùng dự án này', sendIt: 'Đúng, gửi đi', newProject: 'Tạo dự án mới', elsewhere: 'Lần đăng này được bấm ở một thẻ khác. Hãy trả lời ở thẻ đó, hoặc dừng ở đây rồi đăng lại.', done: 'Trang của bạn đã lên RotexAI', updated: 'Trang của bạn đã được cập nhật', same: 'Trang không có gì khác lần trước.',
     readers: { me: 'Lúc này chỉ mình bạn mở được trang.', project: 'Người ngoài dự án của trang chưa mở được.', members: n => `Trang dành cho ${num(n)} người trong dự án, người ngoài chưa mở được.`, signed_in: 'Ai đăng nhập RotexAI cũng mở được trang.', public: 'Ai có đường dẫn cũng mở được trang.', outside: 'Người ngoài dự án đã mở được trang.' },
     letThem: 'Muốn ai đăng nhập cũng đọc được, hãy mở RotexAI, tìm mục ai được mở trang, chọn người đã đăng nhập rồi lưu lại.',
-    open: 'Mở RotexAI', link: 'Đường dẫn của bạn', linkAfter: 'Đường dẫn của bạn (người khác chỉ mở được sau bước đó)', copy: 'Sao chép', copied: 'Đã sao chép', noCover: 'Trang đã lên, nhưng chưa đặt được hình bìa.', keptCover: 'Trang đã lên. Bìa vẫn như cũ.', unshownCover: 'Trang đã lên. RotexAI hỏi về bìa theo cách trang này không hiện được, nên đã trả lời Không.',
+    open: 'Mở RotexAI', link: 'Đường dẫn của bạn',
+    scan: { wait: 'Mã QR hiện ở đây khi trang sẵn sàng', picture: 'Mã QR của trang bạn', after: 'Bạn bè mở được sau bước đó trên RotexAI.', signed_in: 'Bạn bè đăng nhập RotexAI quét là đọc được.', public: 'Ai quét mã này cũng đọc được.', outside: 'Người ngoài dự án đã mở được trang.', unsure: 'Nếu bạn bè chưa mở được, hãy chọn ai được đọc trên RotexAI.' }, copy: 'Sao chép', copied: 'Đã sao chép', noCover: 'Trang đã lên, nhưng chưa đặt được hình bìa.', keptCover: 'Trang đã lên. Bìa vẫn như cũ.', unshownCover: 'Trang đã lên. RotexAI hỏi về bìa theo cách trang này không hiện được, nên đã trả lời Không.',
     failed: 'Chưa đăng được', says: 'RotexAI báo:', confirm: 'Mở RotexAI để đồng ý',
     why: {
       denied: 'Bạn chưa cho phép nên chưa có gì được đăng. Khi nào sẵn sàng thì bấm lại.',

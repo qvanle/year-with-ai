@@ -16,6 +16,7 @@ python3 tests/test_readers.py
 python3 tests/test_share.py
 python3 tests/test_publish.py
 node tests/test_words.mjs
+node tests/test_qr.mjs
 node tests/test_tales.mjs
 node tests/test_tales_vi.mjs
 ```
