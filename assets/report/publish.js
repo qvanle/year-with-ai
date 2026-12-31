@@ -2,6 +2,7 @@
 // holds the sign-in; this page only starts it, watches it, passes on a yes or a no and stops it. RotexAI's words go in
 // as text, never as HTML.
 import { SHARE as T } from './words.js'
+import { play } from './sound.js'
 
 const P = T.publish
 const STEPS = ['signin', 'place', 'sending', 'building', 'ready']
@@ -15,7 +16,7 @@ async function ask(path, body = {}) {
 
 // `ui` is the dialog of share.js: {el, button, show, dialog, body}.
 export function publishing({ el, button, show, dialog, body }) {
-  let key = '', marker = null, timer = 0, seen = true, updating = false, start = () => {}
+  let key = '', marker = null, timer = 0, seen = true, updating = false, going = false, start = () => {}
 
   const out = (href, text, kind) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', class: kind }, text)
   const status = () => ask('status').catch(() => null)
@@ -51,11 +52,13 @@ export function publishing({ el, button, show, dialog, body }) {
       v.unchanged && el('p', {}, P.same),
       v.cover === false && el('p', {}, P.noCover),
       v.cover === 'kept' && el('p', {}, P.keptCover),
-      el('p', {}, P.onlyYou),
+      el('p', {}, updating ? P.onlyYouStill : P.onlyYou),
       el('p', {}, out(v.open, P.open, 'go')),
       el('label', { for: 'share-link' }, P.link), link,
       el('div', { class: 'share-row' }, copy, said),
     ], toStart, button(T.done, () => dialog.close()))
+    if (going) play('ready')                                 // once, when the steps end here
+    going = false
   }
 
   function question(q) {
@@ -92,6 +95,7 @@ export function publishing({ el, button, show, dialog, body }) {
       clearTimeout(timer)
       return v.state === 'done' ? done(v) : failed(v)
     }
+    going = true
     const now = [v.question?.id, v.stopping].join()
     if (now !== key || !marker?.isConnected) {
       key = now

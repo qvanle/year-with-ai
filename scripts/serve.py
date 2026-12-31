@@ -55,10 +55,11 @@ window.oneFile = lang => {{
 PUBLISH = ("/publish/start", "/publish/status", "/publish/answer", "/publish/cancel")
 
 def cover_of(ask):
-    """What the page says of the cover: its title, three facts, its picture (PNG) and the language. None if not so."""
-    name, facts, image = ask.get("name"), ask.get("facts"), ask.get("image")
+    """What the page says of the cover: its title, three facts, its picture (PNG), what the picture is drawn from and the language. None if not so."""
+    name, facts, image, drawn = ask.get("name"), ask.get("facts"), ask.get("image"), ask.get("drawn")
     if not (isinstance(name, str) and name.strip() and isinstance(facts, list) and len(facts) <= 3
-            and all(isinstance(f, str) for f in facts) and isinstance(image, str)):
+            and all(isinstance(f, str) for f in facts) and isinstance(image, str)
+            and isinstance(drawn, dict) and len(json.dumps(drawn)) <= 2000):
         return None
     try:
         picture = base64.b64decode(image, validate=True)
@@ -67,7 +68,7 @@ def cover_of(ask):
     if not picture.startswith(b"\x89PNG") or len(picture) > 2 * 1024 * 1024:
         return None
     line = lambda text, most: " ".join(text.split())[:most]
-    return dict(name=line(name, 80), facts=[line(f, 40) for f in facts], image=image, lang="vi" if ask.get("lang") == "vi" else "en")
+    return dict(name=line(name, 80), facts=[line(f, 40) for f in facts], image=image, drawn=drawn, lang="vi" if ask.get("lang") == "vi" else "en")
 
 def make_server(year, port):
     files = {"/data.json": f"{DATA}/{year}/journey.json"}

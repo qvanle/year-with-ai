@@ -1,6 +1,6 @@
 # Security
 
-This skill reads private chat history, so a leak matters more than any other bug. For example: a message, a key, a name or a path that reaches a shared file, or a page that another website can read.
+This skill reads private chat history, so a leak matters more than any other bug. For example: a message, a key, a name or a path that reaches a shared or published page, a RotexAI sign-in that is written down or shown, or a page that another website can read.
 
 ## How to report
 

@@ -16,7 +16,7 @@ PROJECT = "Year with AI"
 LOOPBACK = ("127.0.0.1", "localhost")
 COVER_TOOL = "catalog_set_app_cover"
 MAX_ANSWER, MAX_SAID = 8 * 1024 * 1024, 4000
-KEPT = ("rotexai", "client_id", "project_id", "object_id", "url", "tag", "approved", "maybe")
+KEPT = ("rotexai", "client_id", "project_id", "object_id", "url", "tag", "approved", "maybe", "cover")
 ID = re.compile(r"[\w.-]{1,100}")
 open_browser = webbrowser.open                              # the tests put their own here
 
@@ -333,6 +333,12 @@ def write_kept(path, value):
         json.dump(value, f, indent=1)
     os.replace(new, path)
 
+def cover_mark(inputs):
+    """What the cover is made of: its words and what the picture is drawn from. Not the PNG, whose bytes differ between
+    browsers."""
+    made = [inputs["name"], inputs["facts"], "year-with-ai", inputs["drawn"]]
+    return hashlib.sha256(json.dumps(made, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
 def next_tag(tag):
     m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag or "")
     return f"v{m[1]}.{m[2]}.{int(m[3]) + 1}" if m else "v1.0.0"
@@ -378,7 +384,7 @@ class Publisher:
     # ---- what the page asks ----
 
     def start(self, page, inputs):
-        """`page` is the one HTML file, `inputs` is {name, facts, image, lang}. None, None tries the last ones again."""
+        """`page` is the one HTML file, `inputs` is {name, facts, image, drawn, lang}. None, None tries the last ones again."""
         with self.lock:
             if self.thread and self.thread.is_alive():
                 return
@@ -550,7 +556,7 @@ class Publisher:
         self.show(step="place")
         project = self.project(call, kept)
         if project != kept.get("project_id"):
-            save(project_id=project, object_id=None, url=None, tag=None, approved=None)
+            save(project_id=project, object_id=None, url=None, tag=None, approved=None, cover=None)
         app = kept.get("object_id")
         if app:
             try:
@@ -559,7 +565,7 @@ class Publisher:
                 if e.code != "gone":
                     raise
                 app = None
-                save(object_id=None, url=None, tag=None)
+                save(object_id=None, url=None, tag=None, cover=None)
         if not app:
             app = self.new_app(call, inputs, kept, save)
 
@@ -590,7 +596,8 @@ class Publisher:
         save(url=url, maybe=None)
         done = dict(url=url, open=f"{portal_of(self.address)}/#/project/{project}/apps/{app}/publish",
                     unchanged=same and live_before)
-        if COVER_TOOL in tools:
+        mark = cover_mark(inputs)
+        if COVER_TOOL in tools and mark != kept.get("cover"):     # the same cover again: nothing is sent or asked
             # The page is live: from here nothing undoes that, whatever happens to its cover. When other people can
             # read the app already, RotexAI asks first; a no, or no answer, leaves the cover as it was.
             self.show(step="ready")
@@ -599,8 +606,11 @@ class Publisher:
                                facts=inputs["facts"], kind="year-with-ai", image_base64=inputs["image"], image_type="image/png"),
                                timeout=330, ask=self.asker("cover", []))
                 done["cover"] = "kept" if isinstance(got, dict) and got.get("declined") else True
+                if done["cover"] is True:
+                    save(cover=mark)
             except Stop:
                 done["cover"] = False
+                save(cover=None)                            # whether it arrived is not known: send it next time
         return done
 
     def project(self, call, kept):
@@ -646,7 +656,7 @@ class Publisher:
             # An app of this name that is not ours is left alone.
             if not (isinstance(made, dict) and made.get("existing")) or kept.get("maybe") == wanted:
                 app = self.identifier(made, "object")
-                save(object_id=app, maybe=None, url=None, tag=None)
+                save(object_id=app, maybe=None, url=None, tag=None, cover=None)
                 return app
         raise Stop("name_taken")
 

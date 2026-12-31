@@ -144,7 +144,7 @@ try {
           if (await page.$('.share-parts')) { await page.$$eval('.share-parts input[value=keep]', all => all.forEach(e => e.click())); await next() }
           await page.waitForSelector('.share-frame'); await page.waitForTimeout(600)
         })()
-        assert.equal(await page.evaluate(() => window.effects.filter(e => e === 'ready').length), on ? 1 : 0, 'ready')
+        assert.equal(await page.evaluate(() => window.effects.filter(e => e === 'ready').length), 0, 'ready')   // only once it is on RotexAI (test_share_page)
         await page.click('.share-close')
       }
       await page.click('#sound'); await sounds(page)

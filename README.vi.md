@@ -141,25 +141,33 @@ Dành cho người đi chưa đủ 14 ngày.</p>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/how-vi-dark-narrow.svg">
   <source media="(max-width: 600px)" srcset="docs/images/how-vi-light-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-vi-dark.svg">
-  <img src="docs/images/how-vi-light.svg" width="100%" alt="Bốn bước trên máy bạn: lịch sử, chương trình đếm, AI của bạn chấm mẫu và viết câu chuyện, trang mở ra. Chỉ một mũi tên đi ra khỏi máy: công ty làm ra AI của bạn thấy phần mà AI đọc.">
+  <img src="docs/images/how-vi-light.svg" width="100%" alt="Bốn bước trên máy bạn: lịch sử, chương trình đếm, AI của bạn chấm mẫu và viết câu chuyện, trang mở ra. Chỉ một mũi tên đi ra khỏi máy: công ty làm ra AI của bạn thấy phần mà AI đọc. Việc đăng trang, nói ở dưới, chỉ xảy ra khi bạn bấm nút đăng.">
 </picture>
 </p>
 
-Trên trang có nút **Chia sẻ**. Bạn chọn người khác được thấy gì, đọc lại các câu, rồi lưu ảnh bìa hoặc lưu cả trang thành một tệp.
+Trên trang có nút **Chia sẻ**. Bạn chọn người khác được thấy gì, đọc lại các câu và xem trước. Sau đó nút **Đăng lên RotexAI** đưa trang lên mạng, vào tài khoản RotexAI của chính bạn.
 
 Trang có nhạc nền khe khẽ trên tiếng của nơi đó (gió, chim, dế, nước) cùng vài tiếng động ngắn và nhẹ, tất cả tạo ngay trong trình duyệt. Trang im lặng cho tới khi bạn bấm nút loa cạnh mặt trời, mặt trăng; nếu bạn để tiếng bật, lần sau tiếng trở lại từ cú nhấp hoặc phím bấm đầu tiên.
 
 ## Đưa lên mạng cùng RotexAI
 
-Bạn muốn kết nối với RotexAI thì kết nối, không kết nối thì kỹ năng vẫn chạy đầy đủ. [Cách kết nối](https://year-with-ai.rotexai.com/#connect). Hiện chưa mở được chuyến đi của bạn cho bạn bè xem.
+Đăng hay không là tùy bạn. Không đăng thì kỹ năng vẫn chạy đầy đủ, và muốn đăng cũng không cần kết nối AI của bạn với RotexAI.
+
+1. Bấm **Chia sẻ**, rồi **Đăng lên RotexAI**.
+2. Một thẻ RotexAI mở ra. Đăng nhập, hoặc lập tài khoản miễn phí, rồi cho phép "Year with AI on this computer".
+3. Quay lại trang của bạn, bạn thấy từng bước. Câu RotexAI hỏi được hiện nguyên văn bằng tiếng Anh, bạn trả lời Có hoặc Không.
+4. Lúc đầu chỉ mình bạn mở được trang. Muốn ai đăng nhập cũng đọc được, hãy bấm **Mở RotexAI** và tự chọn ở đó. Rồi sao chép đường dẫn.
+
+Đăng lần nữa sẽ cập nhật đúng trang đó, đường dẫn giữ nguyên.
 
 ## Riêng tư
 
-Trang và mọi tệp đều được tạo và giữ trên máy của bạn, không có gì được gửi cho RotexAI hay dịch vụ nào khác. Công cụ AI của chính bạn đọc một phần các cuộc trò chuyện cũ để viết câu chuyện, nên phần ấy được gửi đến công ty làm ra AI đó, giống như lúc bạn viết chúng. Không có gì được chia sẻ cho đến khi bạn chọn, và bản chia sẻ không chứa tin nhắn, tên dự án hay khóa đăng nhập.
+Trang và mọi tệp đều được tạo và giữ trên máy của bạn. Công cụ AI của chính bạn đọc một phần các cuộc trò chuyện cũ để viết câu chuyện, nên phần ấy được gửi đến công ty làm ra AI đó, giống như lúc bạn viết chúng. Chỉ khi bạn bấm **Đăng lên RotexAI**, trang đã làm xong và bìa của nó (tên bìa, ba con số và hình) mới được gửi vào tài khoản RotexAI của chính bạn. Trò chuyện và tệp riêng của bạn không bao giờ được gửi tới đó, và trang đã đăng không chứa tin nhắn, tên dự án hay khóa đăng nhập.
 
 | Thứ gì | Đi đâu |
 | --- | --- |
 | Lịch sử, các con số, điểm chấm, câu chuyện và trang | Nằm lại trên máy bạn |
+| Trang đã làm xong và bìa của nó | Vào tài khoản RotexAI của chính bạn, chỉ khi bạn bấm **Đăng lên RotexAI** |
 | Phần trò chuyện cũ mà AI của bạn đọc | Đến công ty làm ra AI đó, như lúc bạn viết |
 | Tin nhắn, tên dự án, tên khách hàng, khóa, đường dẫn, lời cảnh báo riêng | Không bao giờ có trong bản chia sẻ |
 
@@ -210,7 +218,7 @@ Không. Nó đọc thói quen trong cách bạn làm việc, không chấm bạn
 <details>
 <summary>Muốn xóa sạch thì làm sao?</summary>
 
-Nếu bạn đã bật chạy định kỳ, chạy `scripts/install_monthly.sh --remove` trước. Sau đó xóa thư mục `~/.year-with-ai/` (hoặc thư mục đặt trong `YEAR_WITH_AI_DATA`), thư mục của kỹ năng, và các trang hay hình bạn đã lưu.
+Nếu bạn đã bật chạy định kỳ, chạy `scripts/install_monthly.sh --remove` trước. Sau đó xóa thư mục `~/.year-with-ai/` (hoặc thư mục đặt trong `YEAR_WITH_AI_DATA`) và thư mục của kỹ năng. Trang đã đăng vẫn nằm trong tài khoản RotexAI của bạn cho đến khi bạn xóa ở đó.
 
 </details>
 
@@ -230,7 +238,7 @@ AI chạy trên máy bạn và lưu lịch sử ngay trên máy. Xem bảng ở 
 
 ## Sắp làm
 
-- [ ] Đăng chuyến đi của bạn cùng RotexAI và mở cho bạn bè xem
+- [x] Đăng chuyến đi của bạn cùng RotexAI và mở cho người đã đăng nhập xem
 - [ ] Đọc được thêm công cụ
 - [ ] Đặt hai năm cạnh nhau, từ 2027
 

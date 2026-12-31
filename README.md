@@ -141,25 +141,33 @@ For fewer than 14 days on the road.</p>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/how-en-dark-narrow.svg">
   <source media="(max-width: 600px)" srcset="docs/images/how-en-light-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-en-dark.svg">
-  <img src="docs/images/how-en-light.svg" width="100%" alt="Four steps on your computer: your history, counting by script, your AI marks a sample and writes the story, the page opens. One arrow leaves the computer: the company behind your AI sees the part your AI reads.">
+  <img src="docs/images/how-en-light.svg" width="100%" alt="Four steps on your computer: your history, counting by script, your AI marks a sample and writes the story, the page opens. One arrow leaves the computer: the company behind your AI sees the part your AI reads. Publishing, described below, happens only when you press its button.">
 </picture>
 </p>
 
-The page has a **Share** button. You choose what others see, check the sentences, and save a cover picture or the page as one file.
+The page has a **Share** button. You choose what others see, check the sentences and look at the preview. Then **Publish on RotexAI** puts the page online in your own RotexAI account.
 
 The page has quiet written music over the sounds of the place (wind, birds, crickets, water) and short soft effects, all made in your browser. The page is silent until you press the speaker button beside the sun and moon; if you leave the sound on, it comes back on your next visit at your first click or key.
 
 ## Put it online with RotexAI
 
-Connecting to RotexAI is optional. The skill works fully without it. [How to connect](https://year-with-ai.rotexai.com/#connect). Opening your journey to friends is not available yet.
+Publishing is optional. The skill works fully without it, and you do not have to connect your AI to RotexAI for it.
+
+1. Press **Share**, then **Publish on RotexAI**.
+2. A RotexAI tab opens. Sign in, or make a free account, and allow "Year with AI on this computer".
+3. Back on your page you see each step. RotexAI's own questions are shown word for word, in English, and you answer yes or no.
+4. At first only you can open the page. To let people who sign in read it, press **Open RotexAI** and choose that there yourself. Then copy your link.
+
+Publishing again updates the same page at the same link.
 
 ## Privacy
 
-The page and all files are made and kept on your computer, and nothing goes to RotexAI or any other service. Your own AI tool reads a part of your old chats to write the story, so they go to that AI's company the same way as when you wrote them. Nothing is shared until you choose it, and what is shared holds no messages, project names or keys.
+The page and all files are made and kept on your computer. Your own AI tool reads a part of your old chats to write the story, so they go to that AI's company the same way as when you wrote them. Only when you press **Publish on RotexAI** are the finished page and its cover (title, three numbers and picture) sent to your own RotexAI account. Your chats and private files are never sent there, and the published page holds no messages, project names or keys.
 
 | What | Where it goes |
 | --- | --- |
 | Your history, the counts, the marks, the story and the page | They stay on your computer |
+| The finished page and its cover | To your own RotexAI account, only when you press **Publish on RotexAI** |
 | The part of your old chats that your AI reads | To your AI's company, as when you wrote them |
 | Messages, project or client names, keys, paths, the private warning | Never into what you share |
 
@@ -210,7 +218,7 @@ No. It reads habits in how you worked. It does not measure your worth or the tim
 <details>
 <summary>How do I delete everything?</summary>
 
-If you turned on the monthly run, first run `scripts/install_monthly.sh --remove`. Then delete the folder `~/.year-with-ai/` (or the one in `YEAR_WITH_AI_DATA`), the skill's folder, and any page or picture you saved.
+If you turned on the monthly run, first run `scripts/install_monthly.sh --remove`. Then delete the folder `~/.year-with-ai/` (or the one in `YEAR_WITH_AI_DATA`) and the skill's folder. A page you published stays in your RotexAI account until you delete it there.
 
 </details>
 
@@ -230,7 +238,7 @@ One that runs on your computer and keeps its history there. See the table above.
 
 ## Roadmap
 
-- [ ] Publish your journey with RotexAI and open it to friends
+- [x] Publish your journey with RotexAI and open it to people who sign in
 - [ ] Read more tools
 - [ ] Two years side by side, from 2027
 

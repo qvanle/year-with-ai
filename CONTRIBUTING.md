@@ -14,6 +14,7 @@ Python 3.9 or newer and git. The word tests also need Node.js 22 or newer. The s
 python3 tests/test_journey.py
 python3 tests/test_readers.py
 python3 tests/test_share.py
+python3 tests/test_publish.py
 node tests/test_words.mjs
 node tests/test_tales.mjs
 node tests/test_tales_vi.mjs

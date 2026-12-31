@@ -355,7 +355,8 @@ function build(data, story) {
       go.disabled = true
       await drawn
       pub.send({ name: facts.title || (short(data.covered.months) ? T.myRoad : T.myYear), facts: facts.facts.map(f => `${num(f.value)} ${FACTS[f.key]}`),
-        image: canvas.toDataURL('image/png').split(',')[1], lang: document.documentElement.lang }, published)
+        image: canvas.toDataURL('image/png').split(',')[1], lang: document.documentElement.lang,
+        drawn: { sky: look, lang: document.documentElement.lang, cover: facts, type: { code: type.code, sky: type.sky, first_steps: type.first_steps } } }, published)
     }, true)
     const note = el('p', { class: 'share-note' }, T.notYet)
     show(T.ready, [

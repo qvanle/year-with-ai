@@ -15,8 +15,9 @@ share.full_name = lambda: "Orla Penhallow"     # never the real account's name
 
 Y = f"{DATA}/2026"
 KEPT = f"{Y}/published.json"
+DRAWN = dict(sky="day", lang="en", type=dict(code="MCHR"))
 PNG = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 64).decode()
-START = dict(name="My road", facts=["120 days on the road", "9 days longest walk", "40 chats"], image=PNG, lang="en")
+START = dict(name="My road", facts=["120 days on the road", "9 days longest walk", "40 chats"], image=PNG, drawn=DRAWN, lang="en")
 SAID = []                                   # every answer the page or the browser got
 rotexai = Pretend()
 opened = []
@@ -107,7 +108,8 @@ def first_and_second():
         "catalog_set_app_cover"], rotexai.calls
     assert [a["action"] for a in rotexai.answers] == ["accept", "accept"] and len(rotexai.revoked) == 1
     assert kept() == dict(rotexai=rotexai.address, client_id=kept()["client_id"], project_id=rotexai.projects[0]["project_id"],
-                          object_id=app["id"], url=view["url"], tag="v1.0.0", approved=True)
+                          object_id=app["id"], url=view["url"], tag="v1.0.0", approved=True,
+                          cover=publish.cover_mark(START))
     assert post("status")[1]["published"] == view["url"]
 
     # again with nothing new: no question, the same number
@@ -158,6 +160,22 @@ def first_and_second():
     post("cancel"); worker.thread.join(10)
     view = post("status")[1]
     assert view["state"] == "done" and view["cover"] == "kept" and rotexai.cover is None, view
+    # the same cover again sends nothing and asks nothing, whatever the bytes of the picture; a no is not remembered
+    fresh(open=True)
+    done()
+    del rotexai.calls[:]
+    view, asked = done(start=dict(START, image=base64.b64encode(b"\x89PNG\r\n\x1a\nother bytes").decode()))
+    assert asked == [] and "cover" not in view and "catalog_set_app_cover" not in rotexai.calls, (view, asked)
+    night = dict(START, drawn=dict(DRAWN, sky="night"))
+    for _ in range(2):
+        view, asked = done(yes=(), start=night)
+        assert asked == ["cover"] and view["cover"] == "kept" and kept()["cover"] == publish.cover_mark(START)
+    view, asked = done(start=night)
+    assert asked == ["cover"] and view["cover"] is True and kept()["cover"] == publish.cover_mark(night)
+    rotexai.mode["cover_fails"] = True
+    assert done()[0]["cover"] is False and "cover" not in kept()
+    rotexai.mode.pop("cover_fails")
+    assert done()[0]["cover"] is True and kept()["cover"] == publish.cover_mark(START)
     # an app with our title that is not ours is left alone
     fresh()
     rotexai.objects.append(dict(name="My road", id="theirs", page="", approved=False))
@@ -300,7 +318,7 @@ def other_websites():
     for path in ("/share.zip", "/share.html", "/published.json"):
         assert call("GET", path)[0] == 404, path
     for bad in (dict(START, image="not base64!"), dict(START, image=base64.b64encode(b"GIF89a").decode()), dict(START, facts="x"),
-                dict(START, name=" "), {}):
+                dict(START, name=" "), dict(START, drawn=None), dict(START, drawn=dict(x="y" * 3000)), {}):
         assert post("start", bad)[0] == 422, bad
     os.rename(f"{Y}/share", f"{Y}/away")
     assert post("start", START)[0] == 409
