@@ -20,7 +20,22 @@ Read `journey.json` first. Then read the archive (the command is in SKILL.md, st
 
 ## Words for someone who is no programmer
 The reader may run a shop and never have seen code. These rules hold for every line of the story.
-- Say the plain thing at the place itself. "168 saved changes to the software", not "168 commits" or "lines of code". "A change that was thrown away later", not "undone". "A change that comes with a self-test", not "tests" alone. In Vietnamese: "lần sửa phần mềm được lưu lại", "sửa xong phải bỏ đi", "sửa có kèm bài tự kiểm tra"; never "lần lưu mã", "gỡ mã cũ", "gỡ lại".
+- Say the plain thing at the place itself, with these words. Use them in every story.
+
+| Write | In Vietnamese | Do not write |
+| --- | --- | --- |
+| saved version | lần lưu bản mới | commit, saved change; lần lưu mã, lần sửa được lưu, thay đổi mã |
+| took old parts out | bỏ phần cũ | removed old code; gỡ mã cũ, gỡ lại |
+| lines of code, once with "Software is written in lines of code." | dòng lệnh, once with "Phần mềm được viết bằng các dòng lệnh." | lines of software; dòng phần mềm, dòng mã |
+| messages that plan first | tin bàn cách làm trước khi làm | messages about a plan; tin bàn kế hoạch |
+| worked a lot, worked little | làm nhiều, làm ít | làm dày, làm thưa |
+| Do hard work in the hours you work most. | Việc khó nên làm vào lúc bạn hay làm nhất. | Buổi quen làm nhất là chỗ hợp cho việc khó |
+| Use the start of a session to plan. | Đầu buổi nên dành để tính việc. | Đầu mỗi buổi là chỗ tốt để lên kế hoạch |
+| 60 were finished. 12 stopped while the AI was waiting for an answer. | 60 cuộc xong hẳn. 12 cuộc dừng lại khi AI còn đợi bạn trả lời. | Trong đó 12 cuộc AI còn đợi |
+| easier to find what went wrong | dễ tìm ra chỗ sai | easy to trace back; dễ lần lại |
+| checks that find mistakes by themselves | phần tự dò lỗi | tests, self-test; bài kiểm tra, bài tự kiểm tra |
+| changes that had to be undone | sửa hỏng, phải quay lại bản cũ | undone, thrown away; sửa xong phải bỏ đi |
+| what the screen shows | những gì hiện trên màn hình | what the computer printed; những gì máy in ra |
 - One word for one thing on all tabs. Write "asked for a test run" ("bảo AI chạy thử"), not "asked for proof" in one place and "a check" in another.
 - A number always has its noun, and its total says which total it is: "of 90 chats read closely (285 in the year)". Do not mix two totals in one sentence, and never put a per cent beside counts.
 - The Recap card for `gap` and the habits finding must not both name a different weakest thing. `gap` is what most often gets in the way; `findings.habits` says what to practise more, and no sentence anywhere else claims to be the weakest.
@@ -201,7 +216,7 @@ With a short history, write fewer turns, glimmers or stumbles. Never invent one 
 | `sun` | "You worked on 278 of 365 days." | "Working with AI has become an everyday thing, so the skill stays fresh." |
 | `hours` | "Most messages came at 21:00." | "The evening is when the traveller works most. Save the hard jobs for then." |
 | `endings` | "12 chats still wait." | "The traveller opens work faster than they close it." |
-| `craft` | "Tests rose from 22 to 61." | "The traveller increasingly lets tests keep watch, instead of trusting a report that it is done." |
+| `craft` | "Checks rose from 22 to 61." | "The traveller increasingly lets checks that find mistakes keep watch, instead of trusting a report that it is done." |
 
 In Vietnamese:
 
@@ -216,7 +231,7 @@ In Vietnamese:
 - Bad: "Project Falcon moved to the new server because Sam asked." (names, and a guess told as fact)
 
 **months**
-- Good: "A booking page was built, with 41 tests."
+- Good: "A booking page was built, with 41 checks that find mistakes."
 - Bad: "Wrote 30,000 lines. Incredible output!" (size called value)
 
 **lessons**
@@ -242,12 +257,12 @@ Use this part when `lang` is `"vi"`. The rules above hold too: short sentences, 
 - Limits count syllables. Each spaced word is one syllable, so a Vietnamese text may use up to 1,7 times the English limit in words. The check counts this.
 
 Three pairs, a stiff sentence first and the natural one after it:
-1. Stiff: "Việc sử dụng các yêu cầu kiểm tra đã được gia tăng đáng kể trong năm nay."
-   Natural: "Năm nay, người lữ hành hỏi bài kiểm tra nhiều hơn: từ 6 lên 17 trong 100 tin nhắn."
+1. Stiff: "Việc sử dụng các yêu cầu chạy thử đã được gia tăng đáng kể trong năm nay."
+   Natural: "Năm nay, người lữ hành bảo AI chạy thử nhiều hơn: từ 6 lên 17 trong 100 tin nhắn."
 2. Stiff: "Đây là một sự cải thiện đáng kể trong cách thức lập kế hoạch của người dùng."
    Natural: "Giờ họ lên kế hoạch trước khi làm: 14 trong 100 tin nhắn, trước đó là 3."
 3. Stiff: "Không chỉ hoàn thành nhiều công việc mà còn duy trì được chất lượng."
-   Natural: "Họ làm xong nhiều việc, và kèm 41 bài tự kiểm tra."
+   Natural: "Họ làm xong nhiều việc, và có 41 phần tự dò lỗi đi kèm."
 
 Conclusions read like talk between friends:
 - Chưa được: "Người dùng có xu hướng tiếp tục khi thông tin chưa được làm rõ."

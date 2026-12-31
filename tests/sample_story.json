@@ -49,7 +49,7 @@
    "date": "2026-03-04",
    "week": "2026-03-02",
    "title": "A big part was rebuilt",
-   "text": "Of 100 software changes in March, 40 removed old parts.",
+   "text": "Of 100 saved versions in March, 40 took old parts out.",
    "reason": "the first version had become too hard to change.",
    "advice": "Before a rebuild, ask the AI what can stay."
   },
@@ -58,7 +58,7 @@
    "date": "2026-05-18",
    "week": "2026-05-18",
    "title": "The booking site went live",
-   "text": "It opened to guests after 102 saved changes in May.",
+   "text": "It opened to guests after 102 saved versions in May.",
    "reason": "the main parts were finished and tested.",
    "advice": "Keep shipping in small steps and check each one."
   },
@@ -67,7 +67,7 @@
    "date": "2026-07-09",
    "week": "2026-07-06",
    "title": "Plans came before the work",
-   "text": "From July, messages about a plan rose from 4 to 12 of 100.",
+   "text": "From July, messages that plan first rose from 4 to 12 of 100.",
    "reason": "the rebuild showed that guessing costs a lot.",
    "advice": "Keep asking for a short plan before big jobs."
   },
@@ -85,7 +85,7 @@
    "date": "2026-11-10",
    "week": "2026-11-09",
    "title": "A month of fixing",
-   "text": "34 of 100 changes in November fixed something.",
+   "text": "34 of 100 saved versions in November fixed something.",
    "reason": "new parts went live and their bugs showed.",
    "advice": "When a bug comes, ask for the cause first."
   }
@@ -93,27 +93,27 @@
  "months": [
   {
    "month": "2026-01",
-   "text": "The first page of a small booking site, with 132 saved changes in 26 days."
+   "text": "The first page of a small booking site, with 132 saved versions in 26 days."
   },
   {
    "month": "2026-02",
-   "text": "Sign-up and sign-in were built, with 18 self-tests."
+   "text": "Sign-up and sign-in were built, with 18 checks that find mistakes."
   },
   {
    "month": "2026-03",
-   "text": "A large rebuild started, and 40 of 100 changes removed old parts."
+   "text": "A large rebuild started, and 40 of 100 saved versions took old parts out."
   },
   {
    "month": "2026-04",
-   "text": "Online payment was added, with 27 self-tests."
+   "text": "Online payment was added, with 27 checks that find mistakes."
   },
   {
    "month": "2026-05",
-   "text": "The booking site went live after 102 saved changes."
+   "text": "The booking site went live after 102 saved versions."
   },
   {
    "month": "2026-06",
-   "text": "A quieter month with 45 saved changes and small fixes."
+   "text": "A quieter month with 45 saved versions and small fixes."
   },
   {
    "month": "2026-07",
@@ -133,7 +133,7 @@
   },
   {
    "month": "2026-11",
-   "text": "Most work was repair: 34 of 100 changes fixed something."
+   "text": "Most work was repair: 34 of 100 saved versions fixed something."
   },
   {
    "month": "2026-12",
@@ -160,7 +160,7 @@
    "id": "g2",
    "date": "2026-03-11",
    "title": "Stopped the AI before working code was removed",
-   "scene": "During the rebuild the AI was removing old code. Its list of files to delete held the payment part, which worked well.",
+   "scene": "During the rebuild the AI was taking old parts out. Its list of files to delete held the payment part, which worked well.",
    "did": "The traveller read each step, saw that name, stopped the AI and told it to remove only what had a replacement.",
    "result": "The payment part stayed, and the clean-up went on with a shorter list.",
    "why": "A working part removed by mistake is noticed late, and bringing it back costs more than stopping early.",
@@ -266,7 +266,7 @@
    "steps": [
     "When you see a bug, paste the whole error and say what you clicked.",
     "Ask the AI for the cause and its proof before it changes anything.",
-    "After the fix, ask the AI to add a self-test that catches that bug."
+    "After the fix, ask the AI to add a check that finds that bug by itself."
    ],
    "weak": "The payment bug again, fix it.",
    "better": "The page shows an error when I press pay. Find the cause, show me why you are sure, then fix it.",
@@ -295,7 +295,7 @@
    ],
    "weak": "Looks fine, carry on.",
    "better": "Try signing up with a wrong email address and paste what happens, then we carry on.",
-   "say": "Before you say it is done, run it and copy me exactly what the computer showed.",
+   "say": "Before you say it is done, run it and copy me exactly what the screen shows.",
    "measure": {
     "what": "messages that ask for a test or a check",
     "today": 12,
@@ -356,7 +356,7 @@
    {
     "id": "k3",
     "title": "Planning before the work",
-    "text": "Of 100 messages, those talking about a plan rose from 4 to 12. Big jobs needed less redoing.",
+    "text": "Of 100 messages, those that plan first rose from 4 to 12. Big jobs needed less redoing.",
     "chart": {
      "kind": "change",
      "from": 4,
@@ -441,8 +441,8 @@
   },
   "achievements": {
    "title": "Many features added, and the work grew more solid",
-   "text": "The traveller added 278 features in 1,131 saved changes to the software. Of 100 changes, those with a self-test rose from 22 to 61, and those fixing bugs fell from 31 to 15.",
-   "advice": "When you add a new feature, ask the AI for a self-test from the start."
+   "text": "The traveller added 278 features in 1,131 saved versions. Of 100 versions, those with checks that find mistakes rose from 22 to 61, and those fixing bugs fell from 31 to 15.",
+   "advice": "When you add a new feature, ask the AI for checks that find mistakes from the start."
   },
   "glimmers": {
    "title": "At their best when they stop before something hard to take back",
@@ -457,17 +457,17 @@
  },
  "reads": {
   "sun": "The traveller works with AI at an even pace, so open work is picked up soon, with little to remember again.",
-  "hours": "The traveller works by daylight and rarely after midnight. Their usual hours suit the hard jobs.",
+  "hours": "The traveller works by daylight and rarely after midnight. Do hard work in the hours you work most.",
   "week": "The traveller keeps a working week and lets the weekend stay much lighter.",
   "months": "The traveller slowed right down in the middle of the year, found their pace again, and got the most done at its end.",
   "endings": "Most work is followed to the end, though some chats are still left without an answer.",
   "calendar": "The traveller works steadily without cramming, and when they rest, they rest for a clear stretch.",
-  "weekhours": "A working day usually falls into a morning and an afternoon with a break at noon. The start of each is a good place to plan.",
+  "weekhours": "A working day usually falls into a morning and an afternoon with a break at noon. Use the start of a session to plan.",
   "walks": "The traveller walks in stretches they can manage, and once stopped fully to get their breath back.",
   "turns": "The way of working kept changing in one direction: more planning first and more asking for a test run.",
-  "made": "The traveller builds from many small steps, so a broken part is easy to trace back.",
+  "made": "The traveller builds from many small steps, so it is easier to find what went wrong.",
   "ends": "When the traveller opens a job, they usually bring it to a result that can be used.",
-  "craft": "The traveller increasingly lets self-tests keep watch, instead of trusting a report that it is done.",
+  "craft": "The traveller increasingly lets checks that find mistakes keep watch, instead of trusting a report that it is done.",
   "sides": "The traveller likes to know the way first, stays close to the AI and finishes one thing.",
   "habitlines": "The traveller learns while working: above all, to ask more precisely and to keep hold of the wheel."
  }

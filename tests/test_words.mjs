@@ -152,7 +152,7 @@ for (const set of [w, vi]) {
   assert.match(set.CHARTS.ends.say(read), /75.*90|90.*285.*75/); assert.doesNotMatch(set.CHARTS.ends.say(read), /83|%/)
   assert.match(set.CHARTS.endings.say({ chats: 90, done: 60, waiting: 12, all: 285 }), /285/)
 }
-assert.equal(vi.TEXT.pictured(9700, 'lines'), '9,7 nghìn dòng')
+assert.equal(vi.TEXT.pictured(9700, 'lines'), '9,7 nghìn dòng lệnh')
 assert.notEqual(w.CONCLUSION.gap, 'Weakest point')
 // Every place is drawn whole, by day and by night, wide and narrow: no shape has a missing number or colour.
 const land = await import('data:text/javascript,' + encodeURIComponent(read('assets/report/world.js')))
