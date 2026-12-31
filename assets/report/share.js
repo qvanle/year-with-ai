@@ -2,6 +2,7 @@
 // share.py; nothing here goes to the internet. All text goes in as text, never as HTML.
 import { TABS, TYPES, SKY, FIRST_STEPS, short, num, SHARE as T } from './words.js'
 import * as world from './world.js'
+import { emblem } from './people.js'
 
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag)
@@ -70,8 +71,9 @@ export async function drawCover(canvas, { size, sky, cover, type }) {
   // By day it is set a little low, so the words have calm sky; the fire of the night stands lower by itself.
   const dw = wide ? W : 900, dh = Math.round((top + (sky === 'day' ? 70 : wide ? 18 : 4)) * dw / W), key = [size, sky].join()
   if (!drawings.has(key)) drawings.set(key, picture(calm(world.scene('recap', sky, dw, dh), wide), W, Math.round(dh * W / dw)))
-  let emblem = null
-  if (code && world.emblem) emblem = await picture(world.emblem(code, sky), 120, 120).catch(() => null)
+  // The person stands large at the right, over the words' height in the wide picture and over the ground in the square.
+  const tall = wide ? 500 : 520
+  const person = await picture(emblem(code || 'FIRST', sky, true).replace(' width="200" height="200"', ''), tall, tall).catch(() => null)
   const scene = await drawings.get(key)
   canvas.width = W; canvas.height = H
   const ctx = canvas.getContext('2d')
@@ -81,8 +83,17 @@ export async function drawCover(canvas, { size, sky, cover, type }) {
   fade.addColorStop(0, ink.page + '00'); fade.addColorStop(1, ink.page)
   ctx.fillStyle = fade; ctx.fillRect(0, top - 46, W, 48); ctx.fillStyle = ink.page; ctx.fillRect(0, top + 1, W, H - top)
 
-  // The words stand on the sky, left of the light and the tree.
-  const width = wide ? 660 : 730
+  // Behind the person a soft round of the page's colour, so the outline holds against the place.
+  const [px, py] = wide ? [W - tall - 6, top + 36 - tall] : [W - tall + 6, top + 8 - tall]
+  if (person) {
+    const halo = ctx.createRadialGradient(px + tall / 2, py + tall * .55, tall * .1, px + tall / 2, py + tall * .55, tall * .5)
+    halo.addColorStop(0, ink.page + 'd0'); halo.addColorStop(.6, ink.page + '80'); halo.addColorStop(1, ink.page + '00')
+    ctx.fillStyle = halo; ctx.fillRect(px, py, tall, tall)
+    ctx.drawImage(person, px, py, tall, tall)
+  }
+
+  // The words stand on the sky, left of the person.
+  const width = wide ? 620 : 730
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'
   let y = M
   if (cover.title) {
@@ -107,10 +118,9 @@ export async function drawCover(canvas, { size, sky, cover, type }) {
     if (type.sky) { ctx.font = `700 ${wide ? 30 : 34}px ${SANS}`; ctx.fillText(SKY[type.sky].under, x - r + 12, y + r + 2) }
     ctx.textBaseline = 'alphabetic'; y += 2 * r
   }
-  const line = fit(ctx, kind ? kind.line : FIRST_STEPS.line, 600, wide ? 32 : 40, wide ? 620 : 640, 2)
+  const line = fit(ctx, kind ? kind.line : FIRST_STEPS.line, 600, wide ? 32 : 40, wide ? 620 : 540, wide ? 2 : 3)
   ctx.fillStyle = ink.text; y += 16
   for (const l of line.lines) ctx.fillText(l, M, y += line.size * 1.3)
-  if (emblem) ctx.drawImage(emblem, W - M - 120, M, 120, 120)
 
   // Three numbers on the ground, and who made it.
   const col = wide ? 250 : (W - 2 * M) / 3, big = wide ? 62 : 80, small = wide ? 22 : 26
@@ -129,6 +139,18 @@ export async function drawCover(canvas, { size, sky, cover, type }) {
 }
 
 // ---- the dialog ----
+
+// "Share with a friend" at the end of the road. A shared page hands its own address to the phone's share sheet, or
+// copies it ('copied'); the person's own page opens "Prepare to share".
+export async function shareFriend(data) {
+  if (!data.shared) return document.getElementById('share')?.click()
+  const link = { title: document.title, url: location.href.split('#')[0] }
+  try {
+    if (navigator.share) return void await navigator.share(link)
+    await navigator.clipboard.writeText(link.url)
+    return 'copied'
+  } catch (e) { if (e.name !== 'AbortError') console.warn(e) }
+}
 
 const value = (d, key) => key === 'features' || key === 'commits' ? d.months.reduce((n, m) => n + m[key], 0) : key.startsWith('longest') ? d.road[key].days : key === 'days_on' ? d.road.days_on : d[key]
 const NAMED = T.named
@@ -169,7 +191,10 @@ function build(data, story) {
     el('div', { class: 'share-head' }, el('p', { id: 'share-title' }, T.heading), el('button', { type: 'button', class: 'share-close', 'aria-label': T.close, onclick: () => dialog.close() }, '\u00d7')),
     body, foot)
   document.body.append(dialog)
-  dialog.addEventListener('close', () => opener.focus())
+  // The focus goes back to the button that was used, without moving the page.
+  let used = opener
+  document.addEventListener('click', e => { const b = e.target.closest?.('#share,.mirror-share'); if (b) used = b }, true)
+  dialog.addEventListener('close', () => (used.isConnected ? used : opener).focus({ preventScroll: true }))
   const state = { stumbles: null, out: new Set(), title: short(data.covered.months) ? T.myRoad : T.myYear, facts: ['days_on', 'longest_walk', 'chats'], extra: new Set(), kept: new Set(), answer: null }
   const sky = () => document.documentElement.dataset.world
 

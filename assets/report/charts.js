@@ -1,6 +1,7 @@
 // The content of the seven tabs, in pictures. The drawing language follows the logo: dots joined by lines.
 // All text goes in as text, never as HTML. Colours come from style.css.
 import { TALES } from './tales.js'
+import { emblem as portrait } from './people.js'
 import * as world from './world.js'
 import { CHARTS, compact, companion, CONCLUSION, EMPTY, ENDS, FIRST_STEPS, FAMILIES, fits, HABITS, LABELS as L, MONTHS, MONTHS_LETTER, MONTHS_SHORT, num, OF100, OUTCOMES, SENTENCES, SIDES, SKY, TEXT as T, TYPES, WEEK, WEEK_LETTER, WEEK_SHORT } from './words.js'
 
@@ -577,11 +578,10 @@ const skyIcon = sky => S('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
   ? path('M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z', 'f1')
   : [dot(12, 12, 5, 'f1'), path('M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', 's1')])
 
-// The round place for the type's own drawing. world.js draws it when it has one (`emblem(code)`); until then a ring.
+// The round place with the person of a type, in their own place; before there is a type, the one of First Steps.
 function emblem(code, cls = '') {
-  const box = $('div', { class: 'emblem ' + cls, 'aria-hidden': 'true' }), art = world.emblem?.(code)
-  if (typeof art === 'string') box.innerHTML = art
-  else box.append(art || S('svg', { viewBox: '0 0 100 100' }, dot(50, 50, 47, 'grid'), dot(50, 50, 40, 'dash'), path('M30 62L44 36L62 54L72 32', 's1'), [[30, 62], [44, 36], [62, 54], [72, 32]].map(([x, y]) => dot(x, y, 4.5, 'f1'))))
+  const box = $('div', { class: 'emblem ' + cls, 'aria-hidden': 'true' })
+  box.innerHTML = portrait(code || 'FIRST', document.documentElement.dataset.world)
   return box
 }
 
