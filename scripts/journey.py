@@ -146,9 +146,9 @@ def journey(year):
     mondays = [(monday(first) + dt.timedelta(7 * i)).isoformat() for i in range((monday(last) - monday(first)).days // 7 + 1)]
     busiest = max(days, key=lambda d: (per[d] + changes.get(d, 0), per[d]))
     times = [dt.datetime.fromisoformat(m["time"]) for m in msgs]
-    hours = [0] * 24
+    hours, week_hours = [0] * 24, [[0] * 24 for _ in range(7)]   # week_hours: Monday first
     for t in times:
-        hours[t.hour] += 1
+        hours[t.hour] += 1; week_hours[t.weekday()][t.hour] += 1
     pauses = [(b - a).total_seconds() for a, b in zip(times, times[1:])]
     scores = load_json(f"{DATA}/{year}/scores.json")
     if scores and not scores.get("periods"):
@@ -171,7 +171,7 @@ def journey(year):
         days=[[d, per[d], changes.get(d, 0)] for d in days],
         road=dict(days_on=len(walked), days_total=len(days), longest_walk=longest(days, walked), longest_rest=longest(days, set(days) - walked),
                   busiest=dict(date=busiest, messages=per[busiest], changes=changes.get(busiest, 0))),
-        hours=hours, night_pct=round(100 * sum(hours[:6]) / len(msgs), 1) if msgs else 0, messages=len(msgs),
+        hours=hours, week_hours=week_hours, night_pct=round(100 * sum(hours[:6]) / len(msgs), 1) if msgs else 0, messages=len(msgs),
         chats=len({(m["tool"], m["chat"]) for m in msgs if m["chat"]}), talk_hours=round(sum(p for p in pauses if p <= PAUSE) / 3600, 1),
         months=[month_row(m) for m in months], weeks=[[w, weeks.get(w, 0)] for w in mondays],
         craft=craft(saved) if has_code else None, habits=seven,

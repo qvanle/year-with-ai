@@ -1,9 +1,9 @@
 {
  "headline": "In 186 days the traveller learned to ask for proof.",
  "conclusion": {
-  "good": {"title": "Asks proof", "text": "Requests for a test rose from 6 to 17 of 100 messages.", "chart": {"kind": "change", "from": 6, "to": 17, "unit": "of 100 messages"}},
-  "gap": {"title": "Done unsaid", "text": "71 of 100 requests did not say what done means.", "chart": {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}},
-  "next": {"title": "Name results", "text": "Say the result you expect, in 45 of 100 requests, up from 29.", "chart": {"kind": "change", "from": 29, "to": 45, "unit": "of 100 requests"}}
+  "good": {"title": "Asking for proof", "text": "Requests for a test rose from 6 to 17 of 100 messages.", "chart": {"kind": "change", "from": 6, "to": 17, "unit": "of 100 messages"}},
+  "gap": {"title": "No clear finish", "text": "71 of 100 requests did not say what done means.", "chart": {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}, "explain": "Filled dots are requests that gave no clear finish."},
+  "next": {"title": "Say the result", "text": "Say the result you expect, in 45 of 100 requests, up from 29.", "chart": {"kind": "change", "from": 29, "to": 45, "unit": "of 100 requests"}}
  },
  "findings": {
   "glimmers": "In 48 chats the traveller asked for a test before moving on.",
@@ -102,22 +102,26 @@
   {
    "id": "g1",
    "title": "Asked for proof",
-   "text": "In 48 chats the traveller asked for a test before moving on."
+   "text": "In 48 chats the traveller asked for a test before moving on.",
+   "chart": {"kind": "count", "value": 48, "unit": "chats"}
   },
   {
    "id": "g2",
    "title": "Stopped a wrong turn",
-   "text": "The traveller stopped the AI 31 times when it went the wrong way."
+   "text": "The traveller stopped the AI 31 times when it went the wrong way.",
+   "chart": {"kind": "count", "value": 31, "unit": "stops"}
   },
   {
    "id": "g3",
    "title": "Asked why",
-   "text": "18 of 100 messages asked how something works."
+   "text": "18 of 100 messages asked how something works.",
+   "chart": {"kind": "share", "value": 18, "of": 100, "unit": "of 100 messages"}
   },
   {
    "id": "g4",
    "title": "Rested",
-   "text": "The longest rest was 9 days, and work went on well after it."
+   "text": "The longest rest was 9 days, and work went on well after it.",
+   "chart": {"kind": "count", "value": 9, "unit": "days"}
   }
  ],
  "stumbles": [
@@ -125,35 +129,41 @@
    "id": "s1",
    "title": "The same broken bridge",
    "text": "7 chats came back to the same payment problem.",
-   "lesson": "Ask for the cause before asking for a fix."
+   "lesson": "Ask for the cause before the fix.",
+   "chart": {"kind": "count", "value": 7, "unit": "chats"}
   },
   {
    "id": "s2",
    "title": "Short orders",
    "text": "71 of 100 requests did not say what done means.",
-   "lesson": "End each request with the result you expect."
+   "lesson": "End each request with the result.",
+   "chart": {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}
   },
   {
    "id": "s3",
    "title": "Late on the road",
    "text": "28 of 100 messages came after midnight in May.",
-   "lesson": "Leave the last check for the morning."
+   "lesson": "Leave the last check for morning.",
+   "chart": {"kind": "share", "value": 28, "of": 100, "unit": "of 100 messages"}
   },
   {
    "id": "s4",
    "title": "Too much at once",
    "text": "12 chats asked for three or more things in one message.",
-   "lesson": "Ask for one thing, check it, then ask for the next."
+   "lesson": "Ask for one thing at a time.",
+   "chart": {"kind": "count", "value": 12, "unit": "chats"}
   }
  ],
  "lessons": [
   {
    "id": "l1",
-   "text": "Say what done means. 29 of 100 requests did, and the rest often needed a second try."
+   "text": "Say what done means. 29 of 100 requests did, and the rest often needed a second try.",
+   "chart": {"kind": "share", "value": 29, "of": 100, "unit": "of 100 requests"}
   },
   {
    "id": "l2",
-   "text": "Ask for proof. Problems came back in 3 chats after October, down from 11 before."
+   "text": "Ask for proof. Problems came back in 3 chats after October, down from 11 before.",
+   "chart": {"kind": "change", "from": 11, "to": 3, "unit": "chats"}
   },
   {
    "id": "l3",
@@ -161,7 +171,8 @@
   },
   {
    "id": "l4",
-   "text": "Plan the large pieces. 12 of 100 messages asked for a plan from July, up from 4."
+   "text": "Plan the large pieces. 12 of 100 messages asked for a plan from July, up from 4.",
+   "chart": {"kind": "change", "from": 4, "to": 12, "unit": "of 100 messages"}
   }
  ],
  "questions": [
@@ -172,7 +183,7 @@
  "goals": [
   {
    "id": "o1",
-   "title": "Say what done means",
+   "title": "Say done",
    "from": "29 of 100 requests",
    "to": "40 of 100 requests"
   },

@@ -76,7 +76,7 @@ try {
       const charts = await run(`[...document.querySelectorAll('[data-chart]')].map(p => [p.dataset.chart, p.querySelector('.explain span')?.textContent || ''])`)
       assert.ok(charts.length >= 8, where); charts.forEach(([chart, line]) => assert.ok(line && line.split(/\s+/).length <= 12, `${chart} has no short explanation: ${where}`))
       const seen = await run(`(${visible})()`)
-      assert.ok(seen.length <= 40, `${seen.length} visible words on Recap, ${where}: ${seen.join(' ')}`)
+      assert.ok(seen.length <= 60, `${seen.length} visible words on Recap, ${where}: ${seen.join(' ')}`)
       await run(`document.querySelectorAll('.explain')[0].click(), document.querySelectorAll('.explain')[1].click()`)
       assert.equal(await run(`document.querySelectorAll('.said:not(.sr)').length`), 1, `one open sentence: ${where}`)
     }

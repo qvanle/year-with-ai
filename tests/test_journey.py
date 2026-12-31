@@ -1,5 +1,5 @@
 """Checks journey.py on invented data. Run: python3 tests/test_journey.py"""
-import csv, glob, itertools, json, os, stat, subprocess, sys, tempfile
+import csv, datetime as dt, glob, itertools, json, os, stat, subprocess, sys, tempfile
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
@@ -68,6 +68,7 @@ def walked(tmp):
     assert r["longest_walk"] == {"days": 3, "from": f"{YEAR}-01-01", "to": f"{YEAR}-01-03"}, r
     assert r["longest_rest"] == {"days": 3, "from": f"{YEAR}-01-07", "to": f"{YEAR}-01-09"}, r
     assert j["months"][0]["chats"] == 3, j["months"]
+    assert sum(map(sum, j["week_hours"])) == 4 and j["week_hours"][dt.date(YEAR, 1, 1).weekday()][10] == 2, j["week_hours"]
     assert (r["days_on"], r["days_total"], len(j["days"]), j["talk_hours"], j["night_pct"], j["chats"]) == (5, 10, 10, 0.2, 25.0, 3), j
     assert j["type"]["first_steps"] and j["type"]["code"] is None and j["missing"] == []
 
@@ -75,6 +76,7 @@ def kinds(tmp):
     full = run(sample(tmp, "full", "full")); short = run(sample(tmp, "shortk", "short")); folder = sample(tmp, "nocode", "nocode"); nocode = run(folder)
     for j in (full, short, nocode):
         assert len(j["days"]) == j["road"]["days_total"] and len(j["hours"]) == 24 and sum(j["hours"]) == j["messages"]
+        assert [len(d) for d in j["week_hours"]] == [24] * 7 and [sum(h) for h in zip(*j["week_hours"])] == j["hours"]
         assert [h["id"] for h in j["habits"]] == "clear proof understand plan wrong control focus".split()
         assert [s["id"] for s in j["type"]["sides"]] == "begin lead look move sky".split() and j["type"]["code"] == "MCHR"
     assert full["level"] == "full" and all(h["lit"] for h in full["habits"]) and full["score"]["max"] == 27 and full["covered"]["months"] == 12

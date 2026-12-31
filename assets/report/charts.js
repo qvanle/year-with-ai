@@ -79,11 +79,11 @@ function tap(node, sentence, short = sentence) { set(node, { role: 'button', 'ar
 
 // Every chart: its name, one line on how to read it, and a place under the drawing where one sentence opens.
 // The words about this traveller are there for screen readers from the start.
-function frame(chart, n) {
+function frame(chart, n, own) {
   const about = CHARTS[chart].more(n).filter(Boolean).join(' '), id = 'said-' + chart
   const said = $('p', { class: 'said sr', id, 'aria-live': 'polite' }, about)
   const line = $('button', { type: 'button', class: 'explain', 'aria-expanded': 'false', 'aria-controls': id, onclick: () => say(about, chart) },
-    $('span', {}, CHARTS[chart].line(n)), $('i', { 'aria-hidden': 'true' }))
+    $('span', {}, own || CHARTS[chart].line(n)), $('i', { 'aria-hidden': 'true' }))
   const shut = () => { said.textContent = about; said.classList.add('sr'); line.setAttribute('aria-expanded', 'false') }
   const say = (sentence, key = sentence) => { hide(); open({ key: chart + key, shut }, () => { said.textContent = sentence; said.classList.remove('sr'); line.setAttribute('aria-expanded', key === chart) }) }
   return { line, said, say, about }
@@ -186,7 +186,7 @@ function verdict(k, c) {
   const glyph = S('svg', { viewBox: '-10 -10 20 20', 'aria-hidden': 'true' }, k === 'good' ? path('M0 7V-7M-6-1L0-7L6-1', 's1') : k === 'gap' ? [dot(0, 0, 6, 'ring-wait'), dot(0, 0, 2, 'fw')] : [path('M-5 8V-8', 's1'), path('M-5-8H7L3-4L7 0H-5Z', 'f1')])
   const name = $('h2', {}, glyph, chart && $('span', { class: 'sr' }, lead + ': '), title || lead)
   if (!chart) return $('div', { class: 'picture verdict' }, name, more(TOLD[k]), $('p', { class: 'plain' }, sentence))
-  const { line, said, say, about } = frame(k, { kind: chart.kind, text: sentence })
+  const { line, said, say, about } = frame(k, { kind: chart.kind, text: sentence }, c.explain)
   const button = $('button', { type: 'button', class: 'show', onclick: () => say(about, k) }, $('span', { class: 'sr' }, `${title}. ${measured(chart)}`), fluid(W => drawn(k, chart, W)))
   return $('div', { class: 'picture verdict', 'data-chart': k }, name, line, more(TOLD[k]), button, said)
 }
@@ -195,30 +195,33 @@ const measured = c => c.kind === 'change' ? `${c.from} ${L.to} ${c.to} ${c.unit 
 function drawn(k, c, W) {
   const w = Math.min(W, 340), V = Math.max(w, 240), H = 150, big = (x, y, s, p) => text(x, y, typeof s === 'number' ? num(s) : s, { class: 'huge', ...p })
   const out = (...kids) => S('svg', { width: w, height: H * w / V, viewBox: `0 0 ${V} ${H}`, 'aria-hidden': 'true' }, kids)
+  // A share of a hundred says so, small beside its number.
+  const hundred = c.of === 100 || /\bof 100\b/.test(c.unit || '')
+  const beside = (x, y, anchor) => hundred && text(x, y, `${L.of} 100`, { class: 'axis', 'text-anchor': anchor })
   if (c.kind === 'change') {
     const top = Math.max(c.from, c.to, 1), y = v => 128 - v / top * 74, x0 = 36, x1 = V - 44
     if (k !== 'next') return out(path(`M8 140H${V - 8}`, 'base'), path(`M${x0} ${y(c.from)}H${x1}`, 'dash'),
       path(`M${x0} ${y(c.from)}L${x1} ${y(c.to)}`, 'slope'), dot(x0, y(c.from), 7, 'ring'), dot(x1, y(c.to), 9, 'f1'),
-      big(x0, y(c.from) - 18, c.from, { class: 'huge soft-ink' }), big(x1, y(c.to) - 18, c.to))
+      big(x0, y(c.from) - 18, c.from, { class: 'huge soft-ink' }), big(x1, y(c.to) - 18, c.to), beside(x1 + 14, y(c.to) + 22, 'middle'))
     const mid = (x0 + x1) / 2, far = x1 - 4
     const man = S('g', { class: 'man' }); man.innerHTML = traveller(x0, 112, 1.5, 'currentColor')
     return out(path(`M${x0 - 20} 116C${x0 + 30} 110 ${mid - 30} 138 ${mid} 120S${far - 40} 92 ${far} 96`, 'trailway'), man,
-      path(`M${far} 97V46`, 's1'), path(`M${far} 46h30l-8 10l8 10h-30Z`, 'f1'), big(x0 + 4, 52, c.from, { class: 'huge soft-ink' }), big(far - 8, 32, c.to))
+      path(`M${far} 97V46`, 's1'), path(`M${far} 46h30l-8 10l8 10h-30Z`, 'f1'), big(x0 + 4, 52, c.from, { class: 'huge soft-ink' }), big(far - 8, 32, c.to), beside(far + 4, 84, 'start'))
   }
   if (c.kind === 'share') {
     const step = 13.5, filled = Math.round(c.value / (c.of || 100) * 100), left = (V - 225) / 2
     return out(Array.from({ length: 100 }, (_, i) => dot(left + (i % 10 + .5) * step, (Math.floor(i / 10) + .5) * step + 8, i < filled ? 5 : 3, i < filled ? 'f1' : 'fq')),
-      big(left + 190, 92, c.value))
+      big(left + 190, 80, c.value), beside(left + 190, 102, 'middle'))
   }
   const n = Math.min(60, Math.round(c.value)), cols = Math.min(n, 12)
   return out(big(V / 2, 72, c.value), Array.from({ length: n }, (_, i) => dot(V / 2 + (i % cols - (cols - 1) / 2) * 16, 98 + Math.floor(i / cols) * 12, 4.5, 'f1')))
 }
 
 // Columns for months and weekdays. `items` are [short name, value, sentence].
-function columns(label, items, high = 200, numbered = true) {
+function columns(label, items, high = () => 200, numbered = true) {
   const top = Math.max(1, ...items.map(i => i[1])), best = items.findIndex(i => i[1] === top)
   return fluid(W => {
-    const n = items.length, step = Math.min(120, W / n), left = (W - step * n) / 2 + step / 2, base = high, bw = clamp(step * .56, 8, 46)
+    const n = items.length, step = Math.min(120, W / n), left = (W - step * n) / 2 + step / 2, base = high(W), bw = clamp(step * .56, 8, 46)
     const nodes = rove(items.map(([, v, sentence], i) => {
       const x = left + i * step, h = v ? Math.max(2, v / top * (base - 30)) : 0, r = Math.min(bw / 2, 5, h)
       return tap(S('g', {}, S('rect', { x: x - step / 2, y: 0, width: step, height: base, fill: 'transparent' }),
@@ -239,7 +242,7 @@ function weekdays(d) {
 function week(d) {
   const by = weekdays(d), mean = sum(by.map(b => b[2])) / 7
   const told = ([m, c, v]) => d.shared ? (v >= mean ? L.busyWeekday : L.quietWeekday) : `${num(m)} ${unit(m, L.messages)}${d.has_code ? `, ${num(c)} ${unit(c, L.changes)}` : ''}`
-  return columns(`${L.week} ${by.map((b, i) => `${WEEK[i]} ${told(b)}`).join(', ')}.`, by.map((b, i) => [WEEK[i][0], b[2], `${WEEK[i]}: ${told(b)}.`]), 190, !d.shared)
+  return columns(`${L.week} ${by.map((b, i) => `${WEEK[i]} ${told(b)}`).join(', ')}.`, by.map((b, i) => [WEEK[i][0], b[2], `${WEEK[i]}: ${told(b)}.`]), W => 2 * dial(W) + 34, !d.shared)
 }
 
 const counted = d => d.has_code ? ['commits', L.changes] : d.months.every(m => m.chats != null) ? ['chats', L.chats] : ['messages', L.messages]
@@ -308,6 +311,7 @@ function who(t) {
     $('span', { class: 'sign' }, $('span', { class: 'code' }, [...t.code].map(l => $('b', {}, l))), t.sky && skyIcon(t.sky), t.sky && $('span', { class: 'sr' }, SKY[t.sky].under)))
 }
 
+const typed = t => ({ first: t.first_steps, ways: t.code && !t.first_steps ? [...t.code].map((l, i) => Object.values(SIDES)[i].ways[l].name) : null })
 const ends = list => { const by = [...list].sort((a, b) => b[1] - a[1]); return { best: by[0]?.[0], low: by.at(-1)?.[0], weak: by.at(-1)?.[0] } }
 function biggest(d) {
   const [field, of] = counted(d), best = d.months.reduce((a, b) => b[field] > a[field] ? b : a)
@@ -323,15 +327,15 @@ function recap(d, s) {
     s.private_warning && $('section', {}, $('div', { class: 'warning', role: 'alert' }, S('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, path('M12 3L22 20H2Z', 's-bad'), path('M12 10v4M12 17v.2', 's-bad')),
       $('div', {}, $('h2', {}, SENTENCES.warning), $('p', {}, s.private_warning)))),
     !s.headline && $('section', {}, empty('story')),
-    $('section', {}, picture('journey', 'sunrise', 'sun', { on: d.road.days_on, total: d.road.days_total, walk: d.road.longest_walk.days }, null, year(d, s.turns || []))),
+    $('section', {}, picture('journey', 'sunrise', 'sun', { on: d.road.days_on, total: d.road.days_total, walk: d.road.longest_walk.days }, L.year, year(d, s.turns || []))),
     trio.length > 0 && $('section', {}, $('div', { class: 'verdicts' }, trio)),
-    $('section', {}, $('div', { class: 'duo' }, picture('journey', '', 'hours', { peak: d.hours.indexOf(Math.max(...d.hours)), night: Math.round(d.night_pct) }, null, hours(d)),
-      picture('journey', '', 'week', ends(weekdays(d).map((b, i) => [WEEK[i], b[2]])), null, week(d)))),
+    $('section', {}, $('div', { class: 'duo' }, picture('journey', '', 'hours', { peak: d.hours.indexOf(Math.max(...d.hours)), night: Math.round(d.night_pct) }, L.hours, hours(d)),
+      picture('journey', '', 'week', ends(weekdays(d).map((b, i) => [WEEK[i], b[2]])), L.weekName, week(d)))),
     $('section', {}, $('div', { class: 'duo' + (chats ? ' wide' : ' one') }, picture('achievements', '', 'months', biggest(d), d.has_code ? L.saved : L.chatsName, output(d)),
-      chats && picture('achievements', '', 'endings', { done: d.quests.done, chats: d.quests.chats, waiting: d.quests.waiting }, null, ...endings(d.quests)))),
-    $('section', {}, picture('character', '', 'habits', strongest(d.habits), L.habits, compass(d.habits),
+      chats && picture('achievements', '', 'endings', { done: d.quests.done, chats: d.quests.chats, waiting: d.quests.waiting }, L.outcomes, ...endings(d.quests)))),
+    $('section', {}, picture('character', '', 'habits', { ...strongest(d.habits), start }, L.habits, compass(d.habits),
         start && $('div', { class: 'legend' }, key(L.start, path('M-8 0H8', 'start')), key(L.now, dot(0, 0, 6, 'f1'))))),
-    $('section', {}, picture('character', 'whois', 'type', { first: d.type.first_steps, ways: d.type.code && !d.type.first_steps ? [...d.type.code].map((l, i) => Object.values(SIDES)[i].ways[l].name) : null }, null, who(d.type))),
+    $('section', {}, picture('character', 'whois', 'type', typed(d.type), L.who, who(d.type))),
     $('section', {}, $('details', { class: 'how' }, $('summary', {}, L.how), $('ul', {}, [READ.ray, READ.tap, d.has_code && SENTENCES.moreCode, SENTENCES.reading, SENTENCES.notATest,
       d.habits.some(h => !h.lit) && SENTENCES.unlit, !d.score && SENTENCES.noScore, d.type.first_guess && d.type.code && SENTENCES.firstGuess].filter(Boolean).map(x => $('li', {}, x))))),
   ]
@@ -360,11 +364,12 @@ function calendar(d) {
   }), $('div', { class: 'legend' }, key(L.rest, square(0, 0, 18, 0)), $('span', {}, L.quiet, [1, 2, 3, 4].map(l => S('svg', { width: 18, height: 18, viewBox: '-9 -9 18 18', 'aria-hidden': 'true' }, square(0, 0, 18, l))), L.busy))]
 }
 
+const dial = W => Math.min(170, W / 2 - 30)
 const moonMark = (x, y) => path(`M${x + 6} ${y + 2}a7 7 0 0 1-9-9a7 7 0 1 0 9 9z`, 'fm')
 function hours(d) {
   const top = Math.max(1, ...d.hours)
   return fluid(W => {
-    const R = Math.min(170, W / 2 - 30), r = R * .46, cx = W / 2, cy = R + 30, at = (h, v) => [cx + Math.sin(h / 12 * Math.PI) * v, cy - Math.cos(h / 12 * Math.PI) * v]
+    const R = dial(W), r = R * .46, cx = W / 2, cy = R + 30, at = (h, v) => [cx + Math.sin(h / 12 * Math.PI) * v, cy - Math.cos(h / 12 * Math.PI) * v]
     const [a, b, c, e] = [at(0, R + 8), at(6, R + 8), at(6, r - 8), at(0, r - 8)]
     const nodes = rove(d.hours.map((n, h) => {
       const tip = at(h + .5, r + (R - r) * n / top)
