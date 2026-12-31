@@ -204,7 +204,7 @@ class Pretend:
         wait = mode.get("not_ready")
         if wait and self.made_at is not None and name not in ("catalog_list_projects", "catalog_create_project", "catalog_use_project") \
                 and mode["clock"]() - self.made_at < wait:
-            raise Refuse("FORBIDDEN", "You have no access to this project")
+            raise Refuse(None, "Not a member of this project" if int(mode["clock"]()) % 2 else 'You do not have "edit" access to this app')
         if name == "catalog_list_projects":
             return [dict({k: v for k, v in p.items() if k not in ("others", "kind", "invites")}, current=False) for p in self.projects + mode.get("theirs", [])]
         if name == "catalog_create_project":

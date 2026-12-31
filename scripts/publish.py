@@ -27,7 +27,7 @@ class Stop(Exception):
         self.code, self.message, self.link, self.no_access = code, message, link, False
 
 # A "no access" refusal. A project made a moment ago answers so to its own owner for up to about a minute.
-NO_ACCESS = re.compile(r"\b403\b|\bforbidden\b|\bmay not\b|\bno access\b", re.I)
+NO_ACCESS = re.compile(r"\b403\b|\bforbidden\b|\bmay not\b|\bno access\b|\bnot a member of this project\b|\bdo not have \S+ access\b", re.I)
 
 def refusal(code, message, status=None):
     """RotexAI's refusal as one of our codes; `no_access` marks the kind that a new project gives for a while."""
