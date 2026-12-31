@@ -281,9 +281,32 @@ function draw(fade) {
   if (fade) probe.className = 'in'
   const old = [...land.children].filter(e => e !== probe)
   fade ? setTimeout(() => old.forEach(e => e.remove()), 1300) : old.forEach(e => e.remove())
+  bake(svg)
   now.points = points; now.start = points[0].y; now.end = road.end
   walker(C, night); gateLink(road.end)
   mirror(page, now.mirror ? road.end : null, world)
+}
+
+// Firefox paints a drawing as tall as the page again while it is scrolled, which halves its frames. So the land, where
+// nothing moves, is shown as pictures of itself about a screen high. The drawing stays under them, unpainted, for what
+// reads its shapes. A page still changing its size is waited for.
+let baking = 0
+function bake(svg) {
+  clearTimeout(baking)
+  baking = setTimeout(async () => {
+    const W = +svg.getAttribute('width'), H = +svg.getAttribute('height'), tall = 768, whole = `height="${H}" viewBox="0 0 ${W} ${H}"`
+    const text = new XMLSerializer().serializeToString(svg).replaceAll('var(--mist)', getComputedStyle(svg).getPropertyValue('--mist').trim())
+    const pictures = Array.from({ length: Math.ceil(H / tall) }, (_, i) => {
+      // (one pixel over the next, so that no seam shows at any zoom)
+      const y = i * tall, h = Math.min(tall + 1, H - y), img = new Image(W, h)
+      img.alt = ''; img.style.top = y + 'px'
+      img.src = URL.createObjectURL(new Blob([text.replace(whole, `height="${h}" viewBox="0 ${y} ${W} ${h}"`)], { type: 'image/svg+xml' }))
+      return img
+    })
+    const ready = await Promise.all(pictures.map(img => img.decode())).then(() => true, () => false)
+    pictures.forEach(img => URL.revokeObjectURL(img.src))
+    if (ready && svg.isConnected) { svg.after(...pictures); svg.style.visibility = 'hidden' }
+  }, 150)
 }
 
 function walker(C, night) {

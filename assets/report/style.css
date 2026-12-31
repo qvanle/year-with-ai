@@ -249,7 +249,7 @@ svg text.mid-hour{font-size:22px;font-weight:800}
 /* The ground lies behind the land, so a page whose land is not painted yet is never white. */
 #panel{position:relative;z-index:0;min-height:100vh;background:#a6d3b0}:root[data-world=night] #panel{background:#123a3b}
 .words h1:focus:not(:focus-visible){outline:none}
-.land{position:absolute;inset:0;z-index:-1;overflow:hidden}.land>div{position:absolute;inset:0}.land>div>svg{position:absolute;left:0;top:0;display:block}
+.land{position:absolute;inset:0;z-index:-1;overflow:hidden}.land>div{position:absolute;inset:0}.land>div>svg{position:absolute;left:0;top:0;display:block}.land>div>img{position:absolute;left:0;display:block}
 :root{--mist:rgba(255,255,255,.93)}:root[data-world=night]{--mist:rgba(12,47,48,.92)}
 .walker{display:none}
 .scene.tall{height:500px}
