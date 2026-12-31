@@ -36,8 +36,8 @@ A login key found in a chat goes **only** in `private_warning`, in plain words, 
  "private_warning": null,
  "turns":    [{"id": "t1", "date": "YYYY-MM-DD", "week": "YYYY-MM-DD", "title": "...", "text": "...", "reason": "...", "advice": "..."}],
  "months":   [{"month": "YYYY-MM", "text": "..."}],
- "glimmers": [{"id": "g1", "title": "...", "text": "..."}],
- "stumbles": [{"id": "s1", "title": "...", "text": "...", "lesson": "..."}],
+ "glimmers": [{"id": "g1", "date": "YYYY-MM-DD", "title": "...", "scene": "...", "did": "...", "result": "...", "why": "...", "again": "...", "chart": {...}}],
+ "stumbles": [{"id": "s1", "date": "YYYY-MM-DD", "title": "...", "scene": "...", "cost": "...", "sign": "...", "chart": {...}}],
  "lessons":  [{"id": "l1", "title": "...", "about": ["s2"], "happened": "...", "why": "...", "steps": ["...", "...", "..."],
                "weak": "...", "better": "...", "say": "...",
                "measure": {"what": "requests that say the result you want", "today": 29, "goal": 40, "of": 100, "unit": "requests"},
@@ -71,7 +71,8 @@ Vietnamese may use 1.7 times as many.
 | `turns`: title, text, reason, advice | 6, 25, 20, 20 |
 | `lessons`: title, happened, why, each step | 8, 35, 25, 20 |
 | `lessons`: weak, better, say, measure.what | 20, 35, 30, 10 |
-| `stumbles.lesson` | 20 |
+| `glimmers`: title, scene, did, result, why, again | 8, 30, 30, 30, 25, 25 |
+| `stumbles`: title, scene, cost, sign, lesson | 8, 30, 30, 25, 20 |
 | `questions`: ask, why | 20, 20 |
 | `character`: title, text | 6, 30 |
 
@@ -90,6 +91,56 @@ Under each chart the page shows the fact, then your conclusion. **Cover the pict
 
 ## Lessons: each one solves a problem
 Exactly 3 (fewer only with a short history). `happened` gives the number and what it counts. `why` says what it cost. `steps` are exactly 3, each with when and what to do, all possible in the next chat. `weak` and `better` are a request you invent, never a quote. `say` is one complete sentence that works as it is, with nothing to fill in. `measure` is read as "Today: 29 of 100 requests that say the result you want" and "Better when: 40 of 100", so `what` starts with the thing counted.
+
+## Glimmers: real moments, not counters
+A glimmer is **one real moment of the year**, told so that a stranger sees it happen: a concrete situation, one decision, what happened next.
+
+How to find them:
+1. In `marks-chats.csv` take the chats with `main` done, `evidence` hard and `rework` 0.
+2. Read those chats in the archive. Keep the ones where the traveller did something that turned the work: asked for proof and something was found, stopped a wrong turn, asked why and chose another way, split the work, came back to a plan.
+3. Pick three different ways of working, from three different months if possible.
+
+Never make up what the archive does not show. Two true moments are better than three. Without the full reading there is no `marks-chats.csv`: find them in the archive alone (the page says so).
+
+| Field | What it says |
+| --- | --- |
+| `title` | plain words for the moment; `date` gives its month |
+| `scene` | what was going on |
+| `did` | what the traveller did, one decision |
+| `result` | what happened next, with a number or a fact that can be checked. Not proof that the habit caused it |
+| `why` | why it is worth keeping |
+| `again` | how to do it again: when, and what |
+| `chart` | `count` of chats that did the same, when it can be counted |
+
+No names, quotes or clients: "a booking page", "a payment that failed". What was made stays in the month lines; here it is how the person worked. No praise words. `findings.glimmers` says what the three moments have in common.
+
+**Good**
+- title: "Asked for a test run and found a bug"
+- scene: "The booking page was about to open to guests. The AI had just said the confirmation mail was done."
+- did: "The traveller did not take its word. They asked it to make a test booking with their own address and paste the result."
+- result: "No mail arrived. The sender address had been left empty, and it was fixed in the same chat."
+- why: "A test run takes minutes. A guest who gets no mail calls to ask, or leaves."
+- again: "When the AI says a part that guests use is done, ask it to try it as a guest would and paste the result."
+
+**Bad**: title "Great testing!", text "You asked for proof 48 times. Amazing." (a counter and praise; nobody sees anything happen)
+
+**Good, in Vietnamese**
+- title: "Đòi chạy thử và tìm ra lỗi"
+- scene: "Trang đặt chỗ sắp mở cho khách. AI vừa báo phần gửi thư xác nhận đã xong."
+- did: "Người lữ hành chưa tin ngay. Họ bảo AI đặt thử một chỗ bằng địa chỉ thư của mình và dán kết quả ra."
+- result: "Thư không tới. Lỗi nằm ở chỗ địa chỉ gửi còn để trống, và được sửa ngay trong cuộc trò chuyện đó."
+- why: "Một lần chạy thử tốn vài phút. Khách không nhận được thư thì sẽ gọi hỏi hoặc bỏ đi."
+- again: "Khi AI báo xong một phần khách dùng tới, hãy bảo nó làm thử đúng như khách làm và dán kết quả."
+
+**Bad, in Vietnamese**: title "Kiểm thử xuất sắc!", text "Bạn đã đòi bằng chứng 48 lần. Quá tuyệt." (chỉ đếm và khen, không ai thấy chuyện gì xảy ra)
+
+## Stumbles: the same depth
+`title` and `date`, `scene`, `cost` (what it cost, a number or a fact), `sign` (how to notice it early) and a `chart`. When a lesson's `about` names the stumble, the page links to it: do not tell the lesson again. Only a stumble that no lesson covers gets one sentence in `lesson`.
+
+- Good: scene "The page showed an error when a guest pressed pay. The traveller sent one short line asking for a fix, without the error.", cost "The AI fixed what it guessed. The same bug came back in 7 chats.", sign "You are asking for the same fix a second time and nobody has said why it happens."
+- Bad: "You were careless with `config/secrets.env`." (blame, a file name, no scene)
+- Được: scene "Người lữ hành nhắn AI sửa trang đặt chỗ cho đẹp hơn. Đẹp hơn ra sao thì câu đó không nói.", cost "AI đổi cả bố cục và phải làm lại.", sign "Đọc lại câu sắp gửi mà bạn không biết nhìn vào đâu để biết việc đã xong."
+- Chưa được: "Bạn giao việc cẩu thả." (chê người, không có chuyện gì)
 
 ## Turning points and questions
 A turning point says what changed with the number in `text`, the guess in `reason` (the page writes "Maybe because" before it) and what to keep or do otherwise in `advice`. There are exactly 3 questions. All stand on the page, each with `why` it is asked, from a number. A question is written to "you".
@@ -111,8 +162,8 @@ The first glimmer and the first stumble are drawn large: put the one that matter
 | --- | --- |
 | `turns` | 3 to 7, oldest first |
 | `months` | one line for each month in `journey.json` |
-| `glimmers` | 3 to 5 |
-| `stumbles` | 2 to 6, falls or weak habits, each with one sentence of what to do |
+| `glimmers` | 3, the strongest first |
+| `stumbles` | 2 to 4, the one most worth fixing first |
 | `lessons` | 3 |
 | `questions` | 3 |
 
@@ -156,14 +207,6 @@ In Vietnamese:
 **months**
 - Good: "A booking page was built, with 41 tests."
 - Bad: "Wrote 30,000 lines. Incredible output!" (size called value)
-
-**glimmers**
-- Good: "Asked the AI to test. In 62 chats the traveller asked for a test before saying yes."
-- Bad: "Built a payment page." (something made, not how they worked)
-
-**stumbles**
-- Good: "The payment bug came back. The same bug came back in 9 chats. Lesson: ask for the cause before the fix."
-- Bad: "You were careless with `config/secrets.env`." (blame, a file name, no number)
 
 **lessons**
 - Good: title "Say what done means", step "Before sending, write one sentence about what you want to see when it is done.", say "This is done when I can try it and see what I described; show me how to try it."

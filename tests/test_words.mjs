@@ -82,8 +82,11 @@ for (const [lang, file, long] of [['en', 'sample_story.json', 1], ['vi', 'sample
     const d = new Date(x.date); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); assert.equal(x.week, d.toISOString().slice(0, 10))
   }
   for (const m of of('months', 1, 12)) { assert.match(m.month, /^2026-\d\d$/); filled(m, ['text']) }
-  for (const x of of('glimmers', 3, 5)) { fits(x.title, 6, 'title'); filled(x, ['text']) }
-  const falls = of('stumbles', 2, 6); for (const x of falls) { fits(x.title, 6, 'title'); filled(x, ['text']); fits(x.lesson, 20, 'lesson') }
+  const moment = (x, parts) => { fits(x.title, 8, 'title'); assert.match(x.date, /^2026-\d\d-\d\d$/); for (const [k, n] of parts) fits(x[k], n, k) }
+  const good = of('glimmers', 2, 3); good.forEach(x => moment(x, [['scene', 30], ['did', 30], ['result', 30], ['why', 25], ['again', 25]]))
+  assert.equal(new Set(good.map(x => x.date.slice(0, 7))).size, good.length, 'different months')
+  const falls = of('stumbles', 2, 4)
+  for (const x of falls) { moment(x, [['scene', 30], ['cost', 30], ['sign', 25]]); numbers(x.cost, x.chart); assert.equal(!x.lesson, s.lessons.some(l => l.about.includes(x.id)), 'a lesson or one sentence: ' + x.id) }
   for (const x of of('lessons', 3, 3)) {
     fits(x.title, 8, 'title'); fits(x.happened, 35, 'happened'); fits(x.why, 25, 'why'); fits(x.weak, 20, 'weak'); fits(x.better, 35, 'better'); fits(x.say, 30, 'say'); fits(x.check, 4, 'check')
     assert.equal(x.steps.length, 3); x.steps.forEach(t => fits(t, 20, 'step')); assert.doesNotMatch(x.say, /\.\.\.|…|\[/, 'a sentence to copy has nothing to fill in')

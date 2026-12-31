@@ -144,8 +144,13 @@
  "glimmers": [
   {
    "id": "g1",
-   "title": "Bảo AI chạy thử",
-   "text": "Trong 48 cuộc trò chuyện, người lữ hành bảo AI chạy thử rồi mới đi tiếp.",
+   "date": "2026-09-21",
+   "title": "Đòi chạy thử và tìm ra lỗi",
+   "scene": "Trang đặt chỗ sắp mở cho khách. AI vừa báo phần gửi thư xác nhận đã xong.",
+   "did": "Người lữ hành chưa tin ngay. Họ bảo AI đặt thử một chỗ bằng địa chỉ thư của mình và dán kết quả ra.",
+   "result": "Thư không tới. Lỗi nằm ở chỗ địa chỉ gửi còn để trống, và được sửa ngay trong cuộc trò chuyện đó.",
+   "why": "Một lần chạy thử tốn vài phút. Khách không nhận được thư thì sẽ gọi hỏi hoặc bỏ đi.",
+   "again": "Khi AI báo xong một phần khách dùng tới, hãy bảo nó làm thử đúng như khách làm và dán kết quả.",
    "chart": {
     "kind": "count",
     "value": 48,
@@ -154,42 +159,43 @@
   },
   {
    "id": "g2",
-   "title": "Dừng AI đúng lúc",
-   "text": "Người lữ hành đã dừng AI 31 lần khi thấy nó làm sai hướng.",
+   "date": "2026-03-11",
+   "title": "Dừng AI khi nó định xóa phần đang chạy",
+   "scene": "Giữa đợt xây lại, AI đang gỡ mã cũ. Trong danh sách file sắp xóa có cả phần nhận tiền đang chạy tốt.",
+   "did": "Người lữ hành đọc từng bước, thấy tên phần đó thì dừng AI và bảo giữ lại, chỉ gỡ phần đã có bản thay.",
+   "result": "Phần nhận tiền còn nguyên, và đợt gỡ mã tiếp tục với danh sách ngắn hơn.",
+   "why": "Xóa nhầm phần đang chạy thì khó nhận ra ngay, và lấy lại tốn công hơn dừng sớm.",
+   "again": "Trước khi AI xóa gì, hãy bảo nó liệt kê ra và đọc danh sách rồi mới đồng ý.",
    "chart": {
     "kind": "count",
     "value": 31,
-    "unit": "lần dừng AI"
+    "unit": "cuộc trò chuyện"
    }
   },
   {
    "id": "g3",
-   "title": "Hỏi cách mọi thứ chạy",
-   "text": "Trong 100 tin nhắn, có 18 tin hỏi một thứ chạy thế nào.",
-   "chart": {
-    "kind": "share",
-    "value": 18,
-    "of": 100,
-    "unit": "trên 100 tin nhắn"
-   }
-  },
-  {
-   "id": "g4",
-   "title": "Biết dừng lại để nghỉ",
-   "text": "Đợt nghỉ dài nhất là 10 ngày, sau đó công việc vẫn trôi chảy.",
+   "date": "2026-07-14",
+   "title": "Hỏi vì sao rồi đổi cách làm",
+   "scene": "Người lữ hành muốn thêm trang quản trị. AI đề nghị viết một hệ đăng nhập mới riêng cho trang đó.",
+   "did": "Họ hỏi vì sao không dùng lại phần đăng nhập đã có, và bảo AI so hai cách trước khi làm.",
+   "result": "Họ chọn dùng lại phần cũ. Trang quản trị làm xong mà không phải giữ hai hệ đăng nhập.",
+   "why": "Hai hệ đăng nhập là hai chỗ phải sửa mỗi khi có lỗi.",
+   "again": "Khi AI đề nghị viết mới một thứ đã có, hãy hỏi vì sao và xin so hai cách.",
    "chart": {
     "kind": "count",
-    "value": 10,
-    "unit": "ngày nghỉ"
+    "value": 14,
+    "unit": "cuộc trò chuyện"
    }
   }
  ],
  "stumbles": [
   {
    "id": "s1",
-   "title": "Lỗi trả tiền cứ quay lại",
-   "text": "Cùng một lỗi trả tiền quay lại trong 7 cuộc trò chuyện.",
-   "lesson": "Hỏi vì sao bị lỗi trước khi bảo AI sửa.",
+   "date": "2026-11-12",
+   "title": "Lỗi trả tiền sửa rồi lại quay lại",
+   "scene": "Khách bấm trả tiền thì trang báo lỗi. Người lữ hành gửi một câu ngắn bảo AI sửa, không kèm thông báo lỗi.",
+   "cost": "AI sửa chỗ nó đoán. Cùng một lỗi quay lại trong 7 cuộc trò chuyện.",
+   "sign": "Bạn đang bảo AI sửa cùng một lỗi lần thứ hai mà chưa ai nói được vì sao nó xảy ra.",
    "chart": {
     "kind": "count",
     "value": 7,
@@ -198,35 +204,28 @@
   },
   {
    "id": "s2",
-   "title": "Yêu cầu chưa nói đích",
-   "text": "Trong 100 yêu cầu, có 71 yêu cầu không nói thế nào là xong.",
-   "lesson": "Cuối mỗi yêu cầu, hãy viết kết quả bạn muốn thấy.",
+   "date": "2026-03-18",
+   "title": "Giao việc mà chưa nói thế nào là xong",
+   "scene": "Người lữ hành nhắn AI sửa trang đặt chỗ cho đẹp hơn. Đẹp hơn ra sao thì câu đó không nói.",
+   "cost": "AI đổi cả bố cục và phải làm lại. Trong 100 yêu cầu, có 71 yêu cầu cũng chưa nói đích như vậy.",
+   "sign": "Đọc lại câu sắp gửi mà bạn không biết nhìn vào đâu để biết việc đã xong.",
    "chart": {
     "kind": "share",
     "value": 71,
     "of": 100,
-    "unit": "trên 100 yêu cầu"
+    "unit": "trong 100 yêu cầu"
    }
   },
   {
    "id": "s3",
-   "title": "Đồng ý khi chưa kiểm tra",
-   "text": "Có 9 cuộc trò chuyện khép lại khi câu trả lời chưa được kiểm tra.",
-   "lesson": "Tự chạy thử kết quả rồi mới nói đồng ý.",
+   "date": "2026-05-20",
+   "title": "Gật đầu khi chưa mở ra xem",
+   "scene": "AI báo phần đăng ký đã chạy. Người lữ hành trả lời là ổn rồi và chuyển sang việc tiếp theo.",
+   "cost": "Địa chỉ thư sai vẫn đăng ký được, mãi sau mới phát hiện. Có 9 cuộc trò chuyện khép lại mà chưa kiểm tra.",
+   "sign": "Bạn sắp gõ \"ổn rồi\" trong khi chưa tự bấm thử lần nào.",
    "chart": {
     "kind": "count",
     "value": 9,
-    "unit": "cuộc trò chuyện"
-   }
-  },
-  {
-   "id": "s4",
-   "title": "Giao nhiều việc một lúc",
-   "text": "Có 12 cuộc trò chuyện giao từ ba việc trở lên trong một tin.",
-   "lesson": "Mỗi tin nhắn chỉ giao cho AI một việc.",
-   "chart": {
-    "kind": "count",
-    "value": 12,
     "unit": "cuộc trò chuyện"
    }
   }
@@ -447,9 +446,9 @@
    "advice": "Khi thêm tính năng mới, hãy bảo AI viết kèm bài kiểm tra ngay từ đầu."
   },
   "glimmers": {
-   "title": "Làm tốt nhất khi chịu dừng lại để xem",
-   "text": "Lúc suôn sẻ, người lữ hành bảo AI chạy thử rồi mới đi tiếp, có 48 cuộc trò chuyện như vậy. Khi thấy AI đi sai hướng, họ dừng nó ngay, tổng cộng 31 lần.",
-   "advice": "Giữ thói quen bảo AI chạy thử trước khi nói đồng ý."
+   "title": "Làm tốt nhất khi dừng lại trước một bước khó lùi",
+   "text": "Cả ba khoảnh khắc đều giống nhau ở một điểm: người lữ hành dừng lại trước khi đi tiếp. Họ đòi chạy thử, đọc danh sách sắp xóa và hỏi vì sao.",
+   "advice": "Trước một bước khó lùi, hãy dừng lại và xin AI cho xem nó sắp làm gì."
   },
   "stumbles": {
    "title": "Hay đi tiếp khi mọi thứ còn chưa rõ",
@@ -458,13 +457,13 @@
   }
  },
  "reads": {
-  "sun": "Người lữ hành đã coi làm việc cùng AI là chuyện thường ngày, nên kỹ năng được dùng đều và ít bị quên.",
-  "hours": "Người lữ hành làm trong giờ ban ngày và hiếm khi thức khuya vì việc. Buổi quen làm nhất là chỗ hợp cho việc khó.",
+  "sun": "Người lữ hành làm cùng AI theo nhịp đều, nên việc dở dang thường được nối lại sớm, ít phải nhớ lại từ đầu.",
+  "hours": "Người lữ hành làm trong giờ ban ngày và hiếm khi làm sau nửa đêm. Buổi quen làm nhất là chỗ hợp cho việc khó.",
   "week": "Người lữ hành giữ nhịp đi làm trong tuần và để cuối tuần nhẹ hơn hẳn.",
-  "months": "Người lữ hành có lúc chậm hẳn giữa năm rồi lấy lại đà, và cuối năm là lúc làm sung sức nhất.",
+  "months": "Người lữ hành có lúc chậm hẳn giữa năm rồi lấy lại đà, và cuối năm là lúc làm nhiều việc nhất.",
   "endings": "Phần lớn việc được theo đến cùng, nhưng vẫn còn vài cuộc bị bỏ lửng khi chưa trả lời.",
   "calendar": "Người lữ hành làm đều chứ không dồn, và khi nghỉ thì nghỉ thành một quãng rõ ràng.",
-  "weekhours": "Công việc với AI nằm gọn trong giờ hành chính là chính, nên có thể đặt việc quan trọng vào đó.",
+  "weekhours": "Ngày làm việc thường chia hai buổi sáng và chiều, có quãng nghỉ giữa trưa. Đầu mỗi buổi là chỗ tốt để lên kế hoạch.",
   "walks": "Người lữ hành đi từng quãng vừa sức, rồi có một lần dừng hẳn để lấy lại hơi.",
   "turns": "Cách làm đổi nhiều lần theo một hướng: tính trước hơn và đòi bằng chứng nhiều hơn.",
   "made": "Người lữ hành ghép sản phẩm từ nhiều bước nhỏ, nên chỗ nào hỏng cũng dễ lần lại.",

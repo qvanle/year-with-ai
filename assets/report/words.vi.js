@@ -89,7 +89,7 @@ export const LEVELS = ['Cần tập', 'Tạm được', 'Tốt', 'Rất tốt']
 export const CHANGE = { better: 'tốt hơn', same: 'như cũ', worse: 'kém đi' }
 export const MATE_ROWS = { begin: 'Khi bắt đầu việc', lead: 'Khi giao việc cho AI', look: 'Điều họ muốn' }
 export const LEARN = { M: 'Gặp một việc nhỏ, hãy cho AI làm ngay một bản thử, xem rồi mới chỉnh.', P: 'Trước một việc lớn, hãy bảo AI viết kế hoạch ngắn rồi mới cho làm.' }
-export const LINKS = { good: 'Xem thêm ở Đốm sáng', gap: 'Xem ở Vấp ngã', next: 'Xem cách làm' }
+export const LINKS = { good: 'Xem thêm ở Đốm sáng', gap: 'Xem ở Vấp ngã', next: 'Xem cách làm', fix: 'Xem cách sửa' }
 
 export const CAPTIONS = {
   clock: 'Tin nhắn gửi vào giờ nào trong ngày.',
@@ -97,6 +97,8 @@ export const CAPTIONS = {
 
 export const SENTENCES = {
   notMeasured: 'Chỗ này chưa đo được.',
+  momentsFromArchive: 'Các khoảnh khắc này lấy từ tin nhắn, chưa đọc đầy đủ từng cuộc trò chuyện.',
+  oldMoment: 'Đây là bản ghi ngắn kiểu cũ. Hãy nhờ AI viết lại để thấy rõ chuyện đã xảy ra.',
   habitNotMeasured: 'Chưa đo được thói quen này.',
   endsAdvice: 'Trước khi đóng một cuộc trò chuyện, hãy hỏi AI còn gì chưa xong.',
   questionsIntro: 'Không ai chấm điểm. Trả lời thật với mình là đủ.',
@@ -148,10 +150,10 @@ export const CHARTS = {
   mate: { say: n => n.say, read: () => '' },
   strengths: { say: () => '', read: () => '' },
   shadows: { say: () => '', read: () => '' },
-  lights: { say: n => `Có ${n0(n.count)} việc người lữ hành làm tốt. Đáng kể nhất là ${inside(n.title)}.`,
-    read: () => 'Vòng càng to, việc đó càng đáng kể.' },
-  stones: { say: n => `Người lữ hành hay vấp ở ${n0(n.count)} chỗ. Đáng sửa nhất là ${inside(n.title)}.`,
-    read: () => 'Hòn đá càng to, chỗ đó càng đáng sửa.' },
+  lights: { say: n => `Có ${n0(n.count)} khoảnh khắc người lữ hành làm tốt. Khoảnh khắc đáng kể nhất đứng đầu.`,
+    read: () => '' },
+  stones: { say: n => `Có ${n0(n.count)} lần vấp đáng nhớ. Lần đáng sửa nhất đứng đầu.`,
+    read: () => '' },
   lessons: { say: n => `Có ${n0(n.count)} bài học. Mỗi bài chỉ cách sửa một chỗ hay vấp.`,
     read: () => '' },
   goals: { say: n => `Có ${n0(n.count)} con số nên đạt, tính từ mức của hôm nay.`,
@@ -316,6 +318,7 @@ export const TEXT = {
   letter: (code, way) => `${code}, ${way.name}: ${inside(way.means)}`,
   todayIs: m => `Hôm nay: ${num(m.today)} trong ${num(m.of)} ${m.what}`,
   oneThing: (title, step) => `Nếu chỉ làm một việc: ${inside(title)}. ${step}`,
+  sparks: (value, all) => `Cả năm có ${num(value)} trên ${num(all)} cuộc trò chuyện làm như vậy.`,
   goalIs: m => `Tốt hơn khi: ${num(m.goal)} trong ${num(m.of)}`,
   sideSaid: (question, way, value, line, close) => `${question} ${way}. ${value}. ${line}.${close ? ' Sát vạch.' : ''}`,
   goal: (title, today, goal) => `${title}: hôm nay ${today}, đích ${goal}.`,
@@ -340,8 +343,8 @@ export const LABELS = {
   outcomes: 'Kết quả các cuộc trò chuyện', done: 'Xong', mostly: 'Gần xong', notDone: 'Chưa xong', talk: 'Chỉ trò chuyện',
   craft: 'Cách làm mã thay đổi', per_active_day: 'Số lần lưu mỗi ngày', with_tests_pct: 'Thay đổi có bài kiểm tra', fix_pct: 'Thay đổi để sửa lỗi', undo_pct: 'Thay đổi bị gỡ lại',
   sides: 'Bốn nét làm việc', closeCall: 'Gần ranh giới', told: 'Bạn tự trả lời', line: 'Mức chia', companion: 'Kiểu người bù cho bạn', gift: 'Điểm hay của kiểu này', shadow: 'Chỗ kiểu này dễ vấp',
-  you: 'Cách làm việc năm nay', then: 'Bảy thói quen khi làm việc với AI', proof: 'Số liệu đằng sau kết quả', lights: 'Việc làm tốt đáng nhớ', stones: 'Những chỗ hay vấp', wasThen: 'đầu năm', strengths: 'Điểm mạnh', shadows: 'Chỗ nên sửa và cách sửa', strength: 'Điểm mạnh', weakness: 'Điểm yếu', advice: 'Lời khuyên', weak: 'yếu', strong: 'mạnh', before: 'đầu năm', now: 'bây giờ', start: 'đầu năm', unlit: 'chưa sáng', of: 'trên', questions: 'Ba câu hỏi để tự nghĩ', ask: 'Trả lời mấy câu này để biết kiểu người',
-  lesson: 'Bài học', happened: 'Chuyện đã xảy ra', why: 'Vì sao nên sửa', steps: 'Cách sửa', instead: 'Thay vì viết', write: 'Hãy viết', paste: 'Chép câu này, dán vào cuối yêu cầu tiếp theo', better: 'Khi đã tốt hơn', check: 'Xem lại sau', doing: 'Đang làm tốt', practise: 'Nên tập thêm', todo: 'Nên làm gì', maybe: 'Có thể vì', learn: 'Học được gì ở họ', conclusion: 'Kết luận', allInAll: 'Tóm lại', lessons: 'Ba bài học và cách sửa', goals: 'Con số muốn đạt', today: 'Hôm nay', goal: 'Khi đã tốt hơn', carry: 'Câu chép lại để dùng', copy: 'Chép', copied: 'Đã chép', byHand: 'Bôi đen rồi tự chép',
+  you: 'Cách làm việc năm nay', then: 'Bảy thói quen khi làm việc với AI', proof: 'Số liệu đằng sau kết quả', lights: 'Những khoảnh khắc làm tốt', stones: 'Những lần vấp đáng nhớ', wasThen: 'đầu năm', strengths: 'Điểm mạnh', shadows: 'Chỗ nên sửa và cách sửa', strength: 'Điểm mạnh', weakness: 'Điểm yếu', advice: 'Lời khuyên', weak: 'yếu', strong: 'mạnh', before: 'đầu năm', now: 'bây giờ', start: 'đầu năm', unlit: 'chưa sáng', of: 'trên', questions: 'Ba câu hỏi để tự nghĩ', ask: 'Trả lời mấy câu này để biết kiểu người',
+  lesson: 'Bài học', happened: 'Chuyện đã xảy ra', why: 'Vì sao nên sửa', steps: 'Cách sửa', instead: 'Thay vì viết', write: 'Hãy viết', paste: 'Chép câu này, dán vào cuối yêu cầu tiếp theo', better: 'Khi đã tốt hơn', check: 'Xem lại sau', doing: 'Đang làm tốt', practise: 'Nên tập thêm', todo: 'Nên làm gì', maybe: 'Có thể vì', learn: 'Học được gì ở họ', scene: 'Chuyện là thế này', did: 'Người lữ hành đã làm gì', result: 'Nhờ vậy', keep: 'Vì sao đáng giữ', again: 'Làm lại thế nào', cost: 'Mất gì', sign: 'Dấu hiệu để nhận ra sớm', conclusion: 'Kết luận', allInAll: 'Tóm lại', lessons: 'Ba bài học và cách sửa', goals: 'Con số muốn đạt', today: 'Hôm nay', goal: 'Khi đã tốt hơn', carry: 'Câu chép lại để dùng', copy: 'Chép', copied: 'Đã chép', byHand: 'Bôi đen rồi tự chép',
 }
 export const UNITS = { clear: 'trong 100 tin nhắn', proof: 'trong 100 tin nhắn', understand: 'trong 100 tin nhắn', plan: 'trong 100 tin nhắn', wrong: 'trong 100 tin nhắn', control: 'lần dừng hay sửa trong 100 tin nhắn', focus: 'dự án một ngày' }
 

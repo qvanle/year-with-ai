@@ -143,8 +143,13 @@
  "glimmers": [
   {
    "id": "g1",
-   "title": "Asked for a test",
-   "text": "In 48 chats the traveller asked for a test before going on.",
+   "date": "2026-09-21",
+   "title": "Asked for a test run and found a bug",
+   "scene": "The booking page was about to open to guests. The AI had just said the confirmation mail was done.",
+   "did": "The traveller did not take its word. They asked it to make a test booking with their own address and paste the result.",
+   "result": "No mail arrived. The sender address had been left empty, and it was fixed in the same chat.",
+   "why": "A test run takes minutes. A guest who gets no mail calls to ask, or leaves.",
+   "again": "When the AI says a part that guests use is done, ask it to try it as a guest would and paste the result.",
    "chart": {
     "kind": "count",
     "value": 48,
@@ -153,42 +158,43 @@
   },
   {
    "id": "g2",
-   "title": "Stopped the AI in time",
-   "text": "The traveller stopped the AI 31 times when it went the wrong way.",
+   "date": "2026-03-11",
+   "title": "Stopped the AI before it removed working code",
+   "scene": "During the rebuild the AI was removing old code. Its list of files to delete held the payment part, which worked well.",
+   "did": "The traveller read each step, saw that name, stopped the AI and told it to remove only what had a replacement.",
+   "result": "The payment part stayed, and the clean-up went on with a shorter list.",
+   "why": "A working part removed by mistake is noticed late, and bringing it back costs more than stopping early.",
+   "again": "Before the AI deletes anything, ask it for the list and read it before you agree.",
    "chart": {
     "kind": "count",
     "value": 31,
-    "unit": "stops"
+    "unit": "chats"
    }
   },
   {
    "id": "g3",
-   "title": "Asked how things work",
-   "text": "Of 100 messages, 18 asked how something works.",
-   "chart": {
-    "kind": "share",
-    "value": 18,
-    "of": 100,
-    "unit": "of 100 messages"
-   }
-  },
-  {
-   "id": "g4",
-   "title": "Took real rest",
-   "text": "The longest rest was 10 days, and the work went on well after it.",
+   "date": "2026-07-14",
+   "title": "Asked why, then chose another way",
+   "scene": "The traveller wanted an admin page. The AI proposed writing a new sign-in system just for it.",
+   "did": "They asked why the existing sign-in could not be used, and had the AI compare both ways before building.",
+   "result": "They chose the existing one. The admin page was built without a second sign-in system to look after.",
+   "why": "Two sign-in systems mean two places to fix each time something breaks.",
+   "again": "When the AI proposes to write again something you already have, ask why and ask for both ways side by side.",
    "chart": {
     "kind": "count",
-    "value": 10,
-    "unit": "days of rest"
+    "value": 14,
+    "unit": "chats"
    }
   }
  ],
  "stumbles": [
   {
    "id": "s1",
-   "title": "The payment bug came back",
-   "text": "The same payment bug came back in 7 chats.",
-   "lesson": "Ask for the cause before asking for a fix.",
+   "date": "2026-11-12",
+   "title": "A payment bug fixed, then back again",
+   "scene": "The page showed an error when a guest pressed pay. The traveller sent one short line asking for a fix, without the error.",
+   "cost": "The AI fixed what it guessed. The same bug came back in 7 chats.",
+   "sign": "You are asking for the same fix a second time and nobody has said why it happens.",
    "chart": {
     "kind": "count",
     "value": 7,
@@ -197,9 +203,11 @@
   },
   {
    "id": "s2",
-   "title": "Requests with no finish",
-   "text": "Of 100 requests, 71 did not say what done means.",
-   "lesson": "End each request with the result you want.",
+   "date": "2026-03-18",
+   "title": "A job given without saying what done means",
+   "scene": "The traveller asked the AI to make the booking page look better. The request did not say what better looked like.",
+   "cost": "The AI changed the whole layout and had to redo it. 71 of 100 requests also named no finish.",
+   "sign": "You read the message before sending it and cannot say where you would look to know it is done.",
    "chart": {
     "kind": "share",
     "value": 71,
@@ -209,23 +217,14 @@
   },
   {
    "id": "s3",
-   "title": "Agreed without checking",
-   "text": "9 chats ended before the answer was checked.",
-   "lesson": "Run the result yourself before you say yes.",
+   "date": "2026-05-20",
+   "title": "Said yes before opening the result",
+   "scene": "The AI said sign-up was working. The traveller answered that it looked fine and moved to the next job.",
+   "cost": "A wrong email address could still sign up, and that showed much later. 9 chats closed without a check.",
+   "sign": "You are about to type \"looks fine\" and have not clicked through it once.",
    "chart": {
     "kind": "count",
     "value": 9,
-    "unit": "chats"
-   }
-  },
-  {
-   "id": "s4",
-   "title": "Too much in one message",
-   "text": "12 chats asked for three or more jobs in one message.",
-   "lesson": "Give the AI one job in each message.",
-   "chart": {
-    "kind": "count",
-    "value": 12,
     "unit": "chats"
    }
   }
@@ -446,9 +445,9 @@
    "advice": "When you add a new feature, ask the AI for its tests from the start."
   },
   "glimmers": {
-   "title": "At their best when they stop and look",
-   "text": "When things go well, the traveller has the AI run a test before going on, in 48 chats. When the AI heads the wrong way, they stop it at once, 31 times in all.",
-   "advice": "Keep asking the AI to run a test before you say yes."
+   "title": "At their best when they stop before a hard-to-undo step",
+   "text": "The three moments share one thing: the traveller stopped before going on. They asked for a test run, read the list of files to delete, and asked why.",
+   "advice": "Before a step that is hard to undo, ask the AI to show what it will do."
   },
   "stumbles": {
    "title": "Tends to move on while things are still unclear",
@@ -457,13 +456,13 @@
   }
  },
  "reads": {
-  "sun": "Working with AI has become an everyday thing for the traveller, so the skill stays fresh.",
-  "hours": "The traveller works by daylight and rarely stays up late for it. Their usual hours suit the hard jobs.",
+  "sun": "The traveller works with AI at an even pace, so open work is picked up soon, with little to remember again.",
+  "hours": "The traveller works by daylight and rarely after midnight. Their usual hours suit the hard jobs.",
   "week": "The traveller keeps a working week and lets the weekend stay much lighter.",
-  "months": "The traveller slowed right down in the middle of the year, then found their pace again and ended strongly.",
+  "months": "The traveller slowed right down in the middle of the year, found their pace again, and got the most done at its end.",
   "endings": "Most work is followed to the end, though some chats are still left without an answer.",
   "calendar": "The traveller works steadily without cramming, and when they rest, they rest for a clear stretch.",
-  "weekhours": "Work with AI sits mostly in office hours, so important jobs can be placed there.",
+  "weekhours": "A working day usually falls into a morning and an afternoon with a break at noon. The start of each is a good place to plan.",
   "walks": "The traveller walks in stretches they can manage, and once stopped fully to get their breath back.",
   "turns": "The way of working kept changing in one direction: more planning first and more asking for proof.",
   "made": "The traveller builds from many small steps, so a broken part is easy to trace back.",

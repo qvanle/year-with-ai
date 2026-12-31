@@ -90,7 +90,7 @@ export const LEVELS = ['Needs practice', 'All right', 'Good', 'Very good']
 export const CHANGE = { better: 'better', same: 'the same', worse: 'worse' }
 export const MATE_ROWS = { begin: 'Starting a job', lead: 'Handing work to the AI', look: 'What they want' }
 export const LEARN = { M: 'On a small job, let the AI build a rough version first, then adjust it.', P: 'Before a big job, ask the AI for a short plan and only then let it work.' }
-export const LINKS = { good: 'See more in Glimmers', gap: 'See it in Stumbles', next: 'See how to do it' }
+export const LINKS = { good: 'See more in Glimmers', gap: 'See it in Stumbles', next: 'See how to do it', fix: 'See how to fix it' }
 
 // What a drawing says to a screen reader.
 export const CAPTIONS = {
@@ -99,6 +99,8 @@ export const CAPTIONS = {
 
 export const SENTENCES = {
   notMeasured: 'This could not be measured.',
+  momentsFromArchive: 'These moments come from the messages alone. The chats were not read in full.',
+  oldMoment: 'This is a short note of the old kind. Ask your AI to write it again to see what happened.',
   habitNotMeasured: 'This habit could not be measured.',
   endsAdvice: 'Before you close a chat, ask the AI what is still not done.',
   questionsIntro: 'Nobody gives a score. An honest answer to yourself is enough.',
@@ -151,10 +153,10 @@ export const CHARTS = {
   mate: { say: n => n.say, read: () => '' },
   strengths: { say: () => '', read: () => '' },
   shadows: { say: () => '', read: () => '' },
-  lights: { say: n => `The traveller did ${s_(n.count, 'thing')} well. The biggest is ${inside(n.title)}.`,
-    read: () => 'A bigger circle matters more.' },
-  stones: { say: n => `The traveller tripped in ${s_(n.count, 'place')}. Fix this first: ${inside(n.title)}.`,
-    read: () => 'A bigger stone matters more to fix.' },
+  lights: { say: n => `${s_(n.count, 'moment')} where the traveller worked well. The one that matters most comes first.`,
+    read: () => '' },
+  stones: { say: n => `${s_(n.count, 'fall')} to remember. The one most worth fixing comes first.`,
+    read: () => '' },
   lessons: { say: n => `${s_(n.count, 'lesson')} here. Each shows how to fix one repeated problem.`,
     read: () => '' },
   goals: { say: n => `${s_(n.count, 'number')} to reach, each counted from where it is today.`,
@@ -326,6 +328,7 @@ export const TEXT = {
   letter: (code, way) => `${code}, ${way.name}: ${inside(way.means)}`,
   todayIs: m => `Today: ${num(m.today)} of ${num(m.of)} ${m.what}`,
   oneThing: (title, step) => `If you do only one thing: ${inside(title)}. ${step}`,
+  sparks: (value, all) => `${num(value)} of the year\'s ${num(all)} chats did this.`,
   goalIs: m => `Better when: ${num(m.goal)} of ${num(m.of)}`,
   sideSaid: (question, way, value, line, close) => `${question} ${way}. ${value}. ${line}.${close ? ' Close call.' : ''}`,
   goal: (title, today, goal) => `${title}: today ${today}, goal ${goal}.`,
@@ -352,8 +355,8 @@ export const LABELS = {
   outcomes: 'How the chats ended', done: 'Done', mostly: 'Mostly done', notDone: 'Not done', talk: 'Talk only',
   craft: 'How the code work changed', per_active_day: 'Saved changes a day', with_tests_pct: 'Changes that have tests', fix_pct: 'Changes that fix bugs', undo_pct: 'Changes that were undone',
   sides: 'Four ways of working', closeCall: 'Near the line', told: 'You answered this', line: 'Where it splits', companion: 'The kind that balances yours', gift: 'What this kind does well', shadow: 'Where this kind can trip',
-  you: 'How this year\'s work was done', then: 'Seven habits in working with AI', proof: 'The numbers behind this', lights: 'Good work to remember', stones: 'Where it often went wrong', wasThen: 'start of year', strengths: 'Strengths', shadows: 'What to fix and how', strength: 'Strength', weakness: 'Weakness', advice: 'Advice', weak: 'weak', strong: 'strong', before: 'start of year', now: 'now', start: 'start of year', unlit: 'not lit', of: 'of', questions: 'Three questions to think about', ask: 'To find the type, answer these',
-  lesson: 'Lesson', happened: 'What happened', why: 'Why fix it', steps: 'How to fix it', instead: 'Instead of', write: 'Write', paste: 'Copy this and paste it at the end of your next request', better: 'When it is better', check: 'Look again in', doing: 'Doing well', practise: 'Practise more', todo: 'What to do', maybe: 'Maybe because', learn: 'What to learn from them', conclusion: 'Conclusion', allInAll: 'All in all', lessons: 'Three lessons and how to fix', goals: 'Numbers to reach', today: 'Today', goal: 'When it is better', carry: 'Sentences to copy and use', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
+  you: 'How this year\'s work was done', then: 'Seven habits in working with AI', proof: 'The numbers behind this', lights: 'Moments that went well', stones: 'Falls to remember', wasThen: 'start of year', strengths: 'Strengths', shadows: 'What to fix and how', strength: 'Strength', weakness: 'Weakness', advice: 'Advice', weak: 'weak', strong: 'strong', before: 'start of year', now: 'now', start: 'start of year', unlit: 'not lit', of: 'of', questions: 'Three questions to think about', ask: 'To find the type, answer these',
+  lesson: 'Lesson', happened: 'What happened', why: 'Why fix it', steps: 'How to fix it', instead: 'Instead of', write: 'Write', paste: 'Copy this and paste it at the end of your next request', better: 'When it is better', check: 'Look again in', doing: 'Doing well', practise: 'Practise more', todo: 'What to do', maybe: 'Maybe because', learn: 'What to learn from them', scene: 'What was going on', did: 'What the traveller did', result: 'What came of it', keep: 'Why it is worth keeping', again: 'How to do it again', cost: 'What it cost', sign: 'How to notice it early', conclusion: 'Conclusion', allInAll: 'All in all', lessons: 'Three lessons and how to fix', goals: 'Numbers to reach', today: 'Today', goal: 'When it is better', carry: 'Sentences to copy and use', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
 }
 export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', understand: 'of 100 messages', plan: 'of 100 messages', wrong: 'of 100 messages', control: 'stops or corrections per 100 messages', focus: 'projects a day' }
 
