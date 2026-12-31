@@ -154,4 +154,7 @@ for (const set of [w, vi]) {
 }
 assert.equal(vi.TEXT.pictured(9700, 'lines'), '9,7 nghìn dòng')
 assert.notEqual(w.CONCLUSION.gap, 'Weakest point')
+// Every place is drawn whole, by day and by night, wide and narrow: no shape has a missing number or colour.
+const land = await import('data:text/javascript,' + encodeURIComponent(read('assets/report/world.js')))
+for (const t of w.TABS) for (const world of ['day', 'night']) for (const [width, height] of [[1440, 520], [768, 460], [390, 420]]) for (const open of [false, true]) assert.doesNotMatch(JSON.stringify(land.scene(t.id, world, width, height, open)), /NaN|undefined/, `${t.id}, ${world}, ${width}`)
 console.log('words: all checks passed')
