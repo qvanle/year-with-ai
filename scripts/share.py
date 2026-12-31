@@ -1,12 +1,17 @@
 """Build YYYY/share/, the folder others will see. Everything is written from a list of allowed parts, field by
 field; nothing is copied from the private files and then cleaned. Usage: python3 share.py --year 2027 --ask ask.json
 ask.json: {"stumbles": true|false, "leave_out": [ids], "title": "...", "facts": [3 of FACTS]}"""
-import argparse, datetime as dt, glob, json, math, os, re, shutil, sys, tempfile, unicodedata
+import argparse, datetime as dt, glob, json, math, os, re, shutil, subprocess, sys, tempfile, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CONFIG, DATA, SECRETS, read_rows
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "report")
-PAGE = ["index.html", "style.css", "app.js", "charts.js", "words.js", "world.js", "favicon.svg", "fonts/*.ttf", "fonts/*.txt"]
+# What a file of the page loads: scripts, then style sheets. index.html may hold both, and `src` and <link href>.
+JS_LOADS = [r"""(?:^|;)\s*(?:import|export)\b[^'"();]*?\bfrom\s*['"]([^'"]+)['"]""", r"""(?:^|;)\s*import\s*['"]([^'"]+)['"]""",
+            r"""\bimport\s*\(\s*['"]([^'"]+)['"]"""]
+CSS_LOADS = [r"""\burl\(\s*['"]?([^'")]+)""", r"""@import\s+['"]([^'"]+)['"]"""]
+LOADS = {".js": JS_LOADS, ".css": CSS_LOADS,
+         ".html": JS_LOADS + CSS_LOADS + [r"""\bsrc\s*=\s*["']([^"']+)["']""", r"""<link\b[^>]*?\bhref\s*=\s*["']([^"']+)["']"""]}
 WORKER = "// A static page: the files in public/ are all of it.\n"
 MAX_FILES, MAX_BYTES = 500, 5 * 1024 * 1024
 FACTS = ("days_on", "longest_walk", "longest_rest", "chats", "messages", "talk_hours", "features", "commits")
@@ -164,6 +169,10 @@ def chart(v, item):
     out["unit"] = word(v.get("unit", ""), item)
     return out
 
+def about(v, item):
+    story_need(isinstance(v, list) and len(v) <= 8 and all(isinstance(i, str) and ID.fullmatch(i) for i in v), item + " (about)")
+    return list(v)
+
 def allowed_story(s):
     """The story with only the allowed fields, each of the right type."""
     story_need(isinstance(s, dict), "the top")
@@ -178,7 +187,11 @@ def allowed_story(s):
                 c = {f: word(x[f], f"{part}.{k}") for f in ("title", "text") if f in x}
                 if x.get("chart") is not None:
                     c["chart"] = chart(x["chart"], f"{part}.{k}")
+                if k != "good" and "about" in x:
+                    c["about"] = about(x["about"], f"{part}.{k}")
                 out[part][k] = c
+            elif k == "wisdom" and isinstance(x, dict):
+                out[part][k] = {"text": word(x.get("text"), f"{part}.{k}"), "about": about(x.get("about", []), f"{part}.{k}")}
             else:
                 out[part][k] = word(x, f"{part}.{k}")
     seen = set()
@@ -203,11 +216,20 @@ def allowed_story(s):
                     row[f] = word(x[f], name)
             if name in CHARTED and x.get("chart") is not None:
                 row["chart"] = chart(x["chart"], name)
+            if name in ("turns", "lessons", "goals") and "about" in x:
+                row["about"] = about(x["about"], name)
             out[name].append(row)
     for name, most in (("questions", 3), ("carry", 2)):
         v = s.get(name) or []; story_need(isinstance(v, list) and len(v) <= most, name)
         out[name] = [word(x, name) for x in v]
+    falls = {x["id"] for x in out["stumbles"]}
+    story_need(all(i in falls for x in linked(out) for i in x["about"]), "about: it names no stumble of this story")
     return out
+
+def linked(story):
+    """Every part that says which stumbles it came from."""
+    found = [x for part in ("conclusion", "findings") for x in story[part].values()] + [x for n in ("turns", "lessons", "goals") for x in story[n]]
+    return [x for x in found if isinstance(x, dict) and "about" in x]
 
 # ---- what stays at home ----
 
@@ -230,19 +252,23 @@ def texts(x):
     """Every string of a part of the story, except ids, dates and the kind of a chart."""
     if isinstance(x, str):
         return [x]
-    return [s for k, v in x.items() if k not in ("id", "month", "date", "week", "kind") for s in texts(v)] if isinstance(x, dict) else []
+    return [s for k, v in x.items() if k not in ("id", "month", "date", "week", "kind", "about") for s in texts(v)] if isinstance(x, dict) else []
 
-def holds(a, b):
+def holds(a, b, either=True):
+    """One says the other word for word. With either=False, only: all of `b` is inside `a`."""
     a, b = " ".join(tokens(a)), " ".join(tokens(b))
-    short, long = sorted((a, b), key=len)
+    short, long = sorted((a, b), key=len) if either else (b, a)
     return len(short.split()) >= 2 and f" {short} " in f" {long} "
 
 def choose(story, show, leave_out):
-    """Takes out what the person does not want to show, and what repeats it. Returns what was dropped and why."""
+    """Takes out what the person does not want to show, what came from it, and what repeats it.
+    Returns what was dropped and why, and the lessons and goals for the person to compare."""
     known = {x["id"] for name in PARTS for x in story[name] if "id" in x}
     if any(i not in known for i in leave_out):
         raise Refused("leave_out names an id that is not in the story.")
-    dropped, hidden, falls = [], [], []
+    named = any(x["about"] for x in linked(story))          # the story says itself what came from a stumble
+    unshown = {x["id"] for x in story["stumbles"] if not show or x["id"] in leave_out}
+    dropped, hidden, falls, similar = [], [], {}, []
     for name in PARTS:
         keep = []
         for x in story[name]:
@@ -251,17 +277,30 @@ def choose(story, show, leave_out):
                 dropped.append(dict(item=f"{name} {x['id']}", why="stumbles are off" if off else "you left it out"))
                 hidden += texts(x)
                 if name == "stumbles":
-                    falls += texts(x)
+                    falls[x["id"]] = set().union(*map(runs, texts(x)))
             else:
                 keep.append(x)
         story[name] = keep
-    fallen = set().union(*map(runs, falls)) if falls else set()
-
-    def repeats(x, loose):
-        return any(holds(s, h) for s in texts(x) for h in hidden) or (loose and any(runs(s) & fallen for s in texts(x)))
+    fallen = set().union(*falls.values())
 
     def gone(item, why="it repeats something you are not showing"):
         dropped.append(dict(item=item, why=why))
+
+    def came_from(item, x):
+        ids = [i for i in x.get("about", []) if i in unshown] if isinstance(x, dict) else []
+        if ids:
+            gone(item, f"it is about stumble {', '.join(ids)}, which you are not showing"); hidden.extend(texts(x))
+        return bool(ids)
+
+    for part in ("conclusion", "findings"):
+        for k in list(story[part]):
+            if came_from(f"{part} {k}", story[part][k]):
+                del story[part][k]
+    for name in ("turns", "lessons", "goals"):
+        story[name] = [x for x in story[name] if not came_from(f"{name} {x['id']}", x)]
+
+    def repeats(x, loose, either=True):
+        return any(holds(s, h, either) for s in texts(x) for h in hidden) or (loose and any(runs(s) & fallen for s in texts(x)))
 
     if repeats(story["headline"], False):
         story["headline"] = ""; gone("headline")
@@ -273,10 +312,15 @@ def choose(story, show, leave_out):
     for name in PARTS:
         keep = []
         for x in story[name]:
-            if repeats(x, name in ("lessons", "goals")):
-                gone(f"{name} {x.get('id') or x.get('month')}", "it came from something you are not showing")
-            else:
-                keep.append(x)
+            loose = name in ("lessons", "goals")
+            item = f"{name} {x.get('id') or x.get('month')}"
+            if repeats(x, loose and not named, not (loose and named)):
+                gone(item, "it came from something you are not showing")
+                continue
+            keep.append(x)
+            like = [i for i, r in falls.items() if loose and named and any(runs(s) & r for s in texts(x))]
+            if like:
+                similar.append(dict(item=item, like=", ".join(f"stumbles {i}" for i in like)))
         story[name] = keep
     for name in ("questions", "carry"):
         keep = []
@@ -286,7 +330,11 @@ def choose(story, show, leave_out):
             else:
                 keep.append(x)
         story[name] = keep
-    return dropped
+    for x in linked(story):                                 # the links stay at home
+        del x["about"]
+    if "wisdom" in story["findings"] and isinstance(story["findings"]["wisdom"], dict):
+        story["findings"]["wisdom"] = story["findings"]["wisdom"]["text"]
+    return dropped, similar
 
 # ---- the check ----
 
@@ -318,18 +366,35 @@ def names():
     # "home" is the name given to a chat with no project folder; RotexAI may be named.
     return sorted(n for n in found if isinstance(n, str) and fold(n) not in ("", "home", "rotexai"))
 
+def git_setting(key):
+    try:
+        return subprocess.run(["git", "config", "--global", key], capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ""
+
+def own_names():
+    """The person's own name, from the home folder and git. Read for the check only, never written anywhere."""
+    found = set()
+    for n in (os.path.basename(os.path.expanduser("~")), git_setting("user.name"), git_setting("user.email").partition("@")[0]):
+        found.update([n] + [p for p in tokens(n) if len(p) >= 4 and not p.isdigit()])
+    return [n for n in found if len("".join(tokens(n))) >= 2 and fold(n) != "rotexai"]
+
+def spelled(name):
+    """The name as whole words, with any separators between its letters."""
+    return re.compile(r"(?<![^\W_])" + r"[\W_]{0,3}".join(map(re.escape, "".join(tokens(name)))) + r"(?![^\W_])")
+
 def name_patterns():
-    """(patterns for names of 4 letters or more, the shorter names). Any separators between the letters count."""
+    """(patterns for project names of 4 letters or more, the shorter names)."""
     long, short = [], []
     for n in names():
         letters = "".join(tokens(n))
         if len(letters) >= 4:
-            long.append(re.compile(r"(?<![^\W_])" + r"[\W_]{0,3}".join(map(re.escape, letters)) + r"(?![^\W_])"))
+            long.append(spelled(n))
         elif letters:
             short.append(n)
     return long, short
 
-def faults(text, limit, projects):
+def faults(text, limit, projects, own):
     out = []
     if len(text) > limit:
         return ["words that are too long"]
@@ -343,6 +408,8 @@ def faults(text, limit, projects):
         out.append("a phone or other long number")
     if any(rx.search(fold(text)) for rx in projects):
         out.append("a project name")
+    if any(rx.search(fold(text)) for rx in own):
+        out.append("your own name")
     return out
 
 def every_word(x, item=()):
@@ -360,16 +427,17 @@ def every_word(x, item=()):
 def check(words, raw):
     """`raw` is the text of story.json, to say which line to change."""
     projects, short = name_patterns()
+    own = [spelled(n) for n in own_names()]
     lines, hits = raw.splitlines(), []
     for path, text in every_word(words):
         limit = 20 if path[-1] == "id" else LIMITS.get(path[-1]) or LIMITS.get(path[0]) or 300
-        found = faults(text, limit, projects)
+        found = faults(text, limit, projects, own)
         if not found:
             continue
         forms = [json.dumps(text, ensure_ascii=a) for a in (False, True)]
         line = None if path[0] == "title" else next((i for i, l in enumerate(lines, 1) if any(f in l for f in forms)), None)
         # An id can itself be the problem, so it is not repeated back.
-        item = " ".join("?" if faults(p, 300, projects) else p for p in path)
+        item = " ".join("?" if faults(p, 300, projects, own) else p for p in path)
         hits += [dict(item=item, line=line, what=what) for what in found]
     if hits:
         raise Refused("Nothing was written. Change these words and try again.", hits)
@@ -389,17 +457,42 @@ def put(path, text):
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
 
+def page_files():
+    """index.html and every file it and its scripts and styles load, all inside SITE."""
+    site = os.path.realpath(SITE); found, todo = [], [os.path.join(site, "index.html")]
+    while todo:
+        path = todo.pop()
+        if path in found:
+            continue
+        name = os.path.relpath(path, site)
+        if not os.path.isfile(path):
+            raise Refused(f"A file of the page is missing: {name}")
+        found.append(path)
+        kind = os.path.splitext(path)[1]
+        if kind == ".ttf":                                  # a font travels with its licence
+            todo += glob.glob(os.path.join(glob.escape(os.path.dirname(path)), "OFL*.txt"))
+        if kind not in LOADS:
+            continue
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        for rx in LOADS[kind]:
+            for ref in re.findall(rx, text, re.M):
+                if ref.startswith(("#", "data:")):
+                    continue
+                to = os.path.realpath(os.path.join(os.path.dirname(path), ref.split("?")[0].split("#")[0]))
+                if (re.match(r"[A-Za-z][A-Za-z0-9+.-]*:|/", ref) or not to.startswith(site + os.sep)
+                        or any(p.startswith((".", "__")) for p in os.path.relpath(to, site).split(os.sep))):
+                    raise Refused(f"The page loads a file from outside its own folder, in {name}")
+                todo.append(to)
+    return [(p, os.path.relpath(p, site)) for p in found]
+
 def write(year_folder, facts, story):
     target = os.path.join(year_folder, "share")
     new = tempfile.mkdtemp(prefix=".share-new-", dir=year_folder); old = None
     try:
-        for pat in PAGE:
-            found = glob.glob(os.path.join(glob.escape(SITE), pat))
-            if not found:
-                raise Refused(f"A file of the page is missing: {pat}")
-            for src in found:
-                dst = os.path.join(new, "public", os.path.relpath(src, SITE))
-                os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst)
+        for src, name in page_files():
+            dst = os.path.join(new, "public", name)
+            os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst)
         for name, value in (("data.json", facts), ("story.json", story)):
             put(os.path.join(new, "public", name), json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
         put(os.path.join(new, "src", "index.js"), WORKER)
@@ -442,7 +535,7 @@ def share(year, ask):
     story = allowed_story(private)
     with open(path, encoding="utf-8") as f:
         raw = f.read()
-    dropped = choose(story, ask["stumbles"], set(leave_out))
+    dropped, similar = choose(story, ask["stumbles"], set(leave_out))
     if private.get("private_warning"):
         dropped.append(dict(item="private warning", why="it is never shared"))
     short = check(dict(story, title=title), raw)
@@ -454,7 +547,7 @@ def share(year, ask):
     facts["stumbles_shown"] = ask["stumbles"]
     facts["cover"] = dict(title=title, facts=[dict(key=k, value=value(k)) for k in picked])
     target = write(folder, facts, story)
-    return dict(ok=True, folder=target, see=dict(data=facts, story=story), left_out=dropped, hits=[], look=short)
+    return dict(ok=True, folder=target, see=dict(data=facts, story=story), left_out=dropped, similar=similar, hits=[], look=short)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True); ap.add_argument("--ask", required=True)
@@ -466,6 +559,8 @@ def main():
     print("Saved", out["folder"])
     for x in out["left_out"]:
         print("  left out:", x["item"], "-", x["why"])
+    for x in out["similar"]:
+        print("  compare:", x["item"], "with", x["like"])
     if out["look"]:
         print("  short names to look for yourself:", ", ".join(out["look"]))
 

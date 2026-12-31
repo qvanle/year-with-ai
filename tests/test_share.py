@@ -3,6 +3,12 @@ import copy, glob, http.client, json, os, re, shutil, sys, tempfile, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ["YEAR_WITH_AI_DATA"] = tempfile.mkdtemp()
+# An invented person, so that no real name is read.
+os.environ["HOME"] = os.path.join(DATA + "-home", "quillby")
+os.environ["GIT_CONFIG_GLOBAL"] = os.path.join(os.environ["HOME"], ".gitconfig")
+os.makedirs(os.environ["HOME"])
+with open(os.environ["GIT_CONFIG_GLOBAL"], "w") as f:
+    f.write("[user]\n\tname = Ada Vexworth\n\temail = avex99@zebra.example\n")
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "scripts")]
 sys.dont_write_bytecode = True
 from make_sample import KEY, MARKERS, make
@@ -37,6 +43,98 @@ def made(story, ask=ASK):
     out = share.share(2026, ask); assert not glob.glob(f"{Y}/.share-*")
     return out
 
+# A small story whose parts lean on each other, for stumbles that stay at home.
+FALLS = dict(headline="The traveller learned to ask for proof.",
+    conclusion=dict(good="Proof was asked in 17 of 100 messages.", gap="71 of 100 requests did not say what done means.",
+                    next="End each request with the result you expect."),
+    findings=dict(glimmers="In 48 chats the traveller asked for a test before moving on.", stumbles="Short orders came first.",
+                  wisdom="Say what done means: only 29 of 100 requests did."),
+    turns=[dict(id="t1", date="2026-03-04", week="2026-03-02", title="The long rebuild", text="Old code was removed.")],
+    months=[], glimmers=[dict(id="g1", title="Asked for proof", text="In 48 chats the traveller asked for a test before moving on.")],
+    stumbles=[dict(id="s1", title="The same bridge", text="7 chats came back to one payment problem.", lesson="Find the cause first."),
+              dict(id="s2", title="Short orders", text="71 of 100 requests did not say what done means.",
+                   lesson="End each request with the result you expect.")],
+    lessons=[dict(id="l1", text="Say what done means."), dict(id="l2", text="Keep rest days.")],
+    goals=[dict(id="o1", title="Say what done means", to="40 of 100", **{"from": "29 of 100"}),
+           dict(id="o2", title="Plan first", to="15 of 100", **{"from": "12 of 100"})],
+    questions=[], carry=[])
+
+def links():
+    """`about` names the stumble a part came from."""
+    plain = json.loads(json.dumps(FALLS))
+    out = made(plain, dict(ASK, stumbles=False)); s = json.loads(shared("story.json"))
+    assert [x["id"] for x in s["goals"]] == ["o2"] and [x["id"] for x in s["lessons"]] == ["l2"] and out["similar"] == []
+    assert not {"gap", "next"} & set(s["conclusion"]) and "wisdom" not in s["findings"]
+
+    tied = json.loads(json.dumps(FALLS))
+    tied["turns"][0]["about"] = ["s1"]
+    tied["lessons"][1]["about"] = ["s2"]
+    tied["goals"][1]["about"] = ["s1", "s2"]
+    tied["conclusion"]["next"] = dict(title="Name results", text="Name the result.", about=["s2"])
+    tied["findings"]["wisdom"] = dict(text="Rest is kept.", about=["s2"])
+    out = made(tied, dict(ASK, leave_out=["s2"])); text = shared("story.json"); s = json.loads(text)
+    why = {x["item"]: x["why"] for x in out["left_out"]}
+    for item in ("lessons l2", "goals o2", "conclusion next", "findings wisdom"):
+        assert "about stumble s2" in why[item], (item, why)
+    assert "turns t1" not in why and '"about"' not in text + json.dumps(out["see"])
+    assert [x["id"] for x in s["lessons"]] == ["l1"] and [x["id"] for x in s["goals"]] == ["o1"]   # like s2, but kept
+    assert out["similar"] == [dict(item="lessons l1", like="stumbles s2"), dict(item="goals o1", like="stumbles s2")], out["similar"]
+    out = made(tied); s = json.loads(shared("story.json"))
+    assert s["findings"]["wisdom"] == "Rest is kept." and s["conclusion"]["next"] == dict(title="Name results", text="Name the result.")
+    assert '"about"' not in shared("story.json") and out["similar"] == []
+    out = made(tied, dict(ASK, stumbles=False))
+    assert {"turns t1", "lessons l2", "goals o2", "conclusion next", "findings wisdom"} <= {x["item"] for x in out["left_out"]}
+    shutil.rmtree(f"{Y}/share")
+    for bad in (["s9"], ["g1"], "s1", [1], ["../s1"]):
+        refused(dict(FALLS, lessons=[dict(id="l1", text="Rest.", about=bad)]))
+
+def own_name():
+    for text in ("Quillby did it.", "Ask Ada Vexworth.", "ada-vexworth", "A note by VEX WORTH.", "See avex99 for it."):
+        e = refused(dict(FALLS, headline=text))
+        assert [h["what"] for h in e.hits] == ["your own name"], (text, e.hits)
+        assert not re.search("quillby|vexworth|avex99", str(e) + json.dumps(e.hits), re.I)
+    made(dict(FALLS, headline="Ada was a programmer."))            # a part under 4 letters is not a name alone
+    assert not re.search("quillby|vexworth|avex99", shared(), re.I)
+    path = os.environ["PATH"]; os.environ["PATH"] = ""             # no git: the home folder is still searched
+    try:
+        made(dict(FALLS, headline="Ask Vexworth."))
+        shutil.rmtree(f"{Y}/share"); refused(dict(FALLS, headline="Quillby did it."))
+    finally:
+        os.environ["PATH"] = path
+
+def page(sample):
+    """The files of the page are those its own files load."""
+    site, real = DATA + "-site", share.SITE
+    shutil.copytree(real, site)
+    def add(name, text):
+        with open(f"{site}/{name}", "a", encoding="utf-8") as f:
+            f.write("\n" + text + "\n")
+    try:
+        share.SITE = site
+        add("app.js", "import { road } from './road.js'")
+        add("road.js", "export const road = 1\nimport './deep/a.js'")
+        os.mkdir(f"{site}/deep"); add("deep/a.js", "const b = () => import('../deep/b.js')"); add("deep/b.js", "export const b = 2")
+        add("unused.js", "export const u = 1")
+        made(sample)
+        names = files()
+        assert {"public/road.js", "public/deep/a.js", "public/deep/b.js", "public/fonts/OFL.txt", "public/favicon.svg"} <= set(names), names
+        assert "public/unused.js" not in names
+        shutil.rmtree(f"{Y}/share")
+        with open(f"{DATA}-site.js", "w") as f:
+            f.write("export const x = 1\n")
+        os.symlink(f"{DATA}-site.js", f"{site}/link.js")
+        clean = open(f"{site}/road.js", encoding="utf-8").read()
+        for ref in (f"../{os.path.basename(DATA)}-site.js", "/etc/hosts", "https://zebra.example/x.js", "./link.js", "./nothing.js", "bare"):
+            add("road.js", f"import '{ref}'")
+            refused(sample)
+            with open(f"{site}/road.js", "w", encoding="utf-8") as f:
+                f.write(clean)
+    finally:
+        share.SITE = real
+        shutil.rmtree(site)
+        if os.path.exists(f"{DATA}-site.js"):
+            os.remove(f"{DATA}-site.js")
+
 def words(sample):
     def change(path, value):
         s = copy.deepcopy(sample); at = s
@@ -51,6 +149,9 @@ def main():
     facts = journey.journey(2026); save("journey.json", dict(facts, secret_extra=MARKERS[0]))
     with open(os.path.join(HERE, "sample_story.json"), encoding="utf-8") as f:
         sample = json.load(f)
+    for answer in (True, False):                          # the story of the repo passes as it is
+        made(sample, dict(ASK, stumbles=answer)); shutil.rmtree(f"{Y}/share")
+    links(); own_name(); page(sample)
     change = words(sample)
 
     # R-32: no answer about stumbles, nothing is made
@@ -115,7 +216,7 @@ def main():
     assert d["cover"] == dict(title="My road", facts=[dict(key="days_on", value=facts["road"]["days_on"]),
         dict(key="longest_walk", value=facts["road"]["longest_walk"]["days"]), dict(key="chats", value=facts["chats"])])
     assert out["see"]["story"]["private_warning"] is None and any(x["item"] == "private warning" for x in out["left_out"])
-    assert len(out["see"]["story"]["stumbles"]) == 4 and out["hits"] == []
+    assert len(out["see"]["story"]["stumbles"]) == len(sample["stumbles"]) and out["hits"] == []
 
     # the folder is one that can be built
     names = files()
@@ -140,22 +241,19 @@ def main():
     shutil.rmtree(f"{Y}/share")
 
     # T-11: stumbles off, or one left out, are missing from the files
-    out = made(sample, dict(ASK, stumbles=False))
+    out = made(FALLS, dict(ASK, stumbles=False))
     text = shared("story.json"); s = json.loads(text)
-    for x in sample["stumbles"]:
+    for x in FALLS["stumbles"]:
         for k in ("title", "text", "lesson"):
             assert x[k].rstrip(".").lower() not in text.lower(), x[k]
     assert s["stumbles"] == [] and "stumbles" not in s["findings"] and "gap" not in s["conclusion"]
-    assert "what done means" not in text.lower()
-    assert [g["id"] for g in s["goals"]] == ["o2", "o3"] and "l4" in [x["id"] for x in s["lessons"]]
-    gone = {x["item"] for x in out["left_out"]}
-    assert {"stumbles s1", "stumbles s4", "conclusion gap", "findings stumbles", "goals o1", "lessons l1", "conclusion next"} <= gone, gone
-    out = made(sample, dict(ASK, leave_out=["s2", "g1"]))
+    assert "what done means" not in text.lower() and {"stumbles s1", "stumbles s2", "conclusion gap"} <= {x["item"] for x in out["left_out"]}
+    made(FALLS, dict(ASK, leave_out=["s2", "g1"]))
     text = shared("story.json"); s = json.loads(text)
-    assert [x["id"] for x in s["stumbles"]] == ["s1", "s3", "s4"] and "what done means" not in text
+    assert [x["id"] for x in s["stumbles"]] == ["s1"] and "what done means" not in text
     assert "asked for a test before moving on" not in text and "glimmers" not in s["findings"]
-    out = made(sample, dict(ASK, leave_out=["t1"]))
-    assert "The long rebuild" not in shared() and len(json.loads(shared("story.json"))["stumbles"]) == 4
+    made(FALLS, dict(ASK, leave_out=["t1"]))
+    assert "The long rebuild" not in shared() and len(json.loads(shared("story.json"))["stumbles"]) == 2
 
     # T-12: who may start a share
     shutil.rmtree(f"{Y}/share"); save("story.json", sample)
@@ -213,4 +311,5 @@ if __name__ == "__main__":
     try:
         main()
     finally:
-        shutil.rmtree(DATA, ignore_errors=True)
+        for folder in (DATA, DATA + "-home"):
+            shutil.rmtree(folder, ignore_errors=True)
