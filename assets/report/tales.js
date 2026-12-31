@@ -1,7 +1,7 @@
-// The fixed tale of each type. It stands when the person's own AI has not written one.
+// The legend of each type, the same for everyone of that type, and the type's fixed strengths, weaknesses and advice.
 export const TALES = {
   MCWR: {
-    tale: 'At the old wall the traveller opened a worn notebook and asked who had laid each stone. They read until the shadows grew long. One answer showed a loose step that would have thrown them. When they looked up, the gate had closed, and they slept outside it, wiser and cold.',
+    tale: 'In the ruined abbey above the salt marsh, one lantern still burns among the fallen shelves. There the Lorekeeper sits with a single old road unrolled across their knees. They will not take a step on it until they know who laid each stone, and why it turns by the yew. They walk it slowly, touching the walls, asking the moss its age. Sometimes the story is so sweet that the gate closes while they listen. Behind them, small notes are tucked into cracks for strangers. Some of those notes answer questions that you have not asked yet.',
     strengths: [
       { title: 'Deep roots', text: 'Asks why until one problem makes sense all the way down.' },
       { title: 'Written route', text: 'Agrees on a plan before the AI changes anything.' },
@@ -19,7 +19,7 @@ export const TALES = {
     ],
   },
   MCWB: {
-    tale: 'The traveller spread charcoal maps across the inn table, each from a different valley. Between two of them they noticed the same river. They asked how it got there, drew the link, and saved three days of walking. Meanwhile a fourth map lay blank, and its village waited all week for them.',
+    tale: 'Long after the fire has died at the crossroads inn, the Mapmaker is still drawing. Their sleeves are blue with ink, and a brass compass keeps the corners of many valleys from curling. By day they walk close beside every line, pacing out each bend and asking the shepherds how the hill got its name. They love the moment when two far rivers turn out to be the same water. Yet blank paper calls them, and finished roads wait for feet. When they move on, a chart stays on the table. It shows a house nobody has built yet, and your name is faintly pencilled beside it.',
     strengths: [
       { title: 'River links', text: 'Spots that two projects share one problem, and solves it once.' },
       { title: 'Curious sketching', text: 'Has the AI explain the shape of things before drawing plans.' },
@@ -37,7 +37,7 @@ export const TALES = {
     ],
   },
   MFWR: {
-    tale: 'The traveller set a course with a brass spyglass, tied the wheel and lay down to study one bright star. They learned why the tide turns, which later saved the ship. At dawn the coast on the left was strange, because the wind had shifted hours before, and nobody had been asked to watch.',
+    tale: 'Far out on the black water, where the tide breathes slowly, the Star Reader lies awake in a single small boat. They have set the course by a silver astrolabe, tied the wheel and let the sail decide the rest. They do not hurry toward any shore. They want to learn why the moon drags the sea, and why the gulls turn home before the fog. The sky holds them so long that the keel may wander while their eyes are lifted. Fishermen find their star charts floating in corked bottles. Each one is marked with a reef that nobody else has seen, not yet.',
     strengths: [
       { title: 'Long sight', text: 'Thinks about where one project should be months from now.' },
       { title: 'Calm trust', text: 'Hands the AI a clear course and lets it work.' },
@@ -55,7 +55,7 @@ export const TALES = {
     ],
   },
   MFWB: {
-    tale: 'From a hill tower the traveller raised coloured flags to five boats at once. Watching them together, they saw that every boat slowed at one bend, and asked why. The answer helped the whole fleet. One small boat had signalled for help that morning, and its flag flapped unread until evening.',
+    tale: 'High in the lamp room of a lighthouse, the Navigator watches many sails at once. They give each captain a folded letter with the way written inside, then let the ropes fall. From up there they see what no sailor can, that every ship slows in the same patch of grey water. They ask the old tides why, and send the answer out by coloured flags. But the tower is tall, and a small cry from one deck can thin away in the wind. Their charts are copied in every port. On foggy nights the lamp still turns, although the stairs are empty.',
     strengths: [
       { title: 'Fleet view', text: 'Sees the same trouble appearing in separate projects.' },
       { title: 'Wide orders', text: 'Gives several chats a plan and lets each one run.' },
@@ -73,7 +73,7 @@ export const TALES = {
     ],
   },
   MCHR: {
-    tale: 'The traveller knotted a cord, one knot for each mile, and walked it through the pass. At the seventh knot a fresh rockfall covered the path. They stood there holding the cord, sure the way was right. It cost an afternoon to climb around, and they arrived exactly where they had meant to.',
+    tale: 'Ask in any mountain village who reached the far pass before the snow, and someone will name the Pathfinder. They scratch the whole journey on a slate before their boots are laced. A staff of ash goes with them, worn pale where the hand holds it, and they test each step before they trust it. They care little for why the mountain stands there, only for the door on its other side. When the ground has slid away, the slate still says go on, and they almost do. Small heaps of stones mark their passing. In the thickest mist, those stones are still warm.',
     strengths: [
       { title: 'Knotted plan', text: 'Breaks the goal into steps before the AI starts.' },
       { title: 'Finishes things', text: 'Stays with one project until it works.' },
@@ -91,7 +91,7 @@ export const TALES = {
     ],
   },
   MCHB: {
-    tale: 'The traveller carried one ring of keys and a fat ledger through seven camps. At each they counted the sacks, ticked the line and fixed what was short. Nothing was ever lost. But when fever kept them in bed for a day, all seven camps stood hungry beside their locked stores.',
+    tale: 'Seven camps sleep on the high pass, and in each one a lamp is turned low at the same moment. The Quartermaster has just walked by. They wrote every camp into a red book before the first tent rose, and they hum while counting loaves, coils of rope and jars of honey. At each fire they lean over the cook\'s shoulder to taste and to put things right. Nothing they love more than a full shelf and a line struck through. Only their ring of keys opens the stores, so hungry people lie awake listening for it. Tonight the jingling has stopped halfway up the hill.',
     strengths: [
       { title: 'Full ledger', text: 'Keeps several projects moving and knows where each stands.' },
       { title: 'Ordered lists', text: 'Turns a pile of jobs into clear tasks for the AI.' },
@@ -109,7 +109,7 @@ export const TALES = {
     ],
   },
   MFHR: {
-    tale: 'The traveller drew one line across the gorge on a piece of bark, handed it to the builders and went fishing. The bridge rose fast and reached the far side. Walking over, they heard a plank crack in the middle. The fault was in the bark drawing, and half the bridge came down.',
+    tale: 'Where the gorge is so deep that echoes come back a season late, the Bridge Builder dreams with their eyes open. They see the whole arch in the mist and scratch it onto copper. They hand it to the masons. Then they walk away whistling, and leave the stones to climb by themselves. The river far below may sing what it likes, for they only want to hear a cart roll over to the other side. A flaw in the copper can sleep until the final arch is set. On still evenings their bridges hum, as if someone were crossing who has not been born.',
     strengths: [
       { title: 'One good drawing', text: 'A short plan up front gets a large piece built.' },
       { title: 'Far reach', text: 'Lets the AI carry a long job through without hovering.' },
@@ -127,7 +127,7 @@ export const TALES = {
     ],
   },
   MFHB: {
-    tale: 'At sunrise the traveller rang a bronze bell and sent six wagons out, each with its own map. By noon goods were coming in from six towns, more than any single cart could bring. At the gate two drivers still waited with a question, and their fruit turned soft in the sun.',
+    tale: 'Before dawn in the desert town, bronze bells begin to ring although no hand is near them. The Caravan Leader is awake. Last winter they drew a road for every wagon, sealed each one with green wax, and now they send them out together. They stay on the high dune, a spyglass in their lap, and let the drivers go to the salt hills, the spice coast and the orchard cities. Their joy is the evening when everything comes home at once, heavy and sweet. Meanwhile a driver waits at a shut gate for one word. Some nights a wagon returns with fruit from a country on no map.',
     strengths: [
       { title: 'Six wagons', text: 'Runs many planned jobs side by side.' },
       { title: 'Ringing start', text: 'Writes a brief that lets the AI leave at once.' },
@@ -145,7 +145,7 @@ export const TALES = {
     ],
   },
   PCWR: {
-    tale: 'A stone door blocked the road, with a riddle cut above it. The traveller drew guesses in chalk, rubbed them out and asked what each mark meant. When the door swung open, they understood the lock completely. The chalk was almost gone, the sun was low, and the town was still two hills away.',
+    tale: 'You meet the Riddle Solver at dusk, on their knees before a door with no handle. They did not plan to come here; their feet simply took the turning. With chalk on their fingers they try a mark, watch the stone, rub it out and try another. They would rather know why the hinge sighs than hurry to the feast inside. They stay until the lock gives up its last secret, while the path behind them grows long and the bread grows hard. Where they have knelt, the chalk remains. One question is always left unfinished, and at moonrise something on the other side answers it.',
     strengths: [
       { title: 'Quick first try', text: 'Starts at once and learns from what happens.' },
       { title: 'Every mark', text: 'Asks what each change does before accepting it.' },
@@ -163,7 +163,7 @@ export const TALES = {
     ],
   },
   PCWB: {
-    tale: "The traveller crossed field after field with a wide basket, picking a leaf here and a root there, and asking the farmers what each one cured. One odd seed healed a neighbour nobody else could help. At home the pot was still empty, and yesterday's herbs had dried out on the floor.",
+    tale: 'Follow the smell of crushed mint through the wet fields and you will come upon the Herbalist. They set out with an empty basket and no list, stopping wherever a leaf shines. Each root is turned in their fingers, tasted with care, and asked about at every farmhouse door. They wander from meadow to marsh to orchard wall, happiest when a weed from one valley cures a fever in another. At home the pots wait cold, for there is always one more flower beyond the fence. In their cottage, bundles sway from the beams. One has your sickness written on its tag, in old brown ink.',
     strengths: [
       { title: 'Wide basket', text: 'Borrows an idea from one project to help another.' },
       { title: 'Farmer questions', text: 'Asks the AI what a thing is good for.' },
@@ -181,7 +181,7 @@ export const TALES = {
     ],
   },
   PFWR: {
-    tale: 'The traveller tied a reed to breathe through and slipped into the green lake. They let the current choose, asking the water where it came from, and found a sunken door no chart showed. When they surfaced, stars were out, supper was cold, and the fish they came for had never been caught.',
+    tale: 'At noon the green lake lies so flat that the sky forgets which way is up. This is where the Deep Diver goes under, with a reed in their mouth and no plan at all. They let the cold current take them where it likes. They are looking for nothing to carry home; they want to know where the light ends and what sleeps beneath it. One water is enough for a whole life. Up on the bank their supper cools and the stars come out unnoticed. Sometimes they leave a wet pearl on the jetty. Inside it, a tiny bell is ringing from the bottom.',
     strengths: [
       { title: 'Whole lake', text: 'Gives one subject full attention until it opens up.' },
       { title: 'Open current', text: 'Lets the AI explore and finds unexpected things.' },
@@ -199,7 +199,7 @@ export const TALES = {
     ],
   },
   PFWB: {
-    tale: 'The traveller left the path to chase a fox-shaped cloud, trailing a red kite behind them. It led to a valley of singing mills, where they asked how the sails made music. They were halfway through learning the song when a whale-shaped cloud passed. They ran after it, and the song stayed unfinished.',
+    tale: 'A spring wind combs the barley, and the Cloud Chaser is already running. They have no road, only a red kite on a very long string and a satchel full of half-written letters. When a cloud looks like a fox, they follow it; when it turns into a whale, they follow that instead. In every village they ask how the mill sings and why the swallows bend, then they are gone before the kettle boils. Few doors ever learn their name. Yet people find bright feathers on their windowsills. Pick one up, and you may notice your own feet turning toward the hill.',
     strengths: [
       { title: 'Red kite', text: 'Tries a new idea the moment it appears.' },
       { title: 'Loose string', text: 'Gives the AI room, and surprises come back.' },
@@ -217,7 +217,7 @@ export const TALES = {
     ],
   },
   PCHR: {
-    tale: 'Thorns closed the valley and there was no map, so the traveller lifted their axe and started cutting. The third swing rang on wet ground. They saw the swamp early and turned aside. By evening people could walk through, but one stretch bent so badly that next morning they cut it again.',
+    tale: 'Listen at daybreak in the bamboo forest, and you will hear the Trailblazer before you see them. A short axe rises and falls, one stroke, then a look, then another stroke. They never drew a way through; they make it under their own feet and watch every chip that flies. Questions about old roots can wait, because there is daylight and a village on the far side. They smell a bog early and swing aside. Some stretches come out so crooked that they must be cut again. Travellers thank them without knowing whom to thank, while further in, the knocking goes on.',
     strengths: [
       { title: 'First swing', text: 'Gets something running early and learns from it.' },
       { title: 'Sharp nose', text: 'Notices trouble quickly because they watch each step.' },
@@ -235,7 +235,7 @@ export const TALES = {
     ],
   },
   PCHB: {
-    tale: 'The traveller struck flint at one camp, then ran to the next, and the next. Soon the whole hillside glowed and cold people gathered round. All night they hurried between fires with armfuls of wood, feeding each a little. Near dawn the first one had turned to ash behind their back.',
+    tale: 'Frost creeps over the moor, and then, one after another, small orange lights wake across it. The Firestarter is running between them with flint in their pocket and soot on their cheeks. They did not stop to ask whether the wood was ready; they struck and blew and fed the flame with their own hands. Cold people come for warmth, not for explanations, and that suits them well. But there are more fires than one pair of arms can tend. Somewhere behind, a ring of stones turns grey. Deep in its ash, a red eye opens and waits for them.',
     strengths: [
       { title: 'Ready flint', text: 'Turns an idea into a running start within minutes.' },
       { title: 'Tending hands', text: 'Guides each chat closely while it burns.' },
@@ -253,7 +253,7 @@ export const TALES = {
     ],
   },
   PFHR: {
-    tale: 'The traveller loaded a sack of letters, said only "east", raised a patched sail and lay back. The wind did in one afternoon what oars would do in a week. At dusk the boat touched a friendly harbour with warm bread. It was the wrong town, and every letter was still in the sack.',
+    tale: 'Down at the harbour, before the fish market opens, a small boat is already missing. The Sailor has lifted a patched sail on a whim and settled back with an orange in their hand. They leave the rudder loose and give the wind the whole work. They care nothing for the names of the currents, only for the gulls that mean land. One horizon at a time is all they want. Sometimes the breeze picks a harbour they never meant to visit, and they shrug and step ashore. Their rope is found tied to strange docks, still dripping, with no boat at the end.',
     strengths: [
       { title: 'Patched sail', text: 'Gets much done from a few words.' },
       { title: 'Easy water', text: 'Trusts the AI with long stretches of one task.' },
@@ -271,7 +271,7 @@ export const TALES = {
     ],
   },
   PFHB: {
-    tale: 'Black weather rolled in and the traveller laughed, leapt from gust to gust and held on to a spinning weather vane. One wind carried them over the mountain while others were still packing. Coming down, they hit a haystack, lost a boot, and could not say which gust had done it.',
+    tale: 'Nobody sees the Storm Rider arrive, but every weather vane in town starts spinning under a still sky. They have leapt from a cliff with their coat spread like a wing, before anyone could say which wind was safe. One gust takes them over the bell towers, another drops them past the vineyards, and they laugh and let both carry them. Why the air moves is a question for calmer people. They snatch something bright from every roof they pass. Landing is the hard part, as the duck ponds know. If you find one wet boot in your garden, look up, because the sky is darkening again.',
     strengths: [
       { title: 'Many winds', text: 'Tries several approaches at once and keeps the winner.' },
       { title: 'Sheer speed', text: 'Races parallel chats toward something that works.' },
@@ -288,5 +288,8 @@ export const TALES = {
       { title: 'Gather boots', text: 'Say: "Search for leftovers from this task and tidy them."' },
     ],
   },
-  FIRST: { tale: 'The traveller shut the village door with a small cloth bundle on a stick. At the first milestone they asked the AI for directions, tried them, and took a wrong turn past the duck pond. They walked back, a little muddy, now knowing one road. The mountains were still very far.' },
+  FIRST: { tale: 'Behind the last house of the village, where the washing lines end, a gate stands open. The one taking their First Steps waits there with bread tied in a cloth and shoes not yet soft. Nobody can say whether they will draw the road or simply walk it, hurry or linger, take one path or wander down several. The milestones are new to them, and so is the sound of their own feet. They stop often to look back at the chimney smoke. Then they go on. Somewhere ahead, a lantern that was dark yesterday has just been lit.' },
 }
+
+// The short form for the end of Recap: the first two sentences of each legend.
+export const short = Object.fromEntries(Object.entries(TALES).map(([code, t]) => [code, t.tale.split(/(?<=[.?!]) /).slice(0, 2).join(' ')]))
