@@ -356,7 +356,7 @@ function build(data, story) {
       el('div', { class: 'share-row', role: 'group', 'aria-label': T.world }, worlds), frame,
       el('h3', {}, T.save),
       el('div', { class: 'share-covers' }, canvases.map(([size, c]) => el('figure', {}, c, button(size === 'wide' ? T.wide : T.square, save(size))))),
-      el('a', { class: 'soft share-zip', href: 'share.zip', download: `my-year-with-ai-${data.year}.zip` }, T.zip),
+      el('a', { class: 'soft share-zip', href: 'share.html', download: 'my-year-with-ai.html' }, T.zip),
       el('p', { class: 'share-note' }, T.notYet),
       // The step that publishes the page goes here.
       el('div', { class: 'share-publish' }),

@@ -26,6 +26,9 @@ def load(folder, name, n, ids, home, parse):
     """First judge = the batch an item belongs to; second judge = the batch that got it as an extra."""
     first, second = {}, {}
     for i in range(1, n + 1):
+        path = f"{folder}/{name}_{i}" + (".csv" if parse is parse_messages else ".jsonl")
+        if not os.path.exists(path):
+            sys.exit(f"{path} is missing. Ask judge {i} to write it, then run score.py again.")
         for r in parse(f"{folder}/{name}_{i}"):
             if r["id"] not in ids:
                 sys.exit(f"{name}_{i}: unknown id {r['id']}")

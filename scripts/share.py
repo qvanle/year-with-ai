@@ -661,8 +661,39 @@ def found_in(rx, name, text):
         text = unnamed(text, name)
     return bool(rx.search(fold(text)) or rx.search(split_camel(text)))
 
+# Common Vietnamese syllables, as they read without accents: as one part of a folder's name they only point out.
+SYLLABLE = {"".join(c for c in unicodedata.normalize("NFKD", w.replace("đ", "d")) if not unicodedata.combining(c))
+            for w in USUAL_VI | ACCENTED} | set(
+    "nhan hang quan lich khach thanh toan trang phong nhat thong tinh viec chuyen nguoi duong truoc nghi ngay cuoc duoc nhung khong trong "
+    "chung cung hoach kiem tiep bang nang xong sang dang dung cong hinh sinh hoat chinh truong khoan phieu thiet thuc giao dich thuong "
+    "luong quyen chat nguyen tuyen quang giang huong phuong hoang xuan thu dong tran pham trinh nghia nhap xuat kiet xanh vang tiem "
+    "thue muon mien tuoi thich nhanh cham sach tien bac hien nghiep doanh khoa hoc vien benh thuoc phim anh".split())
+
+def part_of(word):
+    """One part of a longer name counts only where the story writes it as the name does, accents and all."""
+    rx = re.compile(r"(?<![^\W_])" + re.escape(word) + r"s?(?![^\W_])")
+    def holds_it(text):
+        text = unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFC", text) if unicodedata.category(c) != "Cf"))
+        camel = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", text)
+        return bool(rx.search(text.casefold()) or rx.search(camel.casefold()))
+    return holds_it
+
+def by_name(name):
+    rx = spelled(name)
+    return lambda text: found_in(rx, name, text)
+
+def the_word(holds_it, text):
+    """The fewest words of the text that hold the name: what to change. It stands in the person's own story."""
+    words_ = text.split()
+    for size in range(1, min(len(words_), 8) + 1):
+        for i in range(len(words_) - size + 1):
+            piece = " ".join(words_[i:i + size])
+            if holds_it(piece):
+                return piece.strip(".,;:!?()[]\"'")
+    return None
+
 def name_patterns():
-    """([(name, pattern)] that refuse, the same that only point out, names too short to look for)."""
+    """([(name, test of a text)] that refuse, the same that only point out, names too short to look for)."""
     hit, look, short = [], [], []
     for n in names():
         letters = "".join(tokens(n))
@@ -670,13 +701,14 @@ def name_patterns():
             if letters:
                 short.append(n)
             continue
-        (look if letters in EVERYDAY else hit).append((n, spelled(n)))
+        (look if letters in EVERYDAY else hit).append((n, by_name(n)))
         parts = re.findall(r"[^\W_]+", split_camel(n))
         written = re.findall(r"[^\W_]+", unicodedata.normalize("NFC", n).casefold())
         for i, part in enumerate(parts if len(parts) > 1 else []):
             if len(part) >= 4 and not part.isdigit() and part != "rotexai":
-                rx = re.compile(r"(?<![^\W_])" + re.escape(part) + r"s?(?![^\W_])")
-                (look if part in EVERYDAY else hit).append((written[i] if len(written) == len(parts) else part, rx))
+                word_ = written[i] if len(written) == len(parts) else part
+                usual = part in EVERYDAY or (word_ == part and part in SYLLABLE)
+                (look if usual else hit).append((word_, part_of(word_)))
     return hit, look, short
 
 def faults(text, limit, projects, own):
@@ -694,9 +726,9 @@ def faults(text, limit, projects, own):
     out += [what for what, rx in PATTERNS if rx.search(clear)]
     if PHONE.search(BIG.sub(" many ", YEARS.sub(" years ", clear))):
         out.append("a phone or other long number")
-    if any(found_in(rx, n, text) for n, rx in projects):
+    if any(holds_it(text) for _, holds_it in projects):
         out.append("a project name")
-    if any(found_in(rx, n, text) for n, rx in own):
+    if any(holds_it(text) for _, holds_it in own):
         out.append("your own name")
     return out
 
@@ -715,7 +747,7 @@ def every_word(x, item=()):
 def check(words, raw):
     """`raw` is the text of the story file of these words, to say which line to change. Returns (hits, names to look at)."""
     projects, look, short = name_patterns()
-    own = [(n, spelled(n)) for n in own_names()]
+    own = [(n, by_name(n)) for n in own_names()]
     lines, hits = raw.splitlines(), []
     for path, text in every_word(words):
         limit = 20 if path[-1] == "id" else LIMITS.get(path[-1]) or LIMITS.get(path[0]) or 300
@@ -723,7 +755,7 @@ def check(words, raw):
         most = MOST_WORDS.get(path[-1], len(text))
         if len(text.split()) > (most * SYLLABLES if words["lang"] == "vi" else most):
             found.append("words that are too long")
-        short += [n for n, rx in look if n not in short and found_in(rx, n, text)]
+        short += [n for n, holds_it in look if n not in short and holds_it(text)]
         if not found:
             continue
         forms = [json.dumps(text, ensure_ascii=a) for a in (False, True)]
@@ -731,7 +763,10 @@ def check(words, raw):
         # An id can itself be the problem, so it is not repeated back.
         item = " ".join("?" if faults(p, 300, projects, own) else p for p in path)
         where = {} if path[0] == "title" else {"lang": words["lang"]}         # the cover title is one for both
-        hits += [dict(item=item, line=line, what=what, **where) for what in found]
+        for what in found:
+            names_ = {"a project name": projects, "your own name": own}.get(what, [])
+            word_ = next(filter(None, (the_word(h, text) for _, h in names_ if h(text))), None)
+            hits.append(dict(item=item, line=line, what=what, **where, **({"word": word_} if word_ else {})))
     return hits, short
 
 # ---- one story in two languages ----
@@ -914,7 +949,7 @@ def prepare(year, ask):
     hits, short = [], []
     for i, ((_, _, _, raw), story) in enumerate(zip(files, stories)):
         found, names_ = check(dict(story, title=title) if not i else story, raw)
-        hits += found; short += [n for n in names_ if n not in short]
+        hits += [{k: v for k, v in h.items() if k != "word"} for h in found]; short += [n for n in names_ if n not in short]
     if hits:
         raise Refused("Nothing was written. Change these words and try again.", hits)
 
@@ -942,6 +977,16 @@ def numbers_in(x, found):
     elif isinstance(x, (list, dict)):
         for v in (x.values() if isinstance(x, dict) else x):
             numbers_in(v, found)
+
+def journey_numbers(journey):
+    """The numbers of journey.json alone, as written and as the sums and rests a story may use."""
+    found = set()
+    numbers_in(journey, found)
+    months, road = journey.get("months", []), journey.get("road", {})
+    for k in {k for m in months for k, v in m.items() if type(v) in (int, float)}:
+        numbers_in(sum(m.get(k) or 0 for m in months), found)
+    numbers_in([road.get("days_total", 0) - road.get("days_on", 0), len(months)], found)
+    return found | {100 - n for n in found if 0 <= n <= 100}
 
 def year_numbers(folder):
     """Every number the files of the year give: as written, rounded, summed over the months, counted from the marks
@@ -1044,7 +1089,12 @@ def review(year):
     faults_, notes, known = [], [], year_numbers(folder)
     for name, _, story, raw in files:
         faults_ += [f"{name}: {x}" for x in gaps(story, journey)]
-        faults_ += [f"{name} line {h['line']}: {h['item']} holds {h['what']}" for h in check(story, raw)[0]]
+        faults_ += [f"{name} line {h['line']}: {h['item']} holds {h['what']}" + (f', in "{h["word"]}": change it' if "word" in h else "")
+                    for h in check(story, raw)[0]]
+        if os.path.getmtime(os.path.join(folder, name)) < os.path.getmtime(os.path.join(folder, "journey.json")):
+            notes.append(f"{name} is older than journey.json: the facts were made again after the story was written")
+            now = journey_numbers(journey)
+            notes += [f"{name}: {part}: journey.json does not hold {n} now" for part, n in unknown_numbers(story, now)]
         notes += [f"{name}: {part}: say where {n} comes from, or take it out" for part, n in unknown_numbers(story, known)]
     return faults_, notes
 

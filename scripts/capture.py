@@ -1,7 +1,7 @@
 """Save a small, key-free summary of your AI chats before your tools delete them (Claude Code: about 30 days).
 Safe to run any time: it adds to the archive and never removes from it.
 Usage: python3 capture.py"""
-import collections, hashlib, json, os, re, sqlite3, sys, time
+import collections, glob, hashlib, json, os, re, sqlite3, sys, time
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA, clean, config, local, project, read_rows, words, write_rows
@@ -40,6 +40,17 @@ def orca_numbers(path):
             out[t.strftime("%Y-%m")].append(dict(key="s:" + i, time=t.isoformat(), kind="midwork_message", text=clean(tx, 200)))
     db.close()
     return out
+
+def fewer(log, tools):
+    """Why a count is below the one of the run before."""
+    try:
+        with open(log, encoding="utf-8") as f:
+            before = json.loads(f.read().splitlines()[-1])["tools"]
+    except (OSError, ValueError, IndexError, KeyError):
+        return []
+    return [f"{tool}: {tools.get(tool, {}).get(k, 0)} {k} now, {x[k]} last time. The tool no longer has the older ones, or a setting now "
+            "leaves them out. The archive keeps all that was read before."
+            for tool, x in before.items() for k in ("chats", "messages") if tools.get(tool, {}).get(k, 0) < x.get(k, 0)]
 
 def main():
     began = time.time(); os.umask(0o077); os.makedirs(DATA, mode=0o700, exist_ok=True); cfg = config()
@@ -112,6 +123,14 @@ def main():
     skipped = collections.Counter(r["skip"] or "kept" for v in rows.values() for r in v)
     summary = dict(ran=time.strftime("%Y-%m-%d %H:%M"), seconds=round(time.time() - began), tools=dict(tools), chats=dict(skipped),
                    messages={m: len(v) for m, v in sorted(msgs.items())}, found_but_not_read=not_read, problems=problems)
+    keys = sorted({(m["time"][:10], m["tool"], m["key"]) for path in glob.glob(f"{glob.escape(DATA)}/archive/*/messages.jsonl.gz")
+                   for m in read_rows(path) if m.get("had_key")})
+    summary["login_keys"] = dict(messages=len(keys), found=[f"{day} {tool}" for day, tool, _ in keys[-20:]])
+    if keys:
+        summary["login_keys"]["do"] = "Tell the person first, ask whether these keys were replaced, and write private_warning."
+    smaller = fewer(f"{DATA}/capture.log", summary["tools"])
+    if smaller:
+        summary["smaller_than_last_time"] = smaller
     with open(f"{DATA}/capture.log", "a") as f:
         f.write(json.dumps(summary) + "\n")
     print(json.dumps(summary, indent=1))

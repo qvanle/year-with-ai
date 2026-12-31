@@ -1,5 +1,5 @@
 """Checks the readers on invented chats. Run: python3 tests/test_readers.py"""
-import glob, gzip, json, os, sqlite3, subprocess, sys, tempfile
+import glob, gzip, json, os, sqlite3, subprocess, sys, tempfile, re, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = "ghp_" + "a1B2" * 9     # invented; must never reach the archive
@@ -57,7 +57,22 @@ def main():
         assert out["found_but_not_read"] == {"opencode": 1} and any(p.startswith("qwen-code") for p in out["problems"])
         assert KEY not in json.dumps([msgs, list(chats.values())]) and any(m["had_key"] for m in msgs)
         assert chats["pi", "1"] and chats["mytool", "1"], "same id in two tools must stay two chats"
-        n = len(msgs); run(); assert len(load("messages")) == n, "a second run must not add anything"
+        keys = out["login_keys"]
+        assert keys["messages"] == sum(m["had_key"] for m in msgs) > 0 and re.fullmatch(r"\d{4}-\d\d-\d\d [\w-]+", keys["found"][0]) and KEY not in json.dumps(out), keys
+        n = len(msgs); assert "smaller_than_last_time" not in run() and len(load("messages")) == n, "a second run must not add anything"
+        shutil.rmtree(home + "/.codex"); out = run()                  # the tool deletes its old chats
+        assert any(x.startswith("codex: 0 ") and "last time" in x for x in out["smaller_than_last_time"]), out
+        assert len(load("messages")) == n
+        said = subprocess.run([sys.executable, "-I", ROOT + "/scripts/sample.py", "--year", msgs[0]["time"][:4], "--quick"], env=env, capture_output=True, text=True, check=True).stdout
+        assert "messages can be marked" in said and "shorter than 4 words" in said, said
+        judging = home + "/judging"; os.makedirs(judging)
+        with open(judging + "/plan.json", "w") as f:
+            json.dump(dict(batches=1, cuts=[]), f)
+        for name in ("key_messages.csv", "key_chats.csv"):
+            with open(f"{judging}/{name}", "w") as f:
+                f.write("id,period\nm1,P1\n")
+        r = subprocess.run([sys.executable, "-I", ROOT + "/scripts/score.py", "--year", "2026", "--dir", judging], env=env, capture_output=True, text=True)
+        assert r.returncode == 1 and r.stderr.strip().endswith("lab_m_1.csv is missing. Ask judge 1 to write it, then run score.py again.") and "Traceback" not in r.stderr, r.stderr
     print("All reader checks passed.")
 
 if __name__ == "__main__":

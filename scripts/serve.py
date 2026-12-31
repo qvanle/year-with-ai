@@ -1,5 +1,5 @@
 """Show the report in your browser, on this computer only. Usage: python3 serve.py --year 2027 [--port 9325]"""
-import argparse, hmac, io, json, os, secrets, sys, zipfile
+import argparse, base64, hmac, io, json, os, re, secrets, sys, zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA
@@ -23,6 +23,49 @@ def pack(folder):
                 with open(path, "rb") as f:
                     z.writestr(info, f.read())
     return out.getvalue()
+
+# A file opened from the disk may load nothing: all it needs is inside it.
+ONLY_ITSELF = "default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:"
+SPECIFIER = re.compile(r"""((?:^|;)\s*(?:import|export)\b[^'"();]*?\bfrom\s*|(?:^|;)\s*import\s*|\bimport\s*\(\s*)(['"])\./([\w.-]+\.js)\2""", re.M)
+
+def data_address(kind, data):
+    return f"data:{kind};base64,{base64.b64encode(data).decode()}"
+
+def one_file(public):
+    """The shared page as one HTML file that opens from the disk. Scripts are modules at data: addresses, found by an
+    import map that lang.js writes for the language shown; the data answers the page's own fetch."""
+    def read(name, mode="r"):
+        path = os.path.join(public, name)
+        if os.path.islink(path) or not inside(path):
+            raise OSError(name)
+        with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as f:
+            return f.read()
+    names = sorted(os.listdir(public))
+    modules = {n: data_address("text/javascript", SPECIFIER.sub(r"\1'ywa/\3'", read(n)).encode())
+               for n in names if n.endswith(".js") and n != "lang.js"}
+    held = {n: json.loads(read(n)) for n in names if n.endswith(".json")}
+    script = lambda text: "<script>" + text.replace("</script", "<\\/script") + "</script>"
+    value = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
+    start = script(f"""
+const HELD = {value(held)}, MODULES = {value(modules)}
+window.fetch = url => Promise.resolve(HELD[url] ? new Response(JSON.stringify(HELD[url])) : new Response('', {{ status: 404 }}))
+window.oneFile = lang => {{
+  const map = {{}}
+  for (const [name, at] of Object.entries(MODULES)) if (!/\\.vi\\.js$/.test(name)) map['ywa/' + name] = (lang === 'vi' && MODULES[name.replace(/js$/, 'vi.js')]) || at
+  return map
+}}
+""")
+    style = re.sub(r"url\((fonts/[\w.-]+\.ttf)\)", lambda m: f"url({data_address('font/ttf', read(m[1], 'rb'))})", read("style.css"))
+    licences = "\n".join(read(f"fonts/{n}") for n in sorted(os.listdir(os.path.join(public, "fonts"))) if n.startswith("OFL"))
+    page = read("index.html")
+    for old, new in (('<meta charset="utf-8">', f'<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{ONLY_ITSELF}">' + start),
+                     ('href="favicon.svg"', f'href="{data_address("image/svg+xml", read("favicon.svg", "rb"))}"'),
+                     ('<link rel="stylesheet" href="style.css">', f"<style>/* The fonts' licences:\n{licences.replace('*/', '* /')}\n*/\n{style}</style>"),
+                     ('<script src="lang.js"></script>', script(read("lang.js")))):
+        if page.count(old) != 1:
+            raise OSError("index.html")
+        page = page.replace(old, new)
+    return page.encode()
 
 def make_server(year, port):
     files = {"/data.json": f"{DATA}/{year}/journey.json"}
@@ -57,14 +100,26 @@ def make_server(year, port):
                 self.answer(200, {"files": there}, body=self.command != "HEAD"); return None
             if self.path.split("?")[0] == "/share.zip":
                 return self.zipped()
+            if self.path.split("?")[0] == "/share.html":
+                return self.alone()
             return super().send_head()
         def zipped(self):
             if not (os.path.isdir(made) and inside(made)):
                 self.send_error(404); return None
-            data = pack(made)
+            return self.download("application/zip", "zip", pack(made))
+        def alone(self):
+            try:
+                if not (os.path.isdir(made) and inside(made)):
+                    raise OSError(made)
+                data = one_file(os.path.join(made, "public"))
+            except (OSError, ValueError):
+                self.send_error(404); return None
+            return self.download("text/html; charset=utf-8", "html", data)
+        def download(self, kind, ending, data):
             self.send_response(200)
-            self.send_header("Content-Type", "application/zip"); self.send_header("Content-Length", str(len(data)))
-            self.send_header("Content-Disposition", f'attachment; filename="my-year-with-ai-{int(year)}.zip"')
+            self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Disposition", f'attachment; filename="my-year-with-ai.{ending}"' if ending == "html"
+                             else f'attachment; filename="my-year-with-ai-{int(year)}.{ending}"')
             self.end_headers()
             return io.BytesIO(data)
         def answer(self, status, value, body=True):

@@ -110,8 +110,8 @@ try {
   await finish('day-1440', true)
   assert.ok(await run(`document.querySelector('.share').textContent.includes('Nothing is on the internet yet.')`))
   assert.equal(await run(`document.querySelector('.share-frame').contentDocument.getElementById('share')`), null, 'no button on the shared page')
-  assert.equal(await run(`document.querySelector('.share-zip').getAttribute('href')`), 'share.zip')
-  assert.equal(await run(`fetch('share.zip').then(r => r.arrayBuffer()).then(b => String.fromCharCode(...new Uint8Array(b, 0, 2)))`), 'PK')
+  assert.equal(await run(`document.querySelector('.share-zip').getAttribute('href')`), 'share.html')
+  assert.ok(await run(`fetch('share.html').then(r => r.text()).then(t => t.startsWith('<!doctype html>') && t.includes('const HELD'))`))
   await shot('6-ready-day-1440')
   const covers = async world => {
     await run(`document.querySelector('[data-world-pick=${world}]').click()`); await wait(900)

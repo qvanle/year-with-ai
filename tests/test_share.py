@@ -1,9 +1,10 @@
 """Sharing (T-9 to T-12), on invented data. Usage: python3 test_share.py"""
-import collections, copy, glob, http.client, io, json, os, re, shutil, subprocess, sys, tempfile, threading, zipfile
+import base64, collections, copy, glob, http.client, io, json, os, re, shutil, subprocess, sys, tempfile, threading, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ["YEAR_WITH_AI_DATA"] = tempfile.mkdtemp()
 # An invented person, so that no real name is read.
+REAL_HOME = os.environ.get("HOME", "")                    # only for the browser, which lives there
 os.environ["HOME"] = os.path.join(DATA + "-home", "quillby")
 os.environ["GIT_CONFIG_GLOBAL"] = os.path.join(os.environ["HOME"], ".gitconfig")
 os.makedirs(os.environ["HOME"])
@@ -465,6 +466,86 @@ def before_the_page():
     code, said = run(good, vi); assert code == 1 and "do not match in: glimmers" in said, said
     os.remove(f"{Y}/story.vi.json")
 
+FOLDERS = ("blog-ca-nhan quan-ly-kho dat-ban cong-ty khach-hang nha-hang ban-hang dat-phong lich-hen quan-an cua-hang san-pham "
+           "don-hang thanh-toan hoc-tap tin-tuc ghi-chu chi-tieu suc-khoe du-an-moi").split()
+ORDINARY = ["Người lữ hành xem lại tin nhắn trước khi gửi.", "Tìm nguyên nhân trước, sửa sau.", "Đây là trang cá nhân của một người.",
+            "Nhận xét rõ ràng giúp đi nhanh hơn.", "Công việc đều hơn từ tháng ba.", "Khách quen hỏi về cách đặt câu hỏi.",
+            "Mỗi phần được kiểm tra hai lần.", "Kết quả quan trọng hơn tốc độ.", "Học từ lỗi cũ để không lặp lại.", "Sức mạnh đến từ việc nghỉ đúng lúc."]
+
+def folder_names():
+    """One part of a folder's name is not the name; the whole name still is."""
+    shutil.rmtree(DATA); make(DATA, "full", "MCHB"); save("journey.json", journey.journey(2026))
+    assert len(FOLDERS) == 20
+    project(FOLDERS)
+    for text in ORDINARY:
+        try:
+            made(dict(FALLS, lang="vi", headline=text))
+        except share.Refused as e:
+            raise AssertionError((text, share.check(dict(share.allowed_story(dict(FALLS, lang="vi", headline=text), 2026)), "")[0]))
+    for name in FOLDERS:
+        shutil.rmtree(f"{Y}/share", ignore_errors=True)
+        for text in (f"Dự án {name} đã xong.", f"Dự án {name.replace('-', '')} đã xong."):
+            save("story.json", dict(FALLS, lang="vi", headline=text))
+            try:
+                out = share.share(2026, ASK)
+                assert set(out["look"]) & {name}, (name, text, out["look"])      # an everyday name is pointed out
+                shutil.rmtree(f"{Y}/share")
+            except share.Refused as e:
+                assert "a project name" in [h["what"] for h in e.hits] and "word" not in json.dumps(e.hits), e.hits
+    # the check says which word to change
+    save("story.json", dict(FALLS, lang="vi", headline="Trang blog cá nhân đã mở."))
+    found = share.review(2026)[0]
+    assert any('headline holds a project name, in "' in x and x.endswith('": change it') and "cá nhân" in x for x in found), found
+
+def stale():
+    """A story written before the facts were made again is noted, with the numbers that no longer match."""
+    shutil.rmtree(DATA); make(DATA, "full", "MCHB"); facts = journey.journey(2026); save("journey.json", facts)
+    good = ready(facts); good["lessons"][0]["text"] = "Rest came 4321 times."
+    save("story.json", good)
+    assert not any("older" in x for x in share.review(2026)[1])
+    os.utime(f"{Y}/story.json", (1, 1))
+    faults, notes = share.review(2026)
+    assert not faults and "story.json is older than journey.json: the facts were made again after the story was written" in notes, notes
+    assert "story.json: lessons l0: journey.json does not hold 4321 now" in notes, notes
+
+def one_file():
+    """The page as one file, made from the finished folder."""
+    shutil.rmtree(DATA); make(DATA, "full"); save("journey.json", journey.journey(2026)); save("story.vi.json", FALLS_VI)
+    server = serve.make_server(2026, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
+    def get(path, host=None):
+        c = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=20)
+        c.request("GET", path, headers={"Host": host} if host else {}); r = c.getresponse(); data = r.read(); c.close()
+        return r.status, data, dict(r.getheaders())
+    save("story.json", FALLS)
+    assert get("/share.html")[0] == 404
+    share.share(2026, ASK)
+    assert get("/share.html", "evil.example")[0] == 403
+    status, data, head = get("/share.html"); text = data.decode()
+    assert status == 200 and head["Content-Disposition"] == 'attachment; filename="my-year-with-ai.html"' and len(data) < 3 * 1024 * 1024
+    assert FALLS["headline"] in text and FALLS_VI["headline"] in text and "data:font/ttf;base64," in text and "default-src 'none'" in text
+    assert not re.search(r"""<(script|link|img)[^>]*\b(src|href)=["'](?!data:)""", text.split("const HELD")[0])
+    for code in re.findall(r"data:text/javascript;base64,([A-Za-z0-9+/=]+)", text):
+        assert not re.search(r"""(\bfrom\s*|\bimport\s*\(?\s*)['"]\./[\w.-]+\.js""", "\n".join(
+            l for l in base64.b64decode(code).decode().splitlines() if not l.lstrip().startswith("//")))
+    server.shutdown(); server.server_close()
+    out = os.environ.get("ONE_FILE")
+    if out:
+        with open(out, "wb") as f:
+            f.write(data)
+    open_from_disk(data)
+
+def open_from_disk(data):
+    """In a browser, from file://, when node and a Chrome are there."""
+    if not shutil.which("node"):
+        return print("one file: no node, not opened in a browser")
+    path = f"{DATA}/my-year-with-ai.html"
+    with open(path, "wb") as f:
+        f.write(data)
+    r = subprocess.run(["node", os.path.join(HERE, "test_one_file.mjs"), path], capture_output=True, text=True, timeout=120,
+                       env=dict(os.environ, HOME=REAL_HOME))
+    assert r.returncode == 0, r.stdout + r.stderr
+    print(r.stdout.strip())
+
 def page(sample):
     """The files of the page are those its own files load."""
     site, real = DATA + "-site", share.SITE
@@ -684,7 +765,7 @@ def main():
     one = journey.journey(2026)
     one["week_hours"] = [[7] * 24] * 7
     assert share.shared_facts(one)["week_hours"] == [[5] * 24] * 7
-    one_day_counts(); review(); vietnamese(); two_languages(); before_the_page()
+    one_day_counts(); review(); vietnamese(); two_languages(); before_the_page(); folder_names(); stale(); one_file()
     print("share: all checks passed")
 
 if __name__ == "__main__":

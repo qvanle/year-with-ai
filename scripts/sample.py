@@ -5,11 +5,20 @@ import argparse, csv, json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA, archive, read_csv
 
+def usable(year):
+    """The messages a judge can mark, and a sentence on why they are fewer than all."""
+    every = archive(year, "messages")
+    kept = [m for m in every if not m["skip"]]
+    msgs = [m for m in kept if m["words"] >= 4]
+    print(f"{len(msgs)} of {len(every)} messages can be marked: {len(every) - len(kept)} are from test chats or other AIs, "
+          f"{len(kept) - len(msgs)} are shorter than 4 words.")
+    return msgs
+
 def quick(year):
     y = f"{DATA}/{year}"; os.makedirs(y, mode=0o700, exist_ok=True)
     if os.path.exists(f"{y}/marks-quick.csv"):
         sys.exit(f"{y}/marks-quick.csv already exists. Move it away first, so old marks are never mixed with a new sample.")
-    msgs = [m for m in archive(year, "messages") if m["words"] >= 4 and not m["skip"]]
+    msgs = usable(year)
     pick = random.Random(year).sample(msgs, min(60, len(msgs))); ids = [f"q{i:03d}" for i in range(1, len(pick) + 1)]
     with open(f"{y}/quick.tsv", "w", encoding="utf-8") as f:
         f.write("".join(f"{i}\t{m['text'][:220]}\n" for i, m in zip(ids, pick)))
@@ -31,7 +40,7 @@ def main():
         sys.exit(f"{out} already holds marks. Use --out for a new folder, so old marks are never mixed with a new sample.")
     rnd = random.Random(o.year); cuts = sorted(o.split or [f"{o.year}-07-01"])
     period = lambda t: 1 + sum(t[:10] >= c for c in cuts)
-    msgs = [m for m in archive(o.year, "messages") if m["words"] >= 4 and not m["skip"]]
+    msgs = usable(o.year)
     pick = []
     for p in range(1, len(cuts) + 2):
         pool = [m for m in msgs if period(m["time"]) == p]; print("period", p, "messages available", len(pool))

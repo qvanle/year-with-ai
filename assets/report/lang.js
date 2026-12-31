@@ -11,9 +11,10 @@
   try { saved = localStorage.getItem(KEY) } catch {}
   const want = [asked, saved, navigator.language.startsWith('vi') ? 'vi' : 'en'].find(l => l === 'en' || l === 'vi')
   const now = !story || both ? want : main
-  if (now === 'vi') {
+  // share.html, the page as one file, holds its scripts in itself and says where each one is.
+  if (now === 'vi' || window.oneFile) {
     const map = document.createElement('script')
-    map.type = 'importmap'; map.textContent = JSON.stringify({ imports: { './words.js': './words.vi.js', './tales.js': './tales.vi.js' } })
+    map.type = 'importmap'; map.textContent = JSON.stringify({ imports: window.oneFile?.(now) || { './words.js': './words.vi.js', './tales.js': './tales.vi.js' } })
     document.head.append(map)
   }
   document.documentElement.lang = now
@@ -26,5 +27,6 @@
   }
   // share.py copies what a script imports, so the Vietnamese files are named as imports here; this is never run.
   const copied = () => [import('./words.vi.js'), import('./tales.vi.js')]
-  await import('./app.js')
+  const packed = window.oneFile && 'ywa/app.js'
+  await (packed ? import(packed) : import('./app.js'))
 })()
