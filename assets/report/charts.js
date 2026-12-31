@@ -103,9 +103,9 @@ const more = tab => $('a', { class: 'more', href: '#' + tab, 'aria-label': `${L.
 // A day is [date, messages, changes]; on a shared page it is [date, level]. Both become the same five steps, 0 is rest.
 function steps(d) {
   if (d.shared) return x => x[1]
-  // Fifths of a very busy day (the 95th of 100), so that one wild day does not flatten the rest.
-  const busy = d.days.map(x => x[1] + x[2]).filter(Boolean).sort((a, b) => a - b), top = busy[Math.floor(busy.length * .95)] || 1
-  return x => Math.min(5, Math.ceil((x[1] + x[2]) / top * 5))
+  // By rank, 1 to 5: the same rule as share.py, so both pages draw the same sun.
+  const some = d.days.map(x => x[1] + x[2]).filter(Boolean)
+  return x => { const v = x[1] + x[2]; return v ? Math.ceil(5 * some.filter(o => o <= v).length / some.length) : 0 }
 }
 const how = level => !level ? L.rest : level >= 3 ? L.busyDay : L.quietDay
 
