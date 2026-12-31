@@ -144,7 +144,7 @@
   {
    "id": "g1",
    "date": "2026-09-21",
-   "title": "Asked for a test run and found a bug",
+   "title": "Asked for a test and found a bug",
    "scene": "The booking page was about to open to guests. The AI had just said the confirmation mail was done.",
    "did": "The traveller did not take its word. They asked it to make a test booking with their own address and paste the result.",
    "result": "No mail arrived. The sender address had been left empty, and it was fixed in the same chat.",
@@ -159,7 +159,7 @@
   {
    "id": "g2",
    "date": "2026-03-11",
-   "title": "Stopped the AI before it removed working code",
+   "title": "Stopped the AI before working code was removed",
    "scene": "During the rebuild the AI was removing old code. Its list of files to delete held the payment part, which worked well.",
    "did": "The traveller read each step, saw that name, stopped the AI and told it to remove only what had a replacement.",
    "result": "The payment part stayed, and the clean-up went on with a shorter list.",
@@ -204,7 +204,7 @@
   {
    "id": "s2",
    "date": "2026-03-18",
-   "title": "A job given without saying what done means",
+   "title": "A job given with no clear finish",
    "scene": "The traveller asked the AI to make the booking page look better. The request did not say what better looked like.",
    "cost": "The AI changed the whole layout and had to redo it. 71 of 100 requests also named no finish.",
    "sign": "You read the message before sending it and cannot say where you would look to know it is done.",

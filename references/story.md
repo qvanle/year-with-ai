@@ -115,7 +115,7 @@ Never make up what the archive does not show. Two true moments are better than t
 No names, quotes or clients: "a booking page", "a payment that failed". What was made stays in the month lines; here it is how the person worked. No praise words. `findings.glimmers` says what the three moments have in common.
 
 **Good**
-- title: "Asked for a test run and found a bug"
+- title: "Asked for a test and found a bug"
 - scene: "The booking page was about to open to guests. The AI had just said the confirmation mail was done."
 - did: "The traveller did not take its word. They asked it to make a test booking with their own address and paste the result."
 - result: "No mail arrived. The sender address had been left empty, and it was fixed in the same chat."
