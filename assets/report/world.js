@@ -42,8 +42,27 @@ function ribbon(points, fill, more = '') {
   return shape(`M${L.join('L')}L${R.join('L')}Z`, fill, more)
 }
 
+// The traveller: pointed hood, long cloak in the wind, staff. No face. By night the cloak stays dark, with a warm rim on the
+// side of the moon (always to the right of the figure) and a lantern on the staff. The menu's figure ('currentColor') is
+// drawn once, so its own style rules change it with the world.
+let figures = 0
 export function traveller(x, y, s, ink) {
-  return `<g transform="translate(${f(x)} ${f(y)}) scale(${s})" fill="${ink}"><path d="M-1.5 -20C3 -20 4.5 -15 5.5 -9L8 -1Q2 -3.5 -1 -1.5Q-5 0 -10 -2Q-7 -8 -6 -14Q-5 -20 -1.5 -20Z"/><circle cx="-1" cy="-23.5" r="4.6"/><path d="M-4 0v-4M2.5 0v-4" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/><path d="M10.5 -27L9.5 0" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/><path d="M2 -15L10 -13" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/></g>`
+  const menu = ink === 'currentColor', night = ink === NIGHT.ink, id = 'w' + ++figures
+  const tail = 'M1 -1C-3 3 -5 8 -12.5 13.5Q-9.5 13.5 -8.5 16Q-5.5 14.5 -3 18Q0 15.5 2.5 17Z'
+  const cloak = 'M-3.5 -19H3C5.5 -13 6 -7 7.5 -1Q4.5 -2.5 2 -.3Q-.5 -2.5 -3.5 -.5C-7 -5 -6.5 -14 -3.5 -19Z'
+  const hood = 'M-6.5 -28.5C-1 -30 4 -28 4.5 -23C4.8 -20 4 -18.5 3 -17H-4C-4.5 -21 -4 -25.5 -6.5 -28.5Z'
+  const paint = menu ? 'class="tm-body"' : `fill="${night ? '#051113' : ink}"`
+  // In the menu at night the whole outline is lit: a line drawn first, under the fill, so no seams show inside.
+  const body = paint => `<g ${paint}><g transform="translate(-2 -18)"><g class="t-wind"><path d="${tail}"/></g></g><path d="${cloak}"/><path d="${hood}"/></g>`
+  const figure = menu ? body('class="tm-line"') + body('class="tm-body"') : body(paint)
+  const rim = night ? `<g fill="none" stroke="#f3cf7c" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 -28.9C0 -29.6 4 -27.3 4.5 -23C4.8 -20 4 -18.5 3.4 -17.5C5.4 -12.5 6.2 -7 7.4 -1.4" stroke-width="1.3"/><path d="M-4.6 -16C-7.5 -11 -9 -6 -14 -3" stroke-width=".6" opacity=".6"/></g>` : ''
+  const staff = `<path d="M8.6 -27L8 0M2.5 -14.5L8.3 -13" fill="none" stroke-linecap="round" stroke-width="1.6" ${menu ? 'class="tm-staff"' : `stroke="${night ? '#b89d6a' : ink}"`}/>`
+  const lamp = `<radialGradient id="${id}"><stop offset="0" stop-color="#ffe9a6" stop-opacity=".75"/><stop offset=".4" stop-color="#ffd978" stop-opacity=".25"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>` +
+    `<circle cx="12" cy="-21" r="${menu ? 8 : 17}" fill="url(#${id})"/><path d="M8.6 -27q3.6 -1.6 3.4 3" fill="none" stroke="#b89d6a" stroke-width="1"/><path d="M10.2 -24h3.6l.9 4.6q-2.7 2 -5.4 0z" fill="#ffe9a6"/>`
+  const style = '<style>' + (menu ? '.walker svg{overflow:visible}.tm-body{fill:var(--brand-ink)}.tm-staff{stroke:var(--brand-ink)}.tm-lamp,.tm-line{display:none}' +
+    ':root[data-world=night] .tm-body{fill:#14383b}:root[data-world=night] .tm-line{display:inline;fill:#ffe3a0;stroke:#ffe3a0;stroke-width:2.6;stroke-linejoin:round}:root[data-world=night] .tm-staff{stroke:#ffe3a0}:root[data-world=night] .tm-lamp{display:inline}' : '') +
+    '@media(prefers-reduced-motion:no-preference){.t-wind{animation:t-wind 3.2s ease-in-out infinite alternate}}@keyframes t-wind{to{transform:rotate(7deg)}}</style>'
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${s})">${style}${figure}${rim}${staff}${menu ? `<g class="tm-lamp">${lamp}</g>` : night ? lamp : ''}</g>`
 }
 
 const pine = (x, y, h, fill) => shape(`M${f(x)} ${f(y - h)}C${f(x + h * .08)} ${f(y - h * .7)} ${f(x + h * .3)} ${f(y - h * .28)} ${f(x + h * .25)} ${f(y - h * .1)}Q${f(x)} ${f(y + h * .04)} ${f(x - h * .25)} ${f(y - h * .1)}C${f(x - h * .3)} ${f(y - h * .28)} ${f(x - h * .08)} ${f(y - h * .7)} ${f(x)} ${f(y - h)}Z`, fill) + line(`M${f(x)} ${f(y - h * .1)}v${f(h * .12)}`, fill, h * .05 + 1)
@@ -54,7 +73,16 @@ function grove(c, at, seed, fill, size, spots) {
 }
 // On a wide screen the things of a place stand a little larger, each on its own foot.
 const big = (c, x, y, k, content) => c.wide ? `<g transform="translate(${f(x)} ${f(y)}) scale(${k}) translate(${f(-x)} ${f(-y)})">${content}</g>` : content
-const crown = (blobs, fill) => blobs.map(([x, y, r]) => circle(x, y, r, fill)).join('')
+// A leaf mass is an irregular, bumpy round; its lit side follows its own edge, towards the sun or moon at the right.
+function mass([x, y, rx, ry], seed, fill, lit) {
+  const r = random(seed), n = 9
+  const pts = Array.from({ length: n }, (_, i) => { const a = -2.3 + (i + (r() - .5) * .5) / n * 2 * Math.PI, k = .86 + r() * .22; return [a, x + rx * k * Math.cos(a), y + ry * k * Math.sin(a)] })
+  const bump = i => { const [a, px, py] = pts[i % n], [b, qx, qy] = pts[(i + 1) % n], m = (a + (b < a ? b + 2 * Math.PI : b)) / 2, k = 1.14 + r() * .14
+    return `Q${f(x + rx * k * Math.cos(m))} ${f(y + ry * k * Math.sin(m))} ${f(qx)} ${f(qy)}` }
+  const edge = pts.map((_, i) => bump(i)), at = i => `${f(pts[i][1])} ${f(pts[i][2])}`, to = (i, k) => `${f(x + (pts[i][1] - x) * k)} ${f(y + (pts[i][2] - y) * k)}`
+  return shape(`M${at(0)}${edge.join('')}Z`, fill) + shape(`M${at(0)}${edge.slice(0, 4).join('')}C${to(4, .35)} ${to(2, .5)} ${at(0)}Z`, lit)
+}
+const crown = (masses, seed, fill, lit) => masses.map((m, i) => mass(m, seed + i, fill, lit)).join('')
 
 const glow = (c, x, y, r, strength = 1, more = '') => circle(x, y, r, `url(#${c.id}-glow)`, `opacity="${strength}" ${more}`)
 const mist = (c, x, y, rx, ry, strength) => oval(x, y, rx, ry, `url(#${c.id}-mist)`, `opacity="${strength}" class="mist"`)
@@ -83,7 +111,7 @@ const PLACES = {
         house(392, f(mid(392) + 8)) + house(418, f(mid(418) + 12)) + house(1170, f(mid(1170) + 14)) + ribbon([[880, 545, 62], [990, 470, 34], [925, 420, 22], [985, 380, 13], [952, top + 4, 7]], p.trail) +
         grove(c, near, 8, p.deep, 30, [[760, 4], [1190, 3], [330, 3]]) +
         big(c, 1003, top + 8, 1.15, line(`M1003 ${f(top + 8)}C1000 ${f(top - 30)} 1008 ${f(top - 50)} 1003 ${f(top - 78)}`, p.trunk, 9) + line(`M1003 ${f(top - 40)}l-17 -22M1005 ${f(top - 55)}l16 -18`, p.trunk, 4.5) +
-        crown([[972, top - 90, 30], [1008, top - 112, 40], [1045, top - 88, 29], [1006, top - 78, 30]], p.leaf) + crown([[996, top - 122, 21], [973, top - 98, 17], [1030, top - 108, 17], [1052, top - 98, 10], [958, top - 80, 9]], p.leaf2)) +
+        crown([[1008, top - 118, 46, 32], [974, top - 88, 38, 27], [1036, top - 90, 37, 28]], 61, p.leaf, '#62a583')) +
         oval(1005, top + 8, 40, 6, p.deep, 'opacity=".5"') + traveller(948, top + 7, 1.15, p.ink)
     }
     const y = 455
@@ -104,10 +132,10 @@ const PLACES = {
     const posts = [[1052, 500, 1.35, 1], [884, 462, 1.1, -1], [1122, 440, .92, 1], [922, 412, .72, -1], [1028, 400, .6, 1], [894, 382, .48, -1], [1012, 366, .38, 1]].map(([x, y, s, side]) => [wide(x), y, s, side]).reverse()
     return grove(c, c.near, 21, c.day ? p.deep : p.leaf, 44, [[700, 4], [1225, 4], [390, 2]]) + ribbon(road, p.trail) + line(`M${way(road).map(q => `${f(q[0])} ${f(q[1])}`).join('L')}`, c.day ? '#fff8e4' : p.water2, 2, 'stroke-dasharray="1 16" opacity=".8"') +
       posts.map(([x, y, s, side], i) => {
-        const h = (c.wide ? 108 : 94) * s, t = y - h
-        if (c.day) return oval(x, y, 9 * s, 2.5 * s, p.deep) + line(`M${x} ${y}V${f(t)}`, p.trunk, 3.6 * s) +
-          shape(`M${x} ${f(t)}q${f(16 * s * side)} ${f(-6 * s)} ${f(44 * s * side)} ${f(6 * s)}q${f(-18 * s * side)} ${f(5 * s)} ${f(-44 * s * side)} ${f(22 * s)}z`, i % 2 ? p.blue : p.cloth2)
-        return line(`M${x} ${y}V${f(t + 10 * s)}Q${x} ${f(t)} ${f(x - side * 22 * s)} ${f(t + 2 * s)}`, c.p.water2, 4 * s) + oval(x - side * 14 * s, y, 26 * s, 5 * s, p.light, 'opacity=".16"') + lantern(c, x - side * 22 * s, t + 6 * s, s * (c.wide ? 2 : 1.6))
+        const k = s * (c.wide ? 1.28 : 1), h = 94 * k, t = y - h
+        if (c.day) return oval(x, y, 9 * k, 2.5 * k, p.deep) + line(`M${x} ${y}V${f(t)}`, p.trunk, 3.6 * k) +
+          shape(`M${x} ${f(t)}q${f(16 * k * side)} ${f(-6 * k)} ${f(44 * k * side)} ${f(6 * k)}q${f(-18 * k * side)} ${f(5 * k)} ${f(-44 * k * side)} ${f(22 * k)}z`, i % 2 ? p.blue : p.cloth2)
+        return line(`M${x} ${y}V${f(t + 10 * k)}Q${x} ${f(t)} ${f(x - side * 22 * k)} ${f(t + 2 * k)}`, c.p.water2, 4 * k) + oval(x - side * 14 * k, y, 26 * k, 5 * k, p.light, 'opacity=".16"') + lantern(c, x - side * 22 * k, t + 6 * k, k * 1.65)
       }).join('') + traveller(968, 493, 1.5, p.ink)
   } },
   // A camp with tents and open bags; by night treasures under a great tree.
@@ -128,7 +156,7 @@ const PLACES = {
     const wood = '#8a6248', gold = '#e9c569'
     return trail + grove(c, near, 6, p.leaf, 52, [[680, 3], [1250, 4], [360, 3]]) + big(c, 975, g + 26, 1.18,
       shape('M1000 470C1024 440 1018 390 1006 340L1052 340C1040 390 1040 440 1074 470Q1040 462 1032 470Q1014 460 1000 470Z', p.trunk) + line('M1018 370Q980 340 940 336M1038 362Q1080 332 1122 332M1028 350L1030 290', p.trunk, 12) +
-      crown([[900, 318, 46], [950, 278, 60], [1032, 250, 68], [1108, 282, 58], [1160, 322, 44], [1030, 318, 56], [960, 330, 40], [1100, 334, 42]], p.leaf) + `<g opacity=".55">${crown([[950, 270, 40], [976, 258, 28], [1035, 236, 44], [1066, 250, 30], [1110, 278, 34], [928, 290, 24]], p.leaf2)}</g>` +
+      crown([[1028, 252, 82, 46], [960, 282, 72, 48], [1100, 280, 70, 46], [915, 322, 52, 36], [1142, 320, 48, 36], [1030, 314, 82, 42]], 71, p.leaf, '#184442') +
       lantern(c, 930, 352, 1.2) + lantern(c, 1132, 362, 1.1) + lantern(c, 1085, 368, .8) +
       glow(c, 975, g - 12, 110, .9) + shape(`M934 ${g - 22}h84v36q-42 8 -84 0z`, wood) + shape(`M934 ${g - 22}q4 -38 20 -44h56q16 8 8 44q-6 -22 -16 -22h-52q-10 2 -16 22z`, '#6b4a38') + oval(976, g - 22, 42, 9, '#3a2a22') +
       crown([[956, g - 24, 9], [972, g - 29, 11], [991, g - 25, 9], [1003, g - 22, 6]], gold) + spark(966, g - 46, 9, p.light) + spark(1000, g - 38, 6, p.light) +
@@ -201,8 +229,14 @@ const PLACES = {
         [[770, 506, 15], [794, 512, 8], [1162, 454, 18], [1186, 462, 10], [1130, 505, 7]].map(([x, y, s]) => shape(`M${x - s} ${y + s * .5}l${s * .4} ${-s}l${s} ${-s * .2}l${s * .7} ${s * .8}l${-s * .2} ${s * .5}z`, p.stone2)).join('') +
         traveller(893, deck - 1, 1.5, p.ink))
     }
-    // A root is thick where it starts and thin at its tip, with moonlight along its back.
-    const root = pts => ribbon(pts.map(([x, y, w]) => [x, y - 2.5, w]), p.stone) + ribbon(pts.map(([x, y, w]) => [x, y + 1, w]), p.gap)
+    // A root is thick at the trunk and thin far from it, with a little moonlight along its back.
+    const taper = (pts, fill, dy = 0, more = '') => { const P = way(pts), L = [], R = []
+      P.forEach(([x, y, w], i) => { const [ax, ay] = P[Math.max(0, i - 1)], [bx, by] = P[Math.min(P.length - 1, i + 1)], n = Math.hypot(bx - ax, by - ay) || 1, dx = -(by - ay) / n * w / 2, up = (bx - ax) / n * w / 2
+        L.push(`${f(x + dx)} ${f(y + dy + up)}`); R.unshift(`${f(x - dx)} ${f(y + dy - up)}`) })
+      return shape(`M${L.join('L')}L${R.join('L')}Z`, fill, more) }
+    const root = pts => taper(pts, p.stone, -1.4, 'opacity=".8"') + taper(pts, p.gap, .6)
+    // Where a root goes into the ground, earth lies over it.
+    const earth = (x, y, w) => shape(`M${x - w} ${y + 8}C${x - w * .4} ${y - 6} ${x + w * .4} ${y - 6} ${x + w} ${y + 8}Z`, p.near)
     // A thorny cane: the thorns grow out of its sides, all along it.
     const cane = (pts, w) => { const P = way(pts.map(([x, y]) => [x, y, w]))
       return P.map(([x, y], i) => { if (i % 5 !== 2) return ''
@@ -214,9 +248,10 @@ const PLACES = {
       mist(c, 830, 420, 320, 34, .7) + mist(c, 1190, 404, 280, 32, .6) + big(c, 1000, 505, 1.12,
       shape('M1096 506C1112 450 1092 420 1104 374Q1098 350 1070 334Q1040 328 1022 298Q1048 318 1076 316Q1064 290 1070 262Q1082 300 1102 324Q1112 290 1100 262Q1128 290 1124 330Q1140 300 1176 294Q1180 272 1196 260Q1192 292 1204 300Q1162 312 1140 352C1128 400 1144 456 1172 506Z', p.gap) +
       line('M1103 372C1094 420 1110 448 1100 500', p.stone, 3, 'opacity=".7"') +
-      root([[1130, 478, 34], [1070, 452, 26], [1020, 482, 21], [966, 468, 17], [920, 490, 11], [870, 478, 3]]) +
-      root([[1140, 488, 32], [1100, 516, 24], [1040, 494, 17], [990, 512, 12], [940, 506, 3]]) +
-      root([[1150, 488, 28], [1190, 466, 18], [1220, 492, 12], [1270, 484, 2]]) +
+      root([[1136, 430, 14], [1122, 478, 25], [1096, 497, 20], [1068, 500, 15], [1042, 511, 9]]) + root([[1022, 512, 8], [994, 490, 12], [964, 489, 9], [942, 508, 5]]) +
+      earth(1038, 508, 22) + earth(1020, 509, 13) + earth(942, 505, 16) + root([[918, 508, 5], [898, 496, 5], [878, 508, 1]]) + earth(918, 507, 10) +
+      root([[1136, 445, 14], [1124, 490, 24], [1096, 512, 18], [1062, 521, 13], [1016, 518, 7], [976, 530, 1]]) +
+      root([[1132, 436, 14], [1148, 480, 25], [1170, 497, 20], [1198, 496, 13], [1226, 510, 8]]) + root([[1244, 510, 7], [1264, 495, 7], [1288, 508, 1]]) + earth(1224, 508, 18) + earth(1244, 509, 10) +
       cane([[790, 520], [800, 456], [845, 428], [888, 450], [896, 486], [874, 494]], 9) + cane([[760, 516], [790, 484], [830, 474], [856, 440], [848, 414]], 7) +
       cane([[1230, 516], [1224, 450], [1186, 414], [1146, 430], [1140, 466], [1160, 476]], 9)) +
       mist(c, 960, 520, 300, 24, .35) + traveller(c.wide ? 918 : 925, 462, 1.5, p.ink)
@@ -237,8 +272,7 @@ const PLACES = {
       ribbon([[790, 560, 70], [870, 505, 36], [952, 490, 20], [975, 468, 13]], p.trail, 'opacity=".7"') + big(c, 995, 505, 1.12, glow(c, 990, 380, 240, .3) +
       shape('M850 498C905 494 940 470 944 420C948 380 936 352 912 330L962 344Q968 312 958 290L992 330Q1006 310 1008 284Q1030 318 1026 342L1070 318C1046 354 1038 388 1044 424C1050 470 1084 492 1140 500Q1090 506 1062 494Q1060 510 1036 514Q1032 496 1010 490Q990 506 958 512Q960 494 946 488Q912 506 850 498Z', p.trunk) +
       line('M975 480C966 440 978 400 968 362M1012 478C1022 440 1008 410 1018 372M944 420Q930 385 905 368', p.stone2, 3.5) +
-      crown([[858, 322, 42], [900, 286, 52], [955, 254, 56], [1025, 244, 62], [1095, 268, 54], [1140, 312, 44], [1100, 336, 36], [890, 338, 34], [995, 292, 56], [1055, 306, 46], [935, 306, 42]], p.leaf) +
-      `<g opacity=".55">${crown([[952, 244, 36], [978, 236, 26], [1028, 232, 40], [1062, 240, 28], [1096, 262, 32], [896, 280, 30], [920, 270, 24]], p.leaf2)}</g>` +
+      crown([[1008, 250, 84, 46], [938, 282, 78, 52], [1078, 280, 76, 50], [882, 326, 52, 36], [1126, 322, 56, 38], [1000, 306, 92, 42]], 81, p.leaf, '#184442') +
       shape('M977 470Q974 418 996 414Q1016 420 1013 470Z', p.gap) + glow(c, 995, 452, 44, 1, 'class="flicker"') + shape('M983 470Q981 430 996 427Q1009 431 1007 470Z', p.light) +
       [[880, 358, 26], [926, 352, 46], [1078, 350, 36], [1120, 346, 22]].map(([x, y, d]) => line(`M${x} ${y}v${d}`, p.stone, 1) + lantern(c, x, y + d, .75)).join('') + traveller(930, 505, 1.55, p.ink))
   } },
@@ -264,7 +298,8 @@ export function scene(id, world, width, height) {
   let sky = `<rect x="${x0}" y="${y0}" width="${width}" height="${height}" fill="url(#${uid}-sky)"/>`
   if (day) {
     sky += glow(c, lx, ly, 130, .95) + circle(lx, ly, narrow ? 24 : 34, p.light)
-    const cloud = (x, y, k) => `<g class="drift" opacity=".92" transform="translate(0 0)">${shape(`M${f(x - 62 * k)} ${f(y)}q${f(2 * k)} ${f(-18 * k)} ${f(26 * k)} ${f(-16 * k)}q${f(8 * k)} ${f(-24 * k)} ${f(38 * k)} ${f(-18 * k)}q${f(22 * k)} ${f(2 * k)} ${f(26 * k)} ${f(18 * k)}q${f(32 * k)} ${f(-4 * k)} ${f(38 * k)} ${f(16 * k)}Z`, '#fff')}</g>`
+    const cloud = (x, y, k) => { const puffs = (dy, shrink, fill) => [[-34, 2, 32, 15], [2, -8, 33, 24], [34, 3, 30, 14]].map(([dx, cy, rx, ry]) => oval(x + dx * k, y + (cy + dy) * k, (rx - shrink) * k, (ry - shrink) * k, fill)).join('')
+      return `<g class="drift" opacity=".85">${puffs(0, 0, '#d5e6f5')}${puffs(-3.5, 2.5, '#eef6fd')}${puffs(-6, 7, '#fff')}</g>` }
     sky += narrow ? cloud(x0 + width * .2, y0 + 185, .7) : cloud(x0 + width * .46, y0 + (tall ? 130 : 80), 1.1) + cloud(x0 + width * .93, y0 + (tall ? 230 : 175), .8) + cloud(x0 + width * .14, y0 + (tall ? 240 : 185), .65)
   } else {
     sky += Array.from({ length: Math.round(width / 16) }, () => { const x = x0 + r() * width, y = y0 + 8 + r() * r() * 250
