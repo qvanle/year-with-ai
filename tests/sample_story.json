@@ -5,6 +5,11 @@
   "gap": "71 of 100 requests did not say what done means.",
   "next": "End each request with the result you expect."
  },
+ "findings": {
+  "glimmers": "In 48 chats the traveller asked for a test before moving on.",
+  "stumbles": "71 of 100 requests did not say what done means.",
+  "wisdom": "Say what done means: only 29 of 100 requests did."
+ },
  "private_warning": null,
  "turns": [
   {

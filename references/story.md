@@ -27,6 +27,7 @@ A login key found in a chat goes **only** in `private_warning`, in plain words, 
 {
  "headline": "...",
  "conclusion": {"good": "...", "gap": "...", "next": "..."},
+ "findings": {"glimmers": "...", "stumbles": "...", "wisdom": "..."},
  "private_warning": null,
  "turns":    [{"id": "t1", "date": "YYYY-MM-DD", "week": "YYYY-MM-DD", "title": "...", "text": "..."}],
  "months":   [{"month": "YYYY-MM", "text": "..."}],
@@ -45,6 +46,7 @@ Every `id` is used once in the whole file. `week` is the Monday of the week that
 | --- | --- |
 | `headline` | 1 sentence |
 | `conclusion` | `good` (what went well), `gap` (what did not), `next` (what to do next): one short sentence each, with a number where it fits |
+| `findings` | optional. One sentence with a number for the top of three tabs: `glimmers` (the strongest good moment), `stumbles` (the fall that matters most), `wisdom` (the first lesson). Without it the page shows the first item's text |
 | `turns` | 3 to 7, oldest first |
 | `months` | one line for each month in `journey.json` |
 | `glimmers` | 3 to 5 |
@@ -65,6 +67,10 @@ With a short history, write fewer turns, glimmers or stumbles. Never invent one 
 **conclusion**
 - Good: good "Requests for a test rose from 6 to 17 of 100 messages.", gap "71 of 100 requests did not say what done means.", next "End each request with the result you expect."
 - Bad: good "You did great.", gap "Some things could be better.", next "Keep going." (no number, nothing to act on)
+
+**findings**
+- Good: stumbles "71 of 100 requests did not say what done means."
+- Bad: stumbles "There are 4 falls." (counts items, finds nothing)
 
 **turns**
 - Good: "Plans come first. From March, 14 of 100 messages asked for a plan, up from 3. My reading: a large rebuild made guessing costly."

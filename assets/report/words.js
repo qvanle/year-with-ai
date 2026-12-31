@@ -84,19 +84,16 @@ export const CAPTIONS = {
   hills: 'Each hill is one month, and a higher hill means more messages.',
   quests: 'Each dot is one chat, and orange dots are still waiting.',
   habits: 'Seven habits, and a habit that reaches further is stronger.',
-  numbers: 'Three numbers from the road.',
   calendar: 'Every day is one square, and a bigger square means a busier day.',
   clock: 'When the messages were sent, hour by hour.',
   turns: 'The moments when the road changed.',
-  months: 'What was made each month: switch between code and features.',
-  chats: 'How each chat ended.',
+  months: 'Each month: switch between code and features.',
   craft: 'How the way of making code changed.',
   sides: 'Each dot shows where the traveller stands, and the mark in the middle is the line.',
   companion: 'The type that walks well with this one.',
   then: 'Each habit at the start and now.',
   glimmers: 'One light for each good moment.',
   stumbles: 'One mark for each fall.',
-  lessons: 'Lessons to keep.',
   goals: 'Each trail goes from today to the goal.',
   carry: 'Two sentences to copy into your next chat.',
 }
@@ -142,12 +139,12 @@ export const FINDINGS = {
   journey: n => `The traveller walked ${n.on} of ${many(n.total, 'day')}.`,
   changes: n => `The traveller saved ${many(n.changes, 'change')} and added ${many(n.features, 'feature')}.`,
   chats: n => `The traveller worked through ${many(n.chats, 'chat')}.`,
-  character: n => `The traveller is ${n.name}.`,
-  firstSteps: () => 'The traveller is still taking the first steps.',
-  glimmers: n => `The story names ${many(n.count, 'thing')} the traveller did well.`,
-  stumbles: n => `The story names ${many(n.count, 'fall')} or weak ${n.count === 1 ? 'habit' : 'habits'}, each with a lesson.`,
-  wisdom: n => `The road leaves ${many(n.lessons, 'lesson')} and ${many(n.goals, 'goal')}.`,
 }
+
+// The label for exactly one.
+export const ONE = { messages: 'message', 'saved changes': 'saved change', chats: 'chat', 'days on the road': 'day on the road', 'lines added': 'line added', 'features added': 'feature added',
+  'projects a day': 'project a day', 'stops or corrections per 100 messages': 'stop or correction per 100 messages' }
+export const unit = (n, label) => Number(n) === 1 ? ONE[label] || label : label
 
 // Short labels on the pictures.
 export const LABELS = {
@@ -159,7 +156,7 @@ export const LABELS = {
   months: 'What was made', code: 'Code', features: 'Features', lines: 'lines added', added: 'features added',
   outcomes: 'How chats ended', done: 'Done', mostly: 'Mostly done', notDone: 'Not done', talk: 'Talk only',
   craft: 'Craft', per_active_day: 'Saved changes in a working day', with_tests_pct: 'Changes with tests', fix_pct: 'Changes that fix something', undo_pct: 'Changes undone',
-  sides: 'Four sides', closeCall: 'Close call', told: 'You told us', line: 'Line', also: 'Also close to', companion: 'Companion', gift: 'Gift', shadow: 'Shadow',
+  sides: 'Four sides', closeCall: 'Close call', told: 'You told us', line: 'Line', companion: 'Companion', gift: 'Gift', shadow: 'Shadow',
   then: 'Seven habits', before: 'at the start', now: 'now', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
   lesson: 'Lesson', lessons: 'Lessons', goals: 'Goals', today: 'Today', goal: 'Goal', carry: 'Take with you', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
 }
