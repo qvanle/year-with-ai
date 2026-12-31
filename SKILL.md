@@ -51,7 +51,7 @@ Use this for marks on all messages and chats, the scores, and a better story. It
 
 The page has a **Share** button. Only the person presses it. Never press it for them, never publish by yourself. The dialog has five steps:
 1. **What others will see:** the tabs, the numbers, the story, the type, and the cover. Never messages, project or client names, keys, paths or the private warning.
-2. **Stumbles:** yes or no. If yes, untick any stumble to leave it out. No takes away the stumbles, every personal weakness and its advice, and what came from them; the fixed weaknesses of the type stand in their place.
+2. **Stumbles:** yes or no. If yes, untick any stumble to leave it out. No takes away the stumbles, every personal weakness and its advice, and what came from them; the fixed weaknesses of the type stand in their place. Each lesson then shows only how to fix it (title, steps, the two requests and the sentence to copy), not what happened, why, or its numbers. A question about a stumble stays, without why it is asked. The written conclusions of the sun, the hours, the walks and the calendar are never shared.
 3. **Cover:** three numbers from the list, and a title.
 4. **Look again:** sentences that may still tell a stumble, with Leave out or Keep. Names that may be private. If the person chooses "Change it", or a word is refused, change `story.json` yourself, tell the person what you changed, and ask them to prepare again.
 5. **Ready:** a preview in day or night, the cover picture (wide or square) to save, and **Save the page as one file**. Nothing is on the internet.

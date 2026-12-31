@@ -79,13 +79,13 @@ const top = y => scrollTo({ top: y, behavior: 'instant' })
 // Goes back to a place; charts take their height a frame or two later, so it is asked for again until the reader moves.
 function back(y) {
   let left = 3, moved = false
-  const stop = () => moved = true, again = () => { if (moved) return; top(y); draw(); if (--left) requestAnimationFrame(again) }
+  const stop = () => moved = true, again = () => { if (moved) return; top(typeof y === 'function' ? y() : y); draw(); if (--left) requestAnimationFrame(again) }
   for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, stop, { once: true, passive: true })
   again()
 }
 // The gate that was taken, until the page it leads to is opened.
-let gate = null
-addEventListener('click', e => { if (!e.button && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) gate = e.target.closest?.('a.gate') || null }, true)
+let gate = null, seek = null // `seek`: the place on that page where the reader should arrive
+addEventListener('click', e => { if (!e.button && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { gate = e.target.closest?.('a.gate') || null; seek = e.target.closest?.('a[data-stop]')?.dataset.stop || null } }, true)
 function visit() {
   const taken = gate; gate = null
   // A second change during the walk goes straight to where it leads.
@@ -106,6 +106,9 @@ function change() {
   if (!byArrows) box.querySelector('h1').focus({ preventScroll: true })
   byArrows = false
   if (y) back(y)
+  const stop = seek && content.querySelector(`section[data-stop="${CSS.escape(seek)}"]`)
+  seek = null
+  if (stop && !y) back(() => stop.getBoundingClientRect().top + scrollY - 24)
 }
 
 const tick = () => { const w = window.clock.world(); if (w !== world) { world = w; sync(true) } }

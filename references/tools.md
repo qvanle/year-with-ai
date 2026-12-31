@@ -12,7 +12,7 @@ An app or ADE that runs another tool usually needs nothing extra: the chats are 
 | Goose | Tested on 3 very short real chats | Tool calls not seen in real files. Does not show stops |
 | Gemini CLI, Qwen Code, Cursor agent transcripts, Copilot CLI, Pi | **Experimental** | Written from descriptions and invented files only. Working folder and time can be missing |
 | OpenCode, Cursor app chats, Windsurf, Cline, Roo, Kilo, Aider | Recognised, **not read** | Listed under `found_but_not_read`; use the import format |
-| Anything else, and web or phone chats | Import format | For example from an account's data export |
+| Anything else | Import format | Other tools on your computer that keep their history there |
 
 Chats that one AI started in another tool are marked `agent` and do not count as the user's messages.
 

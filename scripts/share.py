@@ -172,12 +172,35 @@ def shared_facts(j):
 # ---- the words ----
 
 # name: (fields that are words, most items). Every item but a month has an id; `chart` is allowed where listed in CHARTED.
-PARTS = dict(turns=(("title", "text"), 10), months=(("text",), 12), glimmers=(("title", "text"), 8),
-             stumbles=(("title", "text", "lesson"), 8), lessons=(("text",), 8), goals=(("title", "from", "to"), 6))
-CHARTED = ("glimmers", "stumbles", "lessons", "goals")
-LIMITS = dict(headline=200, title=80, text=300, lesson=200, unit=40, questions=200, carry=200, findings=300,
-              conclusion=300, explain=120, **{"from": 60, "to": 60})
+PARTS = dict(turns=(("title", "text", "reason", "advice"), 10), months=(("text",), 12),
+             glimmers=(("title", "text", "scene", "did", "result", "why", "again"), 8),
+             stumbles=(("title", "text", "lesson", "scene", "cost", "sign"), 8),
+             lessons=(("title", "happened", "why", "weak", "better", "say", "check", "text"), 8))
+CHARTED = ("glimmers", "stumbles", "lessons")
+# A lesson says how to fix a problem. These parts of it may be shown without the stumble it came from.
+LESSON_KEPT = ("id", "title", "steps", "weak", "better", "say")
+LESSON_MEASURE = (("what", "unit"), ("today", "goal", "of"))          # its words, its numbers
+TURN_WORDS = dict(title=6, text=25, reason=20, advice=20)
+# A glimmer and a stumble each tell one real moment of the year. The parts that tell it are read again before sharing,
+# and its day is shared only as its month.
+MOMENT_WORDS = dict(glimmers=dict(title=8, scene=30, did=30, result=30, why=25, again=25),
+                    stumbles=dict(title=8, scene=30, cost=30, sign=25, lesson=20))
+MOMENT = ("scene", "did", "result", "cost")
+QUESTION_WORDS = dict(ask=20, why=20)                                 # a question may also be a plain sentence
+LESSON_WORDS = dict(title=8, happened=35, why=25, steps=20, weak=20, better=35, say=30, what=10)
+LIMITS = dict(headline=200, title=80, text=300, lesson=200, unit=40, questions=200, findings=300, conclusion=300,
+              explain=120, what=120, check=60, ask=200, reason=200, advice=200,
+              scene=400, did=400, result=400, cost=400, again=300, sign=300)
 MOST_WORDS = dict(explain=12)
+# A conclusion about how the person works, one for a tab: a plain sentence (the text) or {title, text, advice}.
+FINDINGS = ("habits", "journey", "achievements", "glimmers", "stumbles")
+FINDING_WORDS = dict(title=12, text=60, advice=20)
+FINDING_LIMITS = dict(title=160, text=700, advice=200)            # characters
+# The written conclusion of each chart. A shared page takes the exact numbers out of four of them, so their words stay home.
+READS = ("sun", "hours", "week", "months", "endings", "calendar", "weekhours", "walks", "turns", "made", "ends", "craft", "sides", "habitlines")
+READS_HOME = ("sun", "hours", "walks", "calendar")
+READ_WORDS, READ_LIMIT = 30, 400
+PART_WORDS = 4                                              # each of the two names beside the dots of a share
 LANGS = ("en", "vi")
 SYLLABLES = 1.7                                            # Vietnamese takes more spaced syllables than English words
 CHARACTER = ("strengths", "weaknesses", "advice")         # three of each
@@ -198,6 +221,28 @@ def chart(v, item):
         out[k] = v[k]
     story_need(v["kind"] != "share" or v["of"] == 100, item)
     out["unit"] = word(v.get("unit", ""), item)
+    if v["kind"] == "share" and "parts" in v:
+        story_need(isinstance(v["parts"], list) and len(v["parts"]) == 2, item + " (parts)")
+        out["parts"] = [word(x, item + " (parts)") for x in v["parts"]]
+    return out
+
+def measure(v):
+    story_need(isinstance(v, dict), "lessons (measure)")
+    words_, figures = LESSON_MEASURE
+    out = {k: word(v[k], "lessons (measure)") for k in words_ if k in v}
+    for k in figures:
+        if k in v:
+            story_need(type(v[k]) in (int, float) and math.isfinite(v[k]) and 0 <= v[k] <= MAX_CHART, "lessons (measure)")
+            out[k] = v[k]
+    return out
+
+def question(x):
+    """A plain sentence, or {ask, why, about}."""
+    if not isinstance(x, dict):
+        return word(x, "questions")
+    out = {k: word(x[k], "questions") for k in QUESTION_WORDS if k in x}
+    if "about" in x:
+        out["about"] = about(x["about"], "questions")
     return out
 
 def about(v, item):
@@ -217,7 +262,7 @@ def allowed_story(s, year):
     out = {"lang": lang, "headline": word(s.get("headline", ""), "headline"), "conclusion": {}, "findings": {}, "private_warning": None}
     for part in ("conclusion", "findings"):
         v = s.get(part) or {}; story_need(isinstance(v, dict), part)
-        for k in (("good", "gap", "next") if part == "conclusion" else ("glimmers", "stumbles", "wisdom")):
+        for k in (("good", "gap", "next") if part == "conclusion" else FINDINGS):      # an old `wisdom` is never copied
             x = v.get(k)
             if x is None:
                 continue
@@ -228,10 +273,15 @@ def allowed_story(s, year):
                 if k != "good" and "about" in x:
                     c["about"] = about(x["about"], f"{part}.{k}")
                 out[part][k] = c
-            elif k == "wisdom" and isinstance(x, dict):
-                out[part][k] = {"text": word(x.get("text"), f"{part}.{k}"), "about": about(x.get("about", []), f"{part}.{k}")}
+            elif part == "findings" and isinstance(x, dict):
+                c = {f: word(x[f], f"{part}.{k}") for f in FINDING_WORDS if f in x}
+                if "about" in x:
+                    c["about"] = about(x["about"], f"{part}.{k}")
+                out[part][k] = c
             else:
                 out[part][k] = word(x, f"{part}.{k}")
+    v = s.get("reads") or {}; story_need(isinstance(v, dict), "reads")
+    out["reads"] = {k: word(v[k], f"reads {k}") for k in READS if k in v}
     seen = set()
     for name, (fields, most) in PARTS.items():
         v = s.get(name) or []; story_need(isinstance(v, list) and len(v) <= most, name)
@@ -249,17 +299,26 @@ def allowed_story(s, year):
                 for k in ("date", "week"):
                     story_need(real_date(x.get(k), (year,) if k == "date" else (year - 1, year)), name + " (date)")
                     row[k] = x[k]
+            if name in MOMENT_WORDS and "date" in x:
+                d = x["date"]                               # a day, or only its month
+                story_need(real_date(f"{d}-01" if isinstance(d, str) and len(d) == 7 else d, (year,)), name + " (date)")
+                row["date"] = d
             for f in fields:
                 if f in x:
                     row[f] = word(x[f], name)
             if name in CHARTED and x.get("chart") is not None:
                 row["chart"] = chart(x["chart"], name)
-            if name in ("turns", "lessons", "goals") and "about" in x:
+            if name == "lessons":
+                if "steps" in x:
+                    story_need(isinstance(x["steps"], list) and len(x["steps"]) <= 6, "lessons (steps)")
+                    row["steps"] = [word(v, "lessons (steps)") for v in x["steps"]]
+                if "measure" in x:
+                    row["measure"] = measure(x["measure"])
+            if name in ("turns", "lessons") and "about" in x:
                 row["about"] = about(x["about"], name)
             out[name].append(row)
-    for name, most in (("questions", 3), ("carry", 2)):
-        v = s.get(name) or []; story_need(isinstance(v, list) and len(v) <= most, name)
-        out[name] = [word(x, name) for x in v]
+    v = s.get("questions") or []; story_need(isinstance(v, list) and len(v) <= 3, "questions")
+    out["questions"] = [question(x) for x in v]                         # old `goals` and `carry` are never copied
     if s.get("character") is not None:
         out["character"] = allowed_character(s["character"], seen)
     falls = {x["id"] for x in out["stumbles"]}
@@ -288,7 +347,8 @@ def allowed_character(c, seen):
 
 def linked(story):
     """Every part that says which stumbles it came from."""
-    found = [x for part in ("conclusion", "findings") for x in story[part].values()] + [x for n in ("turns", "lessons", "goals") for x in story[n]]
+    found = [x for part in ("conclusion", "findings") for x in story[part].values()] + [x for n in ("turns", "lessons") for x in story[n]]
+    found += story["questions"]
     found += story.get("character", {}).get("weaknesses", [])
     return [x for x in found if isinstance(x, dict) and "about" in x]
 
@@ -347,7 +407,9 @@ def texts(x):
     """Every string of a part of the story, except ids, dates and the kind of a chart."""
     if isinstance(x, str):
         return [x]
-    return [s for k, v in x.items() if k not in ("id", "month", "date", "week", "kind", "about", "unit", "for") for s in texts(v)] if isinstance(x, dict) else []
+    if isinstance(x, list):
+        return [s for v in x for s in texts(v)]
+    return [s for k, v in x.items() if k not in ("id", "month", "date", "week", "kind", "about", "unit", "parts", "for") for s in texts(v)] if isinstance(x, dict) else []
 
 def holds(a, b, either=True):
     """One says the other word for word. With either=False, only: all of `b` is inside `a`."""
@@ -373,6 +435,8 @@ def numbers(x):
     if isinstance(x, dict):
         for v in [x.get("chart")] + [v.get("chart") for v in x.values() if isinstance(v, dict)]:
             found += [f"{v[k]:g}" for k in ("value", "from", "to") if v and k in v]
+        if "today" in x.get("measure", {}):
+            found.append(f"{x['measure']['today']:g}")
         for v in x.values():
             if isinstance(v, dict):
                 found += numbers(v)
@@ -385,12 +449,13 @@ def parts(story, title):
     for top in ("conclusion", "findings"):
         for k, x in story[top].items():
             yield f"{top} {k}", x
+    for k, x in story["reads"].items():
+        yield f"reads {k}", x
     for name in PARTS:
         for x in story[name]:
             yield f"{name} {x.get('id') or x.get('month')}", x
-    for name in ("questions", "carry"):
-        for i, x in enumerate(story[name], 1):
-            yield f"{name} {i}", x
+    for i, x in enumerate(story["questions"], 1):
+        yield f"questions {i}", x
     for k, v in story.get("character", {}).items():
         if k in CHARACTER:
             for x in v:
@@ -417,6 +482,12 @@ def tells(story, title, falls):
             found.append(((-(len(same) + len(rare)), -len(rare), len(found)), dict(item=name, text=sentences(x), why=same + rare)))
     return found
 
+def telling(name, x):
+    """What of a part, once dropped, must not turn up elsewhere. A lesson's advice and its "one month" may."""
+    told = dict(lessons=("title", "happened", "why", "text"), turns=("title", "text", "reason"),
+                glimmers=("title", "text") + MOMENT).get(name)
+    return texts({k: v for k, v in x.items() if k in told} if told else x)
+
 def choose(story, show, leave_out, warning="", title="", also=frozenset()):
     """Takes out what the person does not want to show, what came from it, and what repeats it. `also` names the parts
     the other language takes out. Returns what was dropped and why, the parts to compare, and those to read again."""
@@ -429,13 +500,14 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
     unshown = {x["id"] for x in story["stumbles"] if not show or x["id"] in leave_out}
     dropped, hidden, falls, similar = [], [], {}, []
     stones = story["stumbles"] + character.get("weaknesses", [])
+    stones_told = [x for x in stones if not show or x["id"] in leave_out]
     for name in PARTS:
         keep = []
         for x in story[name]:
             off = name == "stumbles" and not show
             if off or x.get("id") in leave_out:
                 dropped.append(dict(item=f"{name} {x['id']}", why="stumbles are off" if off else "you left it out"))
-                hidden += texts(x)
+                hidden += telling(name, x)
                 if name == "stumbles":
                     falls[x["id"]] = set().union(*(runs(s, lang) for s in texts(x)))
             else:
@@ -449,15 +521,36 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
     def came_from(item, x):
         ids = [i for i in x.get("about", []) if i in unshown] if isinstance(x, dict) else []
         if ids:
-            gone(item, f"it is about stumble {', '.join(ids)}, which you are not showing"); hidden.extend(texts(x))
+            gone(item, f"it is about stumble {', '.join(ids)}, which you are not showing"); hidden.extend(telling(item.split()[0], x))
         return bool(ids)
 
     for part in ("conclusion", "findings"):
         for k in list(story[part]):
             if came_from(f"{part} {k}", story[part][k]):
                 del story[part][k]
-    for name in ("turns", "lessons", "goals"):
-        story[name] = [x for x in story[name] if not came_from(f"{name} {x['id']}", x)]
+    story["turns"] = [x for x in story["turns"] if not came_from(f"turns {x['id']}", x)]
+    if show:
+        story["lessons"] = [x for x in story["lessons"] if not came_from(f"lessons {x['id']}", x)]
+    else:                                                   # a lesson still helps: only how to fix it is shown
+        lessons = []
+        for x in story["lessons"]:
+            kept = {k: v for k, v in x.items() if k in LESSON_KEPT}
+            if "about" in x:
+                hidden.extend(texts({k: x[k] for k in ("happened", "why", "text") if k in x}))
+            if not any(texts(kept)):
+                gone(f"lessons {x['id']}", "stumbles are off, and nothing else of it is left"); continue
+            if set(x) - set(kept) - {"about"}:
+                gone(f"lessons {x['id']} details", "stumbles are off: what happened, why and the numbers stay with you")
+            lessons.append(kept)
+        story["lessons"] = lessons
+
+    # A question stays; why it is asked stays at home with its stumble.
+    for i, x in enumerate(story["questions"], 1):
+        if isinstance(x, dict) and unshown & set(x.get("about", [])):
+            del x["about"]
+            if "why" in x:
+                hidden.append(x.pop("why"))
+                gone(f"questions {i} why", "it is about a stumble you are not showing")
 
     # Weaknesses are falls too: none are shown with stumbles off, and advice goes where its weakness goes.
     weak = {}
@@ -480,7 +573,7 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
     secret = runs(warning, lang)                            # the private warning is never shared, in other fields too
 
     def warns(x):
-        return any((warning and holds(s, warning)) or runs(s, lang) & secret for s in texts(x))
+        return any((warning and holds(s, warning)) or runs(s, lang) & secret for _, s in every_word(x))      # labels too
 
     def repeats(x, loose, either=True):
         return warns(x) or any(holds(s, h, either) for s in texts(x) for h in hidden) or (loose and any(runs(s, lang) & fallen for s in texts(x)))
@@ -505,16 +598,35 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
             similar.append(dict(item=item, like=", ".join(f"stumbles {i}" for i in like)))
         return True
 
+    def loose(item, x):
+        return keeps(item, x, True)
+
+    # With stumbles off a lesson goes only when it tells the fall itself; its advice may be that of the stumble.
+    # The conclusion about the habits stays by the same rule.
+    told = [s for x in stones_told for k in ("title", "text", "scene", "cost", "sign") for s in texts(x.get(k, ""))]
+
+    def fixes(item, x):
+        if item in also or warns(x) or any(holds(s, h, False) for s in texts(x) for h in told):
+            gone(item, "it came from something you are not showing")
+            return False
+        return True
+
     for part in ("conclusion", "findings"):
         for k in list(story[part]):
             if not show and k in ("gap", "stumbles"):
                 del story[part][k]; gone(f"{part} {k}", "stumbles are off")
-            elif not keeps(f"{part} {k}", story[part][k], True):
+            elif not (fixes if k == "habits" and not show else loose)(f"{part} {k}", story[part][k]):
                 del story[part][k]
+    for k in list(story["reads"]):
+        if k in READS_HOME:
+            del story["reads"][k]; gone(f"reads {k}", "the shared page shows no exact numbers in that chart")
+        elif not keeps(f"reads {k}", story["reads"][k], True):
+            del story["reads"][k]
     for name in PARTS:
-        story[name] = [x for x in story[name] if keeps(f"{name} {x.get('id') or x.get('month')}", x, name in ("lessons", "goals"))]
-    for name in ("questions", "carry"):
-        story[name] = [x for i, x in enumerate(story[name], 1) if keeps(f"{name} {i}", x, False)]
+        story[name] = [x for x in story[name]
+                       if (fixes(f"lessons {x['id']}", x) if name == "lessons" and not show
+                           else keeps(f"{name} {x.get('id') or x.get('month')}", x, name == "lessons"))]
+    story["questions"] = [x for i, x in enumerate(story["questions"], 1) if keeps(f"questions {i}", x, False)]
     if character:
         character["strengths"] = [x for x in character["strengths"] if keeps(f"strengths {x['id']}", x, False)]
         character["weaknesses"] = [x for x in character["weaknesses"] if keeps(f"weaknesses {x['id']}", x, True)]
@@ -528,8 +640,11 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
         character["advice"] = advice
     for x in linked(story):                                 # the links stay at home
         del x["about"]
-    if "wisdom" in story["findings"] and isinstance(story["findings"]["wisdom"], dict):
-        story["findings"]["wisdom"] = story["findings"]["wisdom"]["text"]
+
+    for name in MOMENT_WORDS:                               # the day of a moment stays at home
+        for x in story[name]:
+            if "date" in x:
+                x["date"] = x["date"][:7]
 
     ask = [] if show else tells(story, title, stones)       # with stumbles off, the person reads these again
     return dropped, similar, ask
@@ -738,10 +853,10 @@ def every_word(x, item=()):
         yield item, x
     elif isinstance(x, list):
         for i, v in enumerate(x, 1):
-            yield from every_word(v, item + ((v.get("id") or v.get("month")) if isinstance(v, dict) else str(i),))
+            yield from every_word(v, item + ((isinstance(v, dict) and (v.get("id") or v.get("month"))) or str(i),))
     elif isinstance(x, dict):
         for k, v in x.items():
-            if k not in ("kind", "month", "date", "week", "lang"):
+            if k not in ("kind", "month", "date", "week", "lang") or item == ("reads",):     # there "week" is a chart
                 yield from every_word(v, item + (k,))
 
 def check(words, raw):
@@ -751,8 +866,12 @@ def check(words, raw):
     lines, hits = raw.splitlines(), []
     for path, text in every_word(words):
         limit = 20 if path[-1] == "id" else LIMITS.get(path[-1]) or LIMITS.get(path[0]) or 300
+        if path[0] == "findings":
+            limit = FINDING_LIMITS.get(path[-1], FINDING_LIMITS["text"])
+        if path[0] == "reads":
+            limit = READ_LIMIT
         found = faults(text, limit, projects, own)
-        most = MOST_WORDS.get(path[-1], len(text))
+        most = PART_WORDS if path[-2:-1] == ("parts",) else READ_WORDS if path[0] == "reads" else MOST_WORDS.get(path[-1], len(text))
         if len(text.split()) > (most * SYLLABLES if words["lang"] == "vi" else most):
             found.append("words that are too long")
         short += [n for n, holds_it in look if n not in short and holds_it(text)]
@@ -804,14 +923,18 @@ def bones(story):
         if "about" in x:
             same["about"] = sorted(x["about"])
         if "chart" in x:
-            same["chart"] = {k: v for k, v in x["chart"].items() if k != "unit"}
+            same["chart"] = {k: v for k, v in x["chart"].items() if k not in ("unit", "parts")}
+        if "steps" in x:
+            same["steps"] = len(x["steps"])
+        if "measure" in x:
+            same["measure"] = {k: v for k, v in x["measure"].items() if k in LESSON_MEASURE[1]}
         return same
     out = {f"{top} {k}": one(x) for top in ("conclusion", "findings") for k, x in story[top].items()}
     for name in PARTS:
         out[name] = [one(x) for x in story[name]]
     for name in CHARACTER:
         out[name] = [one(x) for x in story.get("character", {}).get(name, [])]
-    out["headline"], out["questions"], out["carry"] = bool(story["headline"]), len(story["questions"]), len(story["carry"])
+    out["headline"], out["questions"] = bool(story["headline"]), [one(x) for x in story["questions"]]
     return out
 
 def differences(a, b):
@@ -842,6 +965,21 @@ def chosen(files, show, leave_out, title):
                 entry = dict(entry, text=sentences(whole.get(name, "")) or entry["text"], lang=story["lang"])
             ask[name] = [score, entry]
     ordered = [entry for _, entry in sorted(ask.values(), key=lambda x: x[0])]
+    # Each moment that would be shared tells a real chat: one entry for each, first, whether or not it reads like a fall.
+    moments = {}
+    for story, _ in done:
+        for name in MOMENT_WORDS:
+            for x in story[name]:
+                told = sentences({k: x[k] for k in MOMENT if k in x})
+                if not told:
+                    continue
+                item = f"{name} {x['id']}"
+                if item not in moments:
+                    alike = next((e["why"] for e in ordered if e["item"] == item), [])
+                    moments[item] = dict(item=item, text=told, why=alike, moment=True, **({} if story is main else {"lang": story["lang"]}))
+                else:
+                    moments[item]["other"] = dict(lang=story["lang"], text=told)
+    ordered = list(moments.values()) + [e for e in ordered if e["item"] not in moments]
     return [s for s, _ in done], list(dropped.values()), list(similar.values()), ordered
 
 # ---- the folder ----
@@ -957,12 +1095,13 @@ def prepare(year, ask):
         if k in ("features", "commits"):
             return sum(m[k] for m in facts["months"])
         return facts["road"][k]["days"] if k.startswith("longest") else facts["road"][k] if k == "days_on" else facts[k]
+    most = max(MOST_ASKED, sum(bool(x.get("moment")) for x in again))       # no moment is ever cut off the list
     facts["stumbles_shown"] = ask["stumbles"]
     facts["cover"] = dict(title=title, facts=[dict(key=k, value=value(k)) for k in picked])
     facts["langs"] = [s["lang"] for s in stories]
     target = write(folder, facts, [(f[0], s) for f, s in zip(files, stories)])
     see = dict(data=facts, story=stories[0], **({"other": stories[1]} if len(stories) > 1 else {}))
-    return dict(ok=True, folder=target, see=see, left_out=dropped, similar=similar, ask=again[:MOST_ASKED], more=max(0, len(again) - MOST_ASKED), hits=[], look=short)
+    return dict(ok=True, folder=target, see=see, left_out=dropped, similar=similar, ask=again[:most], more=max(0, len(again) - most), hits=[], look=short)
 
 # ---- the check for the person's AI ----
 
@@ -977,6 +1116,8 @@ def numbers_in(x, found):
     elif isinstance(x, (list, dict)):
         for v in (x.values() if isinstance(x, dict) else x):
             numbers_in(v, found)
+
+CLOCK = re.compile(r"\b\d{1,2}:\d\d\b")                              # a time of day is not a count
 
 def journey_numbers(journey):
     """The numbers of journey.json alone, as written and as the sums and rests a story may use."""
@@ -1017,12 +1158,21 @@ def year_numbers(folder):
     return found | {100 - n for n in found if 0 <= n <= 100}
 
 def unknown_numbers(story, known):
-    """(part, number) for facts in the story that no file of the year gives. A goal is a wish, not a fact."""
+    """(part, number) for facts in the story that no file of the year gives. A goal is a wish, and the advice of a
+    lesson holds invented requests: neither is a fact."""
     for name, x in parts(story, ""):
-        if name.startswith("goals ") or name == "conclusion next" or not x:
+        if name == "conclusion next" or not x:
             continue
-        words = [MONTH_WORDS.sub(" ", DATE.sub(" ", s)) for s in texts(x)]
-        found = {n for s in words for n in re.findall(r"\d+(?:[.,]\d+)*", s)}
+        figures = set()
+        if name.startswith(("turns ", "findings ")) and isinstance(x, dict):
+            x = {k: v for k, v in x.items() if k != "advice"}
+        if name.startswith(("glimmers ", "stumbles ")):
+            x = {k: v for k, v in x.items() if k not in ("again", "sign", "lesson")}
+        if name.startswith("lessons "):
+            figures = {f"{v:g}" for k, v in x.get("measure", {}).items() if k in ("today", "of")}
+            x = {k: v for k, v in x.items() if k in ("title", "happened", "why", "text", "chart", "measure")}
+        words = [MONTH_WORDS.sub(" ", CLOCK.sub(" ", DATE.sub(" ", s))) for s in texts(x)]
+        found = {n for s in words for n in re.findall(r"\d+(?:[.,]\d+)*", s)} | figures
         if isinstance(x, dict):
             found |= {f"{v:g}" for k, v in x.get("chart", {}).items() if k in ("value", "from", "to")}
         for n in sorted(found):
@@ -1031,10 +1181,29 @@ def unknown_numbers(story, known):
             if value is not None and value >= 3 and value != 100 and value not in known:
                 yield name, n
 
-COUNTS = dict(turns=(3, 7), glimmers=(3, 5), stumbles=(2, 6), lessons=(3, 5), goals=(2, 4), questions=(3, 3), carry=(2, 2))
-NEEDS = dict(turns=("title", "text"), months=("text",), glimmers=("title", "text"), stumbles=("title", "text", "lesson"),
-             lessons=("text",), goals=("title", "from", "to"), strengths=("title", "text", "chart"),
+COUNTS = dict(turns=(3, 7), glimmers=(2, 3), stumbles=(2, 4), lessons=(3, 3), questions=(3, 3))
+NEEDS = dict(turns=("title", "text"), months=("text",), glimmers=("date", "title", "scene", "did", "result", "why", "again"),
+             stumbles=("date", "title", "scene", "cost", "sign"),
+             lessons=("title", "happened", "why", "steps", "weak", "better", "say", "measure", "check"), strengths=("title", "text", "chart"),
              weaknesses=("title", "text", "chart"), advice=("title", "text"))
+
+def lesson_gaps(label, x, longer):
+    if "steps" in x and len(x["steps"]) != 3:
+        yield f"{label} has {len(x['steps'])} steps: exactly 3 wanted"
+    if not all(s.strip() for s in x.get("steps", [])):
+        yield f"{label} has an empty step"
+    if "..." in x.get("say", "") or "\u2026" in x.get("say", ""):
+        yield f'{label} say has "...": write a whole sentence that works as it is'
+    if "measure" in x:
+        lack = [k for keys in LESSON_MEASURE for k in keys if x["measure"].get(k) in (None, "")]
+        if lack:
+            yield f"{label} measure is missing: {', '.join(lack)}"
+    for field, most in LESSON_WORDS.items():
+        v = x.get("measure", {}).get(field) if field == "what" else x.get(field)
+        for i, text in enumerate(v if field == "steps" and v else [v or ""], 1):
+            if longer(text, most):
+                where = f"step {i}" if field == "steps" else "measure.what" if field == "what" else field
+                yield f"{label} {where} is too long: at most {most} words"
 
 def gaps(story, journey):
     """What is missing or longer than references/story.md allows. A short history may hold fewer items."""
@@ -1044,32 +1213,52 @@ def gaps(story, journey):
         return len(text.split()) > (most * SYLLABLES if vi else most)
     if not story["headline"]:
         yield "headline is missing"
-    elif longer(story["headline"], 10):
-        yield "headline is too long: at most 10 words"
+    elif longer(story["headline"], 14):
+        yield "headline is too long: at most 14 words"
     for k in ("good", "gap", "next"):
         x = story["conclusion"].get(k)
         lack = [f for f in ("title", "text", "chart") if not (isinstance(x, dict) and x.get(f))]
         if lack:
             yield f"conclusion {k} is missing: {', '.join(lack)}"
-        if isinstance(x, dict) and longer(x.get("title", ""), 3):
-            yield f"conclusion {k} title is too long: at most 3 words"
+        for field, most in (("title", 8), ("text", 20)):
+            if isinstance(x, dict) and longer(x.get(field, ""), most):
+                yield f"conclusion {k} {field} is too long: at most {most} words"
+    for k, x in story["findings"].items():
+        row = x if isinstance(x, dict) else {"text": x}
+        for field, most in FINDING_WORDS.items():
+            if longer(row.get(field, ""), most):
+                yield f"findings {k} {field} is too long: at most {most} words"
+    for k, x in story["reads"].items():
+        if longer(x, READ_WORDS):
+            yield f"reads {k} is too long: at most {READ_WORDS} words"
     character = story.get("character", {})
-    every = dict({n: story[n] for n in list(PARTS) + ["questions", "carry"]}, **{n: character.get(n, []) for n in CHARACTER})
+    every = dict({n: story[n] for n in list(PARTS) + ["questions"]}, **{n: character.get(n, []) for n in CHARACTER})
     for name, items in every.items():
         low, high = COUNTS.get(name, (3, 3) if name in CHARACTER else (0, 12))
         if len(items) > high or len(items) < (min(low, 1) if short else low):
             yield f"{name}: {len(items)} given, {low} to {high} wanted" if low != high else f"{name}: {len(items)} given, {high} wanted"
         for i, x in enumerate(items, 1):
             if name not in NEEDS:
-                if not x.strip():
+                row = x if isinstance(x, dict) else {"ask": x}
+                if not row.get("ask", "").strip():
                     yield f"{name} {i} is empty"
+                for field, most in QUESTION_WORDS.items():
+                    if longer(row.get(field, ""), most):
+                        yield f"{name} {i} {field} is too long: at most {most} words"
                 continue
             label = f"{name} {x.get('id') or x.get('month')}"
             lack = [f for f in NEEDS[name] if not x.get(f)]
             if lack:
                 yield f"{label} is missing: {', '.join(lack)}"
-            if name in CHARACTER and longer(x.get("text", ""), 12):
-                yield f"{label} text is too long: at most 12 words"
+            if name == "lessons":
+                yield from lesson_gaps(label, x, longer)
+            if name == "turns":
+                for field, most in TURN_WORDS.items():
+                    if longer(x.get(field, ""), most):
+                        yield f"{label} {field} is too long: at most {most} words"
+            for field, most in (("title", 6), ("text", 30)) if name in CHARACTER else MOMENT_WORDS.get(name, {}).items():
+                if longer(x.get(field, ""), most):
+                    yield f"{label} {field} is too long: at most {most} words"
     written = {m["month"] for m in story["months"]}
     for m in journey.get("months", []):
         if m["month"] not in written:
@@ -1121,7 +1310,10 @@ def main():
     for x in out["similar"]:
         print("  compare:", x["item"], "with", x["like"])
     for x in out["ask"]:
-        print("  does this still tell a stumble?", x["item"], f"({', '.join(x['why'])}) -", x["text"])
+        question_ = "read this real moment again:" if x.get("moment") else "does this still tell a stumble?"
+        print("  " + question_, x["item"], f"({', '.join(x['why'])}) -" if x["why"] else "-", x["text"])
+        if "other" in x:
+            print("    ", x["other"]["lang"] + ":", x["other"]["text"])
     if out["more"]:
         print("  and", out["more"], "more")
     if out["look"]:

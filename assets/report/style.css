@@ -182,6 +182,67 @@ svg text.goalname{font-size:16px;font-weight:700}
 @container (max-width:620px){.verdict>h2{font-size:19px}}
 .verdicts.n1{grid-template-columns:minmax(0,340px);justify-content:center}
 @container (min-width:621px){.verdicts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---- words on the pictures, conclusions and stops ---- */
+/* Text is read in a column of about 70 characters, at 16 px or more. */
+.say,.plain{font-size:16px}.read{font-size:14px}.explain{max-width:36em}
+.more{position:static;display:inline-block;width:auto;height:auto;margin-top:12px;border:0;border-radius:0;font-size:15px;font-weight:700;color:var(--accent);text-underline-offset:4px}
+.sunrise>.more,.whois>.more{display:table;margin-inline:auto}
+.concl{max-width:36em;margin-top:22px;padding-left:16px;border-left:3px solid var(--accent);text-align:left;font-size:16px;line-height:1.55;color:var(--text)}
+.concl p{margin:0}.concl-label{font-size:14px;font-weight:800;color:var(--accent)}.concl .named-part{margin-top:8px}
+.concl.big{max-width:38em;font-size:18px}.concl.big h3{margin:4px 0 8px;font-size:clamp(22px,2.6vw,28px);line-height:1.3;letter-spacing:-.02em;text-wrap:balance}.concl.big.one{font-size:20px;font-weight:700}
+.sunrise>.concl{margin-inline:auto}.allinall .concl{margin:0 auto}
+.named-part{margin-top:16px}.named-part h4{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--text-2)}.named-part p{margin:0;max-width:36em;font-size:16px;line-height:1.55}
+.centred{text-align:center;margin-inline:auto}
+/* numbers with their nouns */
+.pictured{margin:14px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.4}.pictured p{margin:6px 0 0}.pictured ul{list-style:none;margin:8px 0 0;padding:0}
+.bars li+li{margin-top:12px}.bars span{display:block;font-weight:700}.bars i{display:block;height:14px;margin-top:5px;border-radius:99px;background:var(--accent)}.bars .was i{background:var(--text-2);opacity:.55}
+.bars.goal{max-width:26em;margin-top:22px}.bars.goal .was i{background:var(--accent);opacity:1}.bars.goal .is i{background:none;border:2px dashed var(--accent)}
+.dotted{display:block;max-width:100%;height:auto}.share-of li{display:flex;align-items:center;gap:8px;font-weight:700}.share-of li+li{color:var(--text-2);font-weight:500}.share-of li svg{flex:none;width:16px;height:16px}
+.walkto{max-width:340px}.walkto svg{display:block;width:100%;height:auto;overflow:visible}.walkto p{display:flex;justify-content:space-between;gap:16px;font-weight:700}.walkto p span{max-width:48%}.walkto p span+span{text-align:right}
+.sparks{margin-top:18px}.sparks p{font-weight:700}
+/* the three conclusions */
+.verdicts{grid-template-columns:minmax(0,1fr);gap:56px;max-width:38em;margin-inline:auto}
+.verdict{display:block}.kicker{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--accent)}#body>section .verdict>h2{display:block;min-height:0;margin:0 0 8px;font-size:21px;white-space:normal;line-height:1.3}
+@container (min-width:900px){.verdicts{max-width:none;gap:32px}.verdicts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.verdicts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.habits-with .with{display:grid;gap:28px;align-items:center}.habits-with .with>.concl{margin:0 auto}
+@container (min-width:760px){.habits-with .with{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* seven habits */
+.habits{max-width:40em;margin-top:10px}.habits ul{list-style:none;margin:0;padding:0}.habits h3{margin:26px 0 0;color:var(--accent)}.habits li{margin-top:22px}
+.habits h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0;font-size:17px}.habits h4 em{font-style:normal;font-size:14px;font-weight:700;color:var(--text-2)}.habits h4 em.better{color:var(--accent)}.habits h4 em.worse{color:var(--bad)}
+.habits li>p{margin:4px 0 0;font-size:16px;line-height:1.5}
+.levels{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:22px;margin-top:6px;font-size:13px;color:var(--text-2);text-align:center;line-height:1.3}
+.levels::before{content:'';position:absolute;left:12.5%;right:12.5%;top:10px;height:2px;background:var(--quiet)}.levels span.here{color:var(--text);font-weight:800}
+.levels i,.levels s{position:absolute;text-decoration:none}.levels i{top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%}.levels i.then{top:1px;width:20px;height:20px;margin-left:-10px;border:2px solid var(--text)}.levels i.now{background:var(--accent)}
+.levels s{top:9px;height:4px;background:var(--accent)}.levels s.fell{background:var(--bad)}
+/* the other kind, and the questions */
+.mate{display:flex;align-items:center;gap:20px}.mate .emblem.middle{margin:0;width:130px;height:130px}.mate h3{font-size:22px}
+.versus{width:100%;max-width:40em;margin-top:18px;border-collapse:collapse;font-size:15px;line-height:1.45;text-align:left}.versus th,.versus td{padding:10px 10px 10px 0;vertical-align:top;border-bottom:1px solid var(--line);text-align:left}.versus thead th{font-size:14px;color:var(--text-2)}
+.questions{max-width:36em;margin:14px 0 0;padding-left:22px}.questions li+li{margin-top:20px}.questions p{margin:0;font-size:18px;font-weight:600;line-height:1.45}.questions p.when{margin-top:4px;font-size:15px;font-weight:400}
+/* changes of the way of working, and lessons */
+.flagnum{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--focus);border-radius:50%;font-size:14px;font-weight:800;vertical-align:middle}
+.turns{list-style:none;max-width:38em;margin:28px 0 0;padding:0}.turns li{display:flex;gap:14px}.turns li+li{margin-top:34px}.turns h3{margin:2px 0 4px}.turns p{margin:0;line-height:1.55}
+.lesson-stop,.moment .story{max-width:36em}.lesson-stop h2{display:flex;align-items:flex-start;gap:12px}
+.steps-list{margin:0;padding-left:22px;font-size:16px;line-height:1.55}.steps-list li+li{margin-top:8px}
+.bubbles{display:grid;gap:16px;margin-top:22px}.bubble{padding:14px 18px;border-radius:18px 18px 18px 4px;border:1.5px solid var(--quiet)}.bubble h4{margin:0 0 4px;font-size:14px;color:var(--text-2)}.bubble p{margin:0;line-height:1.5}
+.bubble.good{border:2.5px solid var(--accent);border-radius:18px 18px 4px 18px;font-weight:600}.bubble.good h4{color:var(--accent)}
+@container (min-width:560px){.bubbles{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}}
+.paste{display:grid;gap:12px;justify-items:start;padding:14px 18px;border:1.5px dashed var(--accent);border-radius:14px}.paste p{font-weight:600;font-size:17px}.paste button{white-space:nowrap;max-width:100%}
+/* moments: the light or the stone beside its story */
+.moment{display:grid;gap:16px;align-items:start}.moment .story h2{margin-bottom:0}.moment .story>.when{margin:0}
+.moment-art svg{display:block;width:120px;height:auto;margin-inline:auto;overflow:visible}.moment.first .moment-art svg{width:180px}
+@container (min-width:620px){.moment{grid-template-columns:150px minmax(0,1fr)}.moment.first{grid-template-columns:200px minmax(0,1fr)}.moment-art svg{width:140px}.moment.first .moment-art svg{width:190px}}
+/* the letters of a kind */
+.letters{list-style:none;margin:20px 0 0;padding:0;max-width:36em}.letters li{display:flex;align-items:center;gap:14px;line-height:1.45}.letters li+li{margin-top:10px}.letters b{display:grid;place-items:center;flex:none;width:34px;height:34px;border:2px solid var(--accent);border-radius:50%;font-family:var(--mono)}
+.sky{display:flex;align-items:center;gap:8px;font-weight:600}.sky svg{flex:none;width:24px;height:24px}
+.traits .trait p{font-size:16px}.pairing{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 28px}.pairing+.pairing{margin-top:14px}
+@container (min-width:620px){.pairing{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the box of a mark */
+#tip{padding:10px 14px;max-width:min(320px,calc(100vw - 16px));width:max-content}#tip p{margin:0}#tip .tip-title{font-size:13px;opacity:.85}
+#tip .tip-row{display:grid;grid-template-columns:3.2em auto;align-items:baseline;gap:8px;white-space:nowrap}#tip .tip-row b{font-size:21px;text-align:right}#tip .tip-row span{font-size:14px}
+#tip .tip-row b:empty{display:none}#tip .tip-row b:empty+span{grid-column:1/-1;font-size:16px}
+#tip::after{content:'';position:absolute;left:var(--at,50%);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg)}#tip.below::after{bottom:auto;top:-5px}
+.hit.held{filter:drop-shadow(0 0 1.5px var(--focus)) drop-shadow(0 0 1.5px var(--focus))}
+
 /* ---- the world behind the whole page (road.js) ---- */
 /* The ground lies behind the land, so a page whose land is not painted yet is never white. */
 #panel{position:relative;z-index:0;min-height:100vh;background:#a6d3b0}:root[data-world=night] #panel{background:#123a3b}

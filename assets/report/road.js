@@ -61,7 +61,7 @@ function place(body, sections, W) {
   body.classList.add('road'); body.classList.toggle('laned', !!lane); body.style.setProperty('--lane', lane + 'px')
   let turn = 0
   sections.forEach(s => {
-    const wide = s.matches('.sunrise,.verdicts,.headline,.warning') || s.querySelector('[data-chart=sun],[data-chart=calendar]')
+    const wide = s.matches('.sunrise,.verdicts,.headline,.warning,.habits-with,.allinall') || s.querySelector('.verdicts,.versus') || s.querySelector('[data-chart=sun],[data-chart=calendar]')
     s.dataset.side = lane ? 'lane' : wide ? 'mid' : turn++ % 2 ? 'right' : 'left'
   })
 }

@@ -16,17 +16,6 @@ if (!browser) { console.log('page: no Chrome found, set CHROME. Skipped.'); proc
 const wait = ms => new Promise(r => setTimeout(r, ms))
 async function until(what, f) { for (let i = 0; i < 100; i++) { try { const v = await f(); if (v) return v } catch {} await wait(100) } throw new Error('timed out: ' + what) }
 
-// The words a person sees on the page: no explanations, numbers, month names, warnings or screen-reader text.
-function visible() {
-  const months = /^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Th\d+|CN)$/
-  const out = [], walk = document.createTreeWalker(document.getElementById('panel'), NodeFilter.SHOW_TEXT)
-  for (let n; (n = walk.nextNode());) {
-    const e = n.parentElement
-    if (e.closest('.sr, .explain, .kept, .how, .warning, .tale, .day-only, .night-only, defs') || !e.getClientRects().length) continue
-    out.push(...n.textContent.split(/\s+/).filter(w => /\p{L}{2}/u.test(w) && !months.test(w)))
-  }
-  return out
-}
 // Everything a person reads or hears on the Vietnamese page that is not Vietnamese. A syllable without its marks has one
 // start, up to three vowels and one of a few endings, which English words mostly do not.
 function foreign() {
@@ -34,7 +23,7 @@ function foreign() {
   const out = [document.title], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   for (let n; (n = walk.nextNode());) if (!n.parentElement.closest('script, style, #lang, .code, b')) out.push(n.textContent)
   for (const e of document.querySelectorAll('[aria-label]:not(#lang), [title]')) out.push(e.getAttribute('aria-label') || e.getAttribute('title'))
-  const fine = /^(RotexAI|Rotex|AI|journey|py|git|k|[MPCFWHRB]{4}|T|Th|CN)$/
+  const fine = /^(RotexAI|Rotex|AI|journey|py|git|k|file|[MPCFWHRB]{4}|[MPCFWHRB]|T|Th|CN)$/
   return [...new Set(out.flatMap(t => t.match(/\p{L}+/gu) || []).filter(w => !fine.test(w) && !syllable.test(w.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd'))))]
 }
 // Words that stick out of their box or their drawing, or lie on one another. A text's box is higher than its letters,
@@ -114,17 +103,24 @@ try {
         assert.ok(await run('document.documentElement.scrollWidth') <= width, `sideways scroll at ${width}: ${where}`)
         assert.deepEqual(await run(`(${crowded})()`), [], `crowded at ${width}: ${where}`)
       }
-      // Every chart has both lines, nothing opens or closes, and the words stay few.
+      // Every chart says what it shows in whole sentences; nothing opens or closes, and no button turns pages.
       const charts = await run(`[...document.querySelectorAll('[data-chart]')].map(p => [p.dataset.chart, p.querySelector('.say')?.textContent || '', p.querySelector('.read')?.textContent || ''])`)
       charts.forEach(([chart, say, read]) => {
-        assert.ok(say && say.split(/\s+/).length <= 12 * long, `${chart} says too much or nothing: ${say}, ${where}`)
-        assert.ok(read && read.split(/\s+/).length <= 10 * long, `${chart} has no short way to read it: ${read}, ${where}`)
+        // The verdicts carry the sentences of the story; strengths and shadows have none of their own.
+        if (!['good', 'gap', 'next', 'strengths', 'shadows', 'mate', 'kind'].includes(chart)) assert.ok(say && say.split(/\s+/).length <= 25 * long, `${chart} says too much or nothing: ${say}, ${where}`)
+        assert.ok(read.split(/\s+/).length <= 14 * long, `${chart} says too long how to read it: ${read}, ${where}`)
       })
       assert.equal(await run(`document.querySelectorAll('[aria-expanded], details').length`), 0, `something opens: ${where}`)
-      const seen = await run(`(${visible})()`)
-      const most = Math.round((tab === 'recap' ? 60 : 90) * long)
-      assert.ok(seen.length <= most, `${seen.length} visible words, at most ${most}, ${where}: ${seen.join(' ')}`)
+      assert.equal(await run(`[...document.querySelectorAll('#body button')].filter(b => /^(Next|Previous|Sau|Trước)$/.test(b.textContent)).length`), 0, `a button turns pages: ${where}`)
       if (tab === 'recap') assert.ok(charts.length >= 8, where)
+      // Wisdom solves: each lesson with its parts, and no sentence of it twice.
+      if (tab === 'wisdom') assert.equal(await run(`[...document.querySelectorAll('.lesson-stop')].filter(l => l.querySelectorAll('.steps-list li').length === 3 && l.querySelector('.bubble.good') && l.querySelector('.paste button')).length`), 3, where)
+      // The box of a day stands clear of its square and reads as rows, not as one sentence.
+      if (tab === 'journey') {
+        const seen = await run(`(() => { const m = [...document.querySelectorAll('[data-chart=calendar] .hit')].find(e => e.getAttribute('aria-label').includes(',')); m.scrollIntoView({ block: 'center', behavior: 'instant' }); m.dispatchEvent(new MouseEvent('click', { bubbles: true })); const t = document.getElementById('tip').getBoundingClientRect(), r = m.getBoundingClientRect(); return [!!document.querySelector('#tip .tip-row b'), t.bottom <= r.top || t.top >= r.bottom, t.left >= 0 && t.right <= innerWidth, m.classList.contains('held')] })()`)
+        assert.deepEqual(seen, [true, true, true, true], `the box of a day, ${where}`)
+        await run(`scrollTo(0, 0); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`)
+      }
       // No tap changes the height of a section. Marks are drawn again by some taps, so they are found by number.
       const heights = () => run(`[...document.querySelectorAll('#body > section')].map(s => Math.round(s.getBoundingClientRect().height))`)
       const before = await heights(), targets = `[...document.querySelectorAll('#body [role=button], #body button')]`
@@ -143,6 +139,12 @@ try {
       assert.equal(await run('location.hash'), '#' + next, kind)
       assert.ok(await run('scrollY') < 5, `the gate opens ${next} away from its top, ${kind}`)
     }
+    // "See how to do it" on Recap opens the first lesson of Wisdom where it stands.
+    await run(`location.hash = 'recap'`); await wait(200); await until('recap', () => run(`!document.querySelector('.walk') && !!document.querySelector('a[data-stop]')`))
+    await run(`document.querySelector('.verdict a[data-stop]').click()`); await wait(200)
+    await until(`the walk to the lesson, ${kind}`, () => run(`!document.querySelector('.walk')`)); await wait(300)
+    assert.deepEqual(await run(`[location.hash, Math.abs(document.querySelector('section.lesson-stop').getBoundingClientRect().top - 24) < 60]`), ['#wisdom', true], `the first lesson, ${kind}`)
+    await run(`location.hash = 'character'`); await wait(200); await until('character', () => run(`!document.querySelector('.walk')`))
     // At the mirror: a change of the world or of the window draws it once, its button opens "Prepare to share", and
     // "Back to the start" leads to the top of Recap.
     await until(`the mirror, ${kind}`, () => run(`!!document.querySelector('.mirror .mirror-share')`))

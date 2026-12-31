@@ -3,16 +3,35 @@
 import { TALES } from './tales.js'
 import { emblem as portrait } from './people.js'
 import * as world from './world.js'
-import { CHARTS, compact, companion, CONCLUSION, EMPTY, ENDS, FIRST_STEPS, FAMILIES, fits, HABITS, LABELS as L, MONTHS, MONTHS_LETTER, MONTHS_SHORT, num, OF100, OUTCOMES, SENTENCES, SIDES, SKY, TEXT as T, TYPES, WEEK, WEEK_LETTER, WEEK_SHORT } from './words.js'
+import { CHANGE, CHARTS, compact, companion, CONCLUSION, CRAFT_UNITS, EMPTY, ENDS, FINDINGS, FIRST_STEPS, FAMILIES, fits, HABITS, LABELS as L, LEARN, LEVELS, LINKS, MATE_ROWS, MONTHS, MONTHS_LETTER, MONTHS_SHORT, num, OF100, OUTCOMES, READS, SENTENCES, SIDES, SKY, TEXT as T, TYPES, unit, UNITS, WEEK, WEEK_LETTER, WEEK_SHORT } from './words.js'
 
 export const $ = (t, p = {}, ...kids) => { const e = document.createElement(t); set(e, p); e.append(...kids.flat(9).filter(k => k != null && k !== false)); return e }
 export const S = (t, p = {}, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); set(e, p); e.append(...kids.flat(9).filter(k => k != null && k !== false)); return e }
 function set(e, p) { for (const [k, v] of Object.entries(p)) if (v == null || v === false) continue; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v) }
 
 const tip = document.getElementById('tip')
-export const hint = text => ({ onpointerenter: e => show(e, text), onpointermove: e => show(e, text), onpointerleave: hide, onfocus: e => show(e, text), onblur: hide, onclick: e => show(e, text) })
-function show(e, text) { const r = e.target.getBoundingClientRect(); tip.textContent = text; tip.hidden = false; const x = e.clientX || r.x + r.width / 2, y = e.clientY || r.y; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, x - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + 'px' }
-export function hide() { tip.hidden = true }
+export const hint = what => ({ onpointerenter: e => show(e, what), onpointerleave: hide, onfocus: e => show(e, what), onblur: hide, onclick: e => show(e, what) })
+// What the box says: one line of text, or a quiet title with one row for each count.
+const box = (title, ...rows) => ({ title, rows: rows.filter(Boolean) })
+const counts = (n, label) => [num(n), unit(n, label)]
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t
+let held = null
+// The box stands above its mark, or under it where it would cover the month names or leave the window.
+function show(e, what) {
+  hide()
+  const mark = e.target.closest?.('.hit') || e.target
+  tip.replaceChildren(...typeof what === 'string' ? [$('p', {}, what)]
+    : [$('p', { class: 'tip-title' }, what.title), ...what.rows.map(([n, noun]) => $('p', { class: 'tip-row' }, $('b', {}, n), $('span', {}, noun)))])
+  tip.hidden = false; held = mark; mark.classList.add('held')
+  const r = mark.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, middle = r.x + r.width / 2
+  const x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, middle - w / 2))
+  const names = [...(mark.ownerSVGElement?.querySelectorAll('text.axis') || [])].map(t => t.getBoundingClientRect())
+  const above = r.top - h - 10, covers = above < 4 || names.some(n => n.bottom > above && n.top < above + h && n.right > x && n.left < x + w)
+  const below = covers && r.bottom + h + 10 < innerHeight
+  tip.classList.toggle('below', below); tip.style.left = x + 'px'; tip.style.top = (below ? r.bottom + 10 : Math.max(4, above)) + 'px'
+  tip.style.setProperty('--at', Math.max(12, Math.min(w - 12, middle - x)) + 'px')
+}
+export function hide() { tip.hidden = true; held?.classList.remove('held'); held = null }
 // A tip that a tap opened goes when the reader scrolls or touches anything else.
 addEventListener('scroll', hide, { passive: true }); addEventListener('pointerdown', e => e.target.closest?.('.hit') || hide())
 async function copy(text, label) { try { await navigator.clipboard.writeText(text); label.textContent = L.copied } catch { label.textContent = L.byHand } setTimeout(() => label.textContent = label.dataset.t, 2200) }
@@ -110,10 +129,49 @@ function kept(list, at = 0) {
 
 // Every chart: its name and two lines, what it says about this traveller and how to read it.
 let mode = {}
-const lines = (chart, n) => { const all = { ...mode, ...n }; return $('p', { class: 'explain' }, $('span', { class: 'say' }, CHARTS[chart].say(all)), ' ', $('span', { class: 'read' }, CHARTS[chart].read(all))) }
-const picture = (tab, cls, chart, n, name, ...kids) => $('div', { class: `picture ${cls}`, 'data-chart': chart }, name && $('h2', {}, name), lines(chart, n), tab && more(tab), kids)
-const more = tab => $('a', { class: 'more', href: '#' + tab, 'aria-label': T.openTab(tab) },
-  S('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, path('M4 10h12M11 5l5 5-5 5', 's1')))
+const lines = (chart, n) => {
+  const all = { ...mode, ...n }, say = CHARTS[chart].say(all), read = CHARTS[chart].read(all)
+  return (say || read) && $('p', { class: 'explain' }, say && $('span', { class: 'say' }, say), ' ', read && $('span', { class: 'read' }, read))
+}
+const picture = (tab, cls, chart, n, name, ...kids) => $('div', { class: `picture ${cls}`, 'data-chart': chart }, name && $('h2', {}, name), lines(chart, n), kids, tab && more(tab))
+// A link in words to where there is more; `stop` names the place on that page where the reader should arrive.
+const more = (tab, words = T.openTab(tab), stop) => $('a', { class: 'more', href: '#' + tab, 'data-stop': stop }, words)
+
+// What a picture says about how this person works, under it. One form everywhere.
+function concl(text, advice, label = L.conclusion) {
+  return (text || advice) && $('div', { class: 'concl' }, $('p', { class: 'concl-label' }, label), text && $('p', {}, text), advice && part(L.todo, $('p', {}, advice)))
+}
+const part = (label, ...body) => $('div', { class: 'named-part' }, $('h4', {}, label), body)
+// The story's conclusion for a chart, or else the page's own. Where a shared page holds no exact numbers, always its own.
+const UNSHARED = ['sun', 'hours', 'walks', 'calendar']
+const reading = (d, s, key, n, advice) => concl(!(d.shared && UNSHARED.includes(key)) && s.reads?.[key] || READS[key]({ ...n, shared: !!d.shared }), advice)
+// The conclusion about the person: larger, with its own title.
+function verdictAbout(f, label) {
+  const x = typeof f === 'string' ? { text: f } : f
+  return x && (x.title || x.text) && $('div', { class: 'concl big' }, $('p', { class: 'concl-label' }, label), x.title && $('h3', {}, x.title), x.text && $('p', {}, x.text), x.advice && part(L.todo, $('p', {}, x.advice)))
+}
+const summary = f => { const x = verdictAbout(f, L.allInAll); return x && $('section', { class: 'allinall' }, x) }
+
+// ---- Numbers with their nouns on the picture: two bars, a hundred dots with both parts named, or one dot each.
+const unitOf = c => c.unit || (c.of === 100 || OF100.test(c.unit || '') ? L.of100 : '')
+const bar = (words, share, cls) => $('li', { class: cls }, $('span', {}, words), $('i', { style: `width:${Math.max(3, Math.round(share * 100))}%` }))
+const dotted = (n, filled, cols = 10, step = 12) => S('svg', { class: 'dotted', viewBox: `0 0 ${cols * step} ${Math.ceil(n / cols) * step}`, style: `width:${cols * step}px`, 'aria-hidden': 'true' },
+  Array.from({ length: n }, (_, i) => dot((i % cols + .5) * step, (Math.floor(i / cols) + .5) * step, i < filled ? step * .38 : step * .22, i < filled ? 'f1' : 'fq')))
+const mark = cls => S('svg', { viewBox: '-8 -8 16 16', 'aria-hidden': 'true' }, dot(0, 0, cls === 'f1' ? 6 : 4, cls))
+function pictured(c, goal) {
+  const u = unitOf(c)
+  if (c.kind === 'change' && goal) return $('div', { class: 'pictured walkto' },
+    S('svg', { viewBox: '0 0 300 66', 'aria-hidden': 'true' }, path('M26 52C80 46 110 66 160 50S230 30 270 36', 'trailway'), walker(14, 50), path('M272 38V6', 's1'), path('M272 6h24l-7 8l7 8h-24Z', 'f1')),
+    $('p', {}, $('span', {}, T.todayAt(c.from, u)), $('span', {}, T.targetAt(c.to, u))))
+  if (c.kind === 'change') { const top = Math.max(c.from, c.to, 1); return $('ul', { class: 'pictured bars' }, bar(T.startAt(c.from, u), c.from / top, 'was'), bar(T.nowAt(c.to, u), c.to / top, 'is')) }
+  if (c.kind === 'share') {
+    const all = c.of || 100, filled = Math.round(c.value / all * 100), words = c.parts?.length === 2
+    return $('div', { class: 'pictured share-of' }, dotted(100, filled), $('ul', {}, $('li', {}, mark('f1'), words ? T.part(c.value, c.parts[0]) : T.hundred(c.value, c.unit)), words && $('li', {}, mark('fq'), T.part(all - c.value, c.parts[1]))))
+  }
+  const n = Math.min(120, Math.round(c.value))
+  return $('div', { class: 'pictured count-of' }, dotted(n, n, Math.min(20, Math.max(1, n))), $('p', {}, T.part(c.value, c.unit || '')))
+}
+function walker(x, y) { const g = S('g', { class: 'man' }); g.innerHTML = world.traveller(x, y, 1.4, 'currentColor'); return g }
 
 // A day is [date, messages, changes]; on a shared page it is [date, level]. Both become the same five steps, 0 is rest.
 function steps(d) {
@@ -149,8 +207,10 @@ function year(d, turns) {
         rays.push(`M${p(near, thin, -1)}L${p(reach - wide / 2, wide, -1)}Q${xy(mid, reach + wide / 2)} ${p(reach - wide / 2, wide, 1)}L${p(near, thin, 1)}Z`)
       } else dots.push(at(mid, near + 2.5))
       const when = group.length > 1 ? T.span(nice(group[0][0]), nice(group.at(-1)[0])) : nice(group[0][0])
-      const told = d.shared ? how(Math.round(v) || (v ? 1 : 0)) : T.dayCounts(sum(group.map(x => x[1])), sum(group.map(x => x[2])))
-      nodes.push(tap(path(`M${xy(a, near - 4)}L${xy(a, far)}L${xy(a + span, far)}L${xy(a + span, near - 4)}Z`, 'none'), T.sentence(when, told), T.tip(when, told)))
+      const m = sum(group.map(x => x[1])), c = sum(group.map(x => x[2]))
+      const told = d.shared ? how(Math.round(v) || (v ? 1 : 0)) : T.dayCounts(m, c)
+      const inBox = d.shared ? box(when, ['', told]) : box(when, ...m || c ? [m && counts(m, L.messages), c && counts(c, L.changes)] : [['', cap(L.rest)]])
+      nodes.push(tap(path(`M${xy(a, near - 4)}L${xy(a, far)}L${xy(a + span, far)}L${xy(a + span, near - 4)}Z`, 'none'), T.sentence(when, told), inBox))
     }
     rove(nodes)
     // Turning points sit on the rim; close ones move apart so that the numbers never touch.
@@ -194,43 +254,13 @@ function year(d, turns) {
   return marks.length ? [drawing, told.box] : drawing
 }
 
-// Better, weaker and next. Each is one small drawing under its sentence.
-function verdict(k, c) {
+// Better, weaker and next: what it is, a plain title, two short sentences and a picture with words on it.
+function verdict(k, c, lesson) {
   if (!c) return null
-  const { title, text: sentence, chart, explain } = typeof c === 'string' ? { title: CONCLUSION[k], text: c } : c
-  const lead = CONCLUSION[k]
-  const glyph = S('svg', { viewBox: '-10 -10 20 20', 'aria-hidden': 'true' }, k === 'good' ? path('M0 7V-7M-6-1L0-7L6-1', 's1') : k === 'gap' ? [dot(0, 0, 6, 'ring-wait'), dot(0, 0, 2, 'fw')] : [path('M-5 8V-8', 's1'), path('M-5-8H7L3-4L7 0H-5Z', 'f1')])
-  const name = $('h2', {}, glyph, chart && $('span', { class: 'sr' }, T.lead(lead)), title || lead)
-  if (!chart) return $('div', { class: 'picture verdict' }, name, more(TOLD[k]), $('p', { class: 'plain' }, sentence))
-  return $('div', { class: 'picture verdict', 'data-chart': k }, name, lines(k, { kind: chart.kind, text: sentence, explain }), more(TOLD[k]),
-    $('div', { class: 'show' }, $('span', { class: 'sr' }, measured(chart)), fluid(W => drawn(k, chart, W))))
-}
-const TOLD = { good: 'glimmers', gap: 'stumbles', next: 'wisdom' }
-const measured = c => c.kind === 'change' ? T.change(c.from, c.to, c.unit || '') : T.value(c.value, c.of, c.unit || '')
-function drawn(k, c, W) {
-  const w = Math.min(W, 340), V = Math.max(w, 240), H = 150, big = (x, y, s, p) => text(x, y, typeof s === 'number' ? num(s) : s, { class: 'huge', ...p })
-  const out = (...kids) => S('svg', { width: w, height: H * w / V, viewBox: `0 0 ${V} ${H}`, 'aria-hidden': 'true' }, kids)
-  // A share of a hundred says so, small beside its number.
-  const hundred = c.of === 100 || OF100.test(c.unit || '')
-  const beside = (x, y, anchor) => hundred && text(x, y, L.of100, { class: 'axis', 'text-anchor': anchor })
-  if (c.kind === 'change') {
-    const top = Math.max(c.from, c.to, 1), y = v => 128 - v / top * 74, x0 = 36, x1 = V - 44
-    if (k !== 'next') return out(path(`M8 140H${V - 8}`, 'base'), path(`M${x0} ${y(c.from)}H${x1}`, 'dash'),
-      path(`M${x0} ${y(c.from)}L${x1} ${y(c.to)}`, 'slope'), dot(x0, y(c.from), 7, 'ring'), dot(x1, y(c.to), 9, 'f1'),
-      big(x0, y(c.from) - 18, c.from, { class: 'huge soft-ink' }), big(x1, y(c.to) - 18, c.to), beside(x1 + 14, y(c.to) + 22, 'middle'))
-    // The pole leaves room at its right for "of 100", which is longer in some languages.
-    const mid = (x0 + x1) / 2, far = x1 - (hundred ? 22 : 4)
-    const man = S('g', { class: 'man' }); man.innerHTML = world.traveller(x0, 112, 1.5, 'currentColor')
-    return out(path(`M8 140H${V - 8}`, 'base'), path(`M${x0 - 20} 116C${x0 + 30} 110 ${mid - 30} 138 ${mid} 120S${far - 40} 92 ${far} 96`, 'trailway'), man,
-      path(`M${far} 97V46`, 's1'), path(`M${far} 46h30l-8 10l8 10h-30Z`, 'f1'), big(x0 + 4, 52, c.from, { class: 'huge soft-ink' }), big(far - 8, 32, c.to), beside(far + 4, 84, 'start'))
-  }
-  if (c.kind === 'share') {
-    const step = 13.5, filled = Math.round(c.value / (c.of || 100) * 100), left = (V - 225) / 2
-    return out(path(`M8 140H${V - 8}`, 'base'), Array.from({ length: 100 }, (_, i) => dot(left + (i % 10 + .5) * step, (Math.floor(i / 10) + .5) * step, i < filled ? 5 : 3, i < filled ? 'f1' : 'fq')),
-      big(left + 190, 80, c.value), beside(left + 190, 102, 'middle'))
-  }
-  const n = Math.min(60, Math.round(c.value)), cols = Math.min(n, 12)
-  return out(path(`M8 140H${V - 8}`, 'base'), big(V / 2, 72, c.value), Array.from({ length: n }, (_, i) => dot(V / 2 + (i % cols - (cols - 1) / 2) * 16, 98 + Math.floor(i / cols) * 12, 4.5, 'f1')))
+  const v = typeof c === 'string' ? { text: c } : c, to = { good: 'glimmers', gap: 'stumbles', next: 'wisdom' }[k]
+  return $('div', { class: 'picture verdict', 'data-chart': v.chart ? k : null }, $('p', { class: 'kicker' }, CONCLUSION[k]), v.title && $('h2', {}, v.title),
+    $('p', { class: 'explain' }, $('span', { class: 'say' }, v.text), v.explain && $('span', { class: 'read' }, v.explain)),
+    v.chart && pictured(v.chart, k === 'next'), more(to, LINKS[k], k === 'next' ? lesson : null))
 }
 
 // Columns for months and weekdays. `items` are [short name, one letter, value, sentence].
@@ -238,10 +268,10 @@ function columns(label, items, high = () => 200, numbered = true) {
   const top = Math.max(1, ...items.map(i => i[2])), best = items.findIndex(i => i[2] === top)
   return fluid(W => {
     const n = items.length, step = Math.min(120, W / n), left = (W - step * n) / 2 + step / 2, base = high(W), bw = clamp(step * .56, 8, 46)
-    const nodes = rove(items.map(([, , v, sentence], i) => {
+    const nodes = rove(items.map(([, , v, sentence, short], i) => {
       const x = left + i * step, h = v ? Math.max(2, v / top * (base - 30)) : 0, r = Math.min(bw / 2, 5, h)
       return tap(S('g', {}, S('rect', { x: x - step / 2, y: 0, width: step, height: base, fill: 'transparent' }),
-        h > 0 && path(`M${x - bw / 2} ${base}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}Z`, i === best ? 'f1' : 'f2')), sentence)
+        h > 0 && path(`M${x - bw / 2} ${base}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}Z`, i === best ? 'f1' : 'f2')), sentence, short)
     }))
     return svg(W, base + 26, label, path(`M0 ${base}H${W}`, 'base'), nodes,
       items.map(([name, letter], i) => text(left + i * step, base + 21, step < 30 ? letter : name, { class: 'axis', 'aria-hidden': 'true' })),
@@ -257,7 +287,7 @@ function weekdays(d) {
 function week(d) {
   const by = weekdays(d), mean = sum(by.map(b => b[2])) / 7
   const told = ([m, c, v]) => d.shared ? (v >= mean ? L.busyWeekday : L.quietWeekday) : T.weekday(m, d.has_code ? c : null)
-  return columns(T.weekLabel(by.map((b, i) => [WEEK[i], told(b)])), by.map((b, i) => [WEEK_LETTER[i], WEEK_LETTER[i], b[2], T.sentence(WEEK[i], told(b))]), W => 2 * dial(W) + 34, !d.shared)
+  return columns(T.weekLabel(by.map((b, i) => [WEEK[i], told(b)])), by.map((b, i) => [WEEK_LETTER[i], WEEK_LETTER[i], b[2], T.sentence(WEEK[i], told(b)), d.shared ? box(WEEK[i], ['', told(b)]) : box(WEEK[i], counts(b[0], L.messages), d.has_code && counts(b[1], L.changes))]), W => 2 * dial(W) + 34, !d.shared)
 }
 
 // The field of a month that is counted, and what to call it.
@@ -265,7 +295,7 @@ const counted = d => d.has_code ? ['commits', 'changes'] : d.months.every(m => m
 function output(d) {
   const [field, of] = counted(d)
   return columns(T.list(L[of], d.months.map(m => [monthName(m.month), m[field]])),
-    d.months.map(m => [MONTHS_SHORT[monthOf(m.month)], MONTHS_LETTER[monthOf(m.month)], m[field], T.sentence(monthName(m.month), T.count(of, m[field]))]))
+    d.months.map(m => [MONTHS_SHORT[monthOf(m.month)], MONTHS_LETTER[monthOf(m.month)], m[field], T.sentence(monthName(m.month), T.count(of, m[field])), box(monthName(m.month), counts(m[field], L[of]))]))
 }
 
 // How chats ended, one dot each, told apart by shape and colour. Waiting is a ring around a dot.
@@ -281,7 +311,7 @@ function endings(q) {
   const chart = fluid(W => {
     const cell = clamp(Math.floor(Math.sqrt(W * 190 / Math.max(1, all.length))), 11, 30), cols = Math.max(1, Math.min(all.length, Math.floor(W / cell))), left = (W - cols * cell) / 2
     const at = i => [left + (i % cols + .5) * cell, (Math.floor(i / cols) + .5) * cell + 4], r = cell * .29
-    const groups = rove(kinds.filter(([k]) => all.includes(k)).map(([k, n]) => tap(S('g', {}, all.map((x, i) => x === k && [S('rect', { x: at(i)[0] - cell / 2, y: at(i)[1] - cell / 2, width: cell, height: cell, fill: 'transparent' }), shape[k](...at(i), r), waiting.has(i) && ring(...at(i), r)])), told(k, n))))
+    const groups = rove(kinds.filter(([k]) => all.includes(k)).map(([k, n]) => tap(S('g', {}, all.map((x, i) => x === k && [S('rect', { x: at(i)[0] - cell / 2, y: at(i)[1] - cell / 2, width: cell, height: cell, fill: 'transparent' }), shape[k](...at(i), r), waiting.has(i) && ring(...at(i), r)])), told(k, n), box(OUTCOMES[k], counts(n, L.chats)))))
     return svg(W, Math.ceil(all.length / cols) * cell + 10, T.list(L.chats, [...kinds, ['waiting', q.waiting]].map(([k, n]) => [OUTCOMES[k], n])), groups)
   })
   return [chart, $('div', { class: 'legend' }, [...kinds, ['waiting', q.waiting]].map(([k, n]) =>
@@ -297,20 +327,23 @@ function compass(habits) {
   const then = h => h.first != null ? points(h, h.first) : null
   const told = h => !h.lit ? T.sentence(HABITS[h.id].name, L.unlit) : T.habit(HABITS[h.id].name, h.id, h.first, h.value, h.points, h.max)
   return fluid(W => {
-    const narrow = W < 420, R = clamp(W / 2 - (narrow ? 74 : 90), 66, 150), cx = W / 2, cy = R + 40, turn = i => (i / habits.length) * 2 * Math.PI - Math.PI / 2
+    const narrow = W < 460, R = clamp(W / 2 - (narrow ? 92 : 124), 56, 140), cx = W / 2, cy = R + 62, turn = i => (i / habits.length) * 2 * Math.PI - Math.PI / 2
     const at = (i, r) => [cx + Math.cos(turn(i)) * r, cy + Math.sin(turn(i)) * r]
     const spot = (h, i, p = h.points) => at(i, h.lit ? R * p / h.max : R * .62)
     const nodes = rove(habits.map((h, i) => {
       const [x, y] = spot(h, i)
       return tap(S('g', {}, dot(x, y, 18, 'none'), h.lit ? [dot(x, y, 6, 'f1 day-only'), star(x, y, 9 + h.points * 2.2, 'f1 night-only')] : star(x, y, 13, 'unlit')),
-        told(h), T.tip(HABITS[h.id].name, h.lit ? T.outOf(h.points, h.max) : L.unlit))
+        told(h), h.lit ? box(HABITS[h.id].name, [num(Math.round(h.value * 10) / 10), UNITS[h.id]]) : box(HABITS[h.id].name, ['', L.unlit]))
     }))
     const labels = habits.map((h, i) => {
       const [x, y] = at(i, R + 18), c = Math.cos(turn(i)), s = Math.sin(turn(i))
-      return text(x, y + (s > .5 ? 10 : s < -.5 ? -2 : 5), HABITS[h.id].short, { class: 'axis', 'text-anchor': c > .3 ? 'start' : c < -.3 ? 'end' : 'middle', 'aria-hidden': 'true' })
+      // A long name stands on two or three lines.
+      const rows = HABITS[h.id].name.split(' ').reduce((a, w) => (a.length && (a.at(-1) + ' ' + w).length <= (narrow ? 11 : 16) ? a[a.length - 1] += ' ' + w : a.push(w), a), [])
+      const top = y + (s > .5 ? 10 : s < -.5 ? -2 - (rows.length - 1) * 15 : 5 - (rows.length - 1) * 7)
+      return S('text', { class: 'axis', 'text-anchor': c > .3 ? 'start' : c < -.3 ? 'end' : 'middle', 'aria-hidden': 'true' }, rows.map((w, k) => S('tspan', { x, y: top + k * 15 }, w)))
     })
     const before = habits.map((h, i) => then(h) != null && h.lit && spot(h, i, then(h))).filter(Boolean)
-    return svg(W, cy + R + 36, T.all(L.habits, habits.map(told)),
+    return svg(W, cy + R + 62, T.all(L.habits, habits.map(told)),
       S('g', { class: 'day-only' }, [1, 2, 3, 4].map(k => dot(cx, cy, R * k / 4, 'grid')), habits.map((_, i) => path(through([[cx, cy], at(i, R)]), 'grid'))),
       S('g', { class: 'night-only' }, Array.from({ length: 46 }, (_, i) => dot(cx + (rand(i) - .5) * R * 2.4, cy + (rand(i + 50) - .5) * R * 2.1, .7 + rand(i + 9), 'fq')),
         habits.map((_, i) => path(through([[cx, cy], at(i, R)]), 'faint'))),
@@ -333,33 +366,53 @@ function biggest(d) {
   const [field, of] = counted(d), best = d.months.reduce((a, b) => b[field] > a[field] ? b : a)
   return { best: monthName(best.month), value: best[field], what: of, code: d.has_code }
 }
-const strongest = habits => ends(habits.filter(h => h.lit).map(h => [HABITS[h.id].name, h.points / h.max]))
+// How many habits are lit, how many of them are better than at the start, and the weakest.
+function habitCounts(habits) {
+  const lit = habits.filter(h => h.lit), weak = ranked(habits).at(-1)
+  return { lit: lit.length, grew: lit.some(h => h.first != null) ? lit.filter(h => better(h) === 'better').length : null, weak: weak && HABITS[weak.id].name, start: lit.some(h => h.first != null) }
+}
+const ranked = habits => habits.filter(h => h.lit).sort((a, b) => b.points / b.max - a.points / a.max)
+// With focus, fewer projects is better.
+const better = h => h.first == null ? null : h.value === h.first ? 'same' : (h.id === 'focus' ? h.value < h.first : h.value > h.first) ? 'better' : 'worse'
+// The conclusion the page writes when the story has none about the habits.
+function habitFinding(habits) {
+  const by = ranked(habits)
+  if (by.length < 3) return null
+  const gain = h => (h.value - h.first) / (h.first || 1), grew = by.filter(h => better(h) === 'better').sort((a, b) => Math.abs(gain(b)) - Math.abs(gain(a)))[0]
+  return FINDINGS.habits({ strong: by.slice(0, 2), grew: grew ? { id: grew.id, from: grew.first, to: grew.value } : null, weak: by.at(-1) })
+}
 
 function recap(d, s) {
-  const trio = Object.keys(CONCLUSION).map(k => verdict(k, s.conclusion?.[k])).filter(Boolean)
+  const lesson = s.lessons?.[0]?.id
+  const trio = Object.keys(CONCLUSION).map(k => verdict(k, s.conclusion?.[k], lesson)).filter(Boolean)
   const chats = d.quests && d.quests.done + d.quests.mostly + d.quests.not_done + d.quests.talk > 0
-  const start = d.habits.some(h => h.lit && h.first != null)
+  const start = d.habits.some(h => h.lit && h.first != null), lit = d.habits.filter(h => h.lit)
+  const [field] = counted(d), most = biggest(d), by = weekdays(d).map((b, i) => [WEEK[i], b[2]]), busy = [...by].sort((a, b) => b[1] - a[1])
+  const about = verdictAbout(s.findings?.habits || habitFinding(d.habits), L.conclusion)
   return [
     s.private_warning && $('section', {}, $('div', { class: 'warning', role: 'alert' }, S('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, path('M12 3L22 20H2Z', 's-bad'), path('M12 10v4M12 17v.2', 's-bad')),
       $('div', {}, $('h2', {}, SENTENCES.warning), $('p', {}, s.private_warning)))),
     !s.headline && $('section', {}, empty('story')),
-    $('section', {}, picture('journey', 'sunrise', 'sun', { on: d.road.days_on, total: d.road.days_total, quiet: quietest(d) }, L.year, year(d, s.turns || []))),
+    $('section', {}, picture('journey', 'sunrise', 'sun', { on: d.road.days_on, total: d.road.days_total, quiet: quietest(d) }, L.year, year(d, s.turns || []),
+      reading(d, s, 'sun', { on: d.road.days_on, total: d.road.days_total }))),
     trio.length > 0 && $('section', {}, $('div', { class: 'verdicts n' + trio.length }, trio)),
-    $('section', {}, $('div', { class: 'duo' }, picture('journey', '', 'hours', { peak: d.hours.indexOf(Math.max(...d.hours)), night: Math.round(d.night_pct) }, L.hours, hours(d)),
-      picture('journey', '', 'week', ends(weekdays(d).map((b, i) => [WEEK[i], b[2]])), L.weekName, week(d)))),
-    $('section', {}, $('div', { class: 'duo' + (chats ? ' wide' : ' one') }, picture('achievements', '', 'months', biggest(d), d.has_code ? L.saved : L.chatsName, output(d)),
-      chats && picture('achievements', '', 'endings', { done: d.quests.done, chats: d.quests.chats, waiting: d.quests.waiting }, L.outcomes, ...endings(d.quests)))),
-    $('section', {}, picture('character', '', 'habits', { ...strongest(d.habits), start }, L.habits, compass(d.habits),
-        start && $('div', { class: 'legend' }, key(L.start, path('M-8 0H8', 'start')), key(L.now, dot(0, 0, 6, 'f1'))))),
+    $('section', {}, $('div', { class: 'duo' }, picture('journey', '', 'hours', { peak: d.hours.indexOf(Math.max(...d.hours)), night: Math.round(d.night_pct) }, L.hours, hours(d),
+      reading(d, s, 'hours', { peak: d.hours.indexOf(Math.max(...d.hours)), night: Math.round(d.night_pct) })),
+      picture('journey', '', 'week', ends(by), L.weekName, week(d), reading(d, s, 'week', { best: busy[0][0], bestValue: busy[0][1], low: busy.at(-1)[0], lowValue: busy.at(-1)[1] })))),
+    $('section', {}, $('div', { class: 'duo' + (chats ? ' wide' : ' one') }, picture('achievements', '', 'months', most, d.has_code ? L.saved : L.chatsName, output(d),
+        reading(d, s, 'months', { best: most.best, value: most.value, total: sum(d.months.map(m => m[field])), months: d.months.length })),
+      chats && picture('achievements', '', 'endings', { done: d.quests.done, chats: d.quests.chats, waiting: d.quests.waiting }, L.outcomes, ...endings(d.quests),
+        reading(d, s, 'endings', { done: d.quests.done, chats: d.quests.chats, waiting: d.quests.waiting }, SENTENCES.endsAdvice)))),
+    $('section', { class: 'habits-with' }, $('div', { class: about ? 'with' : null }, picture('character', '', 'habits', { ...habitCounts(d.habits), start }, L.habits, compass(d.habits),
+        start && $('div', { class: 'legend' }, key(L.start, path('M-8 0H8', 'start')), key(L.now, dot(0, 0, 6, 'f1')))), about)),
     $('section', {}, picture('character', 'whois', 'type', typed(d.type), L.who, short_(d, s))),
-    closing(ENDS.recap()),
   ]
 }
 
 // ---- The other tabs: one chart to a section, and one small line at the end.
 const chartSection = (chart, n, name, ...kids) => $('section', {}, picture(null, 'part', chart, n, name, ...kids))
 const missing_ = (name, key) => $('section', {}, $('h2', {}, name), empty(key))
-const closing = words => $('section', {}, $('p', { class: 'how' }, words))
+const closing = words => words && $('section', {}, $('p', { class: 'how' }, words))
 
 // ---- Journey
 function calendar(d) {
@@ -379,7 +432,8 @@ function calendar(d) {
       if (!by[day]) { names.push(dot(x, y, 1, 'fq')); continue }
       const [, m, c] = by[day], l = level(by[day])
       nodes.push(tap(S('g', {}, S('rect', { x: x - cell / 2, y: y - cell / 2, width: cell, height: cell, fill: 'transparent' }), square(x, y, cell, Math.min(4, l))),
-        T.sentence(nice(day), d.shared ? how(l) : m || c ? T.plainDay(m, d.has_code ? c : null) : L.rest)))
+        T.sentence(nice(day), d.shared ? how(l) : m || c ? T.plainDay(m, d.has_code ? c : null) : L.rest),
+        box(`${WEEK[(new Date(utc(day)).getUTCDay() + 6) % 7]}, ${nice(day)}`, ...d.shared ? [['', how(l)]] : m || c ? [m && counts(m, L.messages), d.has_code && c && counts(c, L.changes)] : [['', cap(L.rest)]])))
     }
     rove(nodes, 7, 1)
     return svg(W, rows * tall - 6, T.walked(d.road.days_on, d.road.days_total), names, nodes)
@@ -396,14 +450,14 @@ function hours(d) {
     const nodes = rove(d.hours.map((n, h) => {
       const tip = at(h + .5, r + (R - r) * n / top)
       return hit(S('g', {}, path(through([at(h + .5, r), at(h + .5, R)]), 'wide'), n ? [path(through([at(h + .5, r), tip]), 'spoke'), dot(...tip, clamp(R / 30, 3.5, 6), 'f1')] : dot(...at(h + .5, r), 2.2, 'fm')),
-        T.tip(T.hourSpan(h), T.count('messages', n)))
+        box(T.hourSpan(h), counts(n, L.messages)))
     }))
     const out = svg(W, 2 * R + 60, T.clockLabel(d.night_pct),
       path(`M${a}A${R + 8} ${R + 8} 0 0 1 ${b}L${c}A${r - 8} ${r - 8} 0 0 0 ${e}Z`, 'nightpart'), dot(cx, cy, r - 8, 'grid'),
       [0, 6, 12, 18].map(h => { const [x, y] = at(h, R + 20); return text(x, y + 4, h, { class: 'axis' }) }),
       moonMark(...at(3, R + 17)), nodes,
       text(cx, cy + 6, `${Math.round(d.night_pct)}%`, { class: 'big' }), moonMark(cx, cy + 26))
-    nodes.forEach((n, h) => tap(n, T.sentence(T.hourRange(h), T.count('messages', d.hours[h]))))
+    nodes.forEach((n, h) => tap(n, T.sentence(T.hourRange(h), T.count('messages', d.hours[h])), box(T.hourRange(h), counts(d.hours[h], L.messages))))
     return out
   })
 }
@@ -416,7 +470,8 @@ function weekHours(d) {
     const nodes = rove(grid.flatMap((day, i) => day.map((n, h) => {
       const told = T.sentence(T.weekHour(WEEK[i], h), d.shared ? (n ? how(n) : L.rest) : T.count('messages', n))
       return tap(S('g', {}, S('rect', { x: x(h) - cell / 2, y: y(i) - row / 2, width: cell, height: row, fill: 'transparent' }),
-        n ? dot(x(h), y(i), Math.max(1.8, Math.sqrt(n / top) * Math.min(cell, row) * .48), 'f1') : dot(x(h), y(i), 1.2, 'fm')), told)
+        n ? dot(x(h), y(i), Math.max(1.8, Math.sqrt(n / top) * Math.min(cell, row) * .48), 'f1') : dot(x(h), y(i), 1.2, 'fm')), told,
+        box(T.weekHour(WEEK[i], h), d.shared ? ['', n ? how(n) : L.rest] : counts(n, L.messages)))
     })), 1, 24)
     return svg(W, 7 * row + 26, L.busyHours, S('rect', { x: left, y: 0, width: 6 * cell, height: 7 * row, rx: 8, class: 'nightpart' }),
       WEEK.map((name, i) => text(0, y(i) + 4, WEEK_SHORT[i], { class: 'axis', 'text-anchor': 'start', 'aria-hidden': 'true' })),
@@ -439,7 +494,7 @@ function chains(r) {
       return tap(S('g', {}, S('rect', { x: x0, y: y0, width: wide, height: 92, fill: 'transparent' }),
         text(x0, y0 + 40, x.days, { class: 'huge', 'text-anchor': 'start' }), text(x0 + String(x.days).length * 25 + 8, y0 + 40, name, { class: 'axis', 'text-anchor': 'start' }),
         pts.length > 1 && path(through(pts), walked ? 's1' : 'dash'), pts.map(p => dot(...p, walked ? radius : radius - 1, walked ? 'f1' : 'ring'))),
-      T.stretch(name, x.days, when))
+      T.stretch(name, x.days, when), box(when ? `${name}, ${when}` : name, counts(x.days, L.days)))
     }))
     return svg(W, beside ? 96 : 196, L.walkRest, nodes)
   })
@@ -450,9 +505,7 @@ function turnCurve(d, turns) {
   const weeks = new Map()
   for (const x of d.days) { const w = monday(x[0]); weeks.set(w, (weeks.get(w) || 0) + x[1]) }
   const all = [...weeks], top = Math.max(1, ...all.map(w => w[1]))
-  const told = kept(turns.map(t => T.turnShown(nice(t.date), t.title, t.text)))
-  let chosen = 0
-  const drawing = fluid(W => {
+  return fluid(W => {
     const base = 170, high = 110, from = utc(all[0][0]), span = Math.max(1, utc(all.at(-1)[0]) - from)
     const x = t => 14 + clamp((t - from) / span, 0, 1) * (W - 34)
     const pts = all.map(([w, n]) => [x(utc(w)), base - n / top * high])
@@ -462,17 +515,19 @@ function turnCurve(d, turns) {
     let last = -99
     const flags = turns.map((t, i) => {
       const real = x(utc(t.date)), px = last = Math.min(W - 16, Math.max(real, last + 28)), y = yAt(real), up = Math.min(y - 30, base - high - 6 + (i % 2) * 26)
-      return pick(S('g', { 'aria-current': chosen === i ? 'true' : null }, path(`M${real} ${y}L${px} ${up}`, 'lead'), dot(real, y, 4.5, 'turned'), dot(px, up, 16, 'none'), dot(px, up, 12, 'turned'), text(px, up + 4, i + 1, { class: 'num' })),
-        T.flag(i + 1, t.title, nice(t.date), t.text), T.tip(nice(t.date), t.title), () => { chosen = i; told.show(i) })
+      return tap(S('g', {}, path(`M${real} ${y}L${px} ${up}`, 'lead'), dot(real, y, 4.5, 'turned'), dot(px, up, 16, 'none'), dot(px, up, 12, 'turned'), text(px, up + 4, i + 1, { class: 'num' })),
+        T.flag(i + 1, t.title, nice(t.date), t.text), box(nice(t.date), ['', t.title]))
     })
     rove(flags)
     const months = [...new Set(all.map(([w]) => w.slice(0, 7)))].filter(m => utc(m + '-01') >= from)
     return svg(W, base + 26, L.turns, path(curve + `L${pts.at(-1)[0]} ${base}L${pts[0][0]} ${base}Z`, 'under'), path(curve, 's1'), path(`M0 ${base}H${W}`, 'base'),
       months.map(m => text(x(utc(m + '-01')), base + 20, (W < 520 ? MONTHS_LETTER : MONTHS_SHORT)[monthOf(m)], { class: 'axis', 'aria-hidden': 'true' })),
-      !d.shared && text(0, base - high - 44, T.aWeek(compact(top)), { class: 'axis', 'text-anchor': 'start' }), flags)
+      !d.shared && text(0, base - high - 44, T.aWeek(top), { class: 'axis', 'text-anchor': 'start' }), flags)
   })
-  return [drawing, told.box]
 }
+// Every change in full, numbered as on its flag.
+const turnList = turns => $('ol', { class: 'turns' }, turns.map((t, i) => $('li', {}, $('span', { class: 'flagnum', 'aria-hidden': 'true' }, i + 1), $('div', {},
+  $('p', { class: 'when' }, nice(t.date)), $('h3', {}, t.title), $('p', {}, t.text), t.reason && part(L.maybe, $('p', {}, t.reason)), t.advice && part(L.todo, $('p', {}, t.advice))))))
 
 function busiest(d) {
   const cells = (d.week_hours || []).flatMap((day, i) => day.map((n, h) => [n, WEEK[i], h])).sort((a, b) => b[0] - a[0])
@@ -481,18 +536,21 @@ function busiest(d) {
 
 function journey(d, s) {
   const r = d.road, turns = (s.turns || []).filter(t => t.date >= d.covered.first && t.date <= d.covered.last)
+  const walk = r.longest_walk.days, rest = r.longest_rest.days
+  const weekend = !d.shared && d.week_hours && Math.round(sum(d.week_hours.slice(5).flat()) / Math.max(1, sum(d.week_hours.flat())) * 100)
+  const own = !d.shared && FINDINGS.journey({ on: r.days_on, total: r.days_total, walk, rest })
   return [
-    chartSection('calendar', { date: r.busiest.date && nice(r.busiest.date) }, L.calendar, ...calendar(d)),
-    d.week_hours && chartSection('weekhours', busiest(d), L.busyHours, weekHours(d)),
-    chartSection('walks', { walk: r.longest_walk.days, rest: r.longest_rest.days }, L.walkRest, chains(r)),
-    turns.length ? chartSection('turns', { count: turns.length, month: monthName(turns[0].date) }, L.turns, ...turnCurve(d, turns)) : missing_(L.turns, 'turns'),
-    closing(ENDS.journey()),
+    chartSection('calendar', { date: r.busiest.date && nice(r.busiest.date) }, L.calendar, ...calendar(d), reading(d, s, 'calendar', { on: r.days_on, total: r.days_total })),
+    d.week_hours && chartSection('weekhours', busiest(d), L.busyHours, weekHours(d), reading(d, s, 'weekhours', { weekend: d.shared ? undefined : weekend })),
+    chartSection('walks', { walk, rest }, L.walkRest, chains(r), reading(d, s, 'walks', { walk, rest })),
+    turns.length ? chartSection('turns', { count: turns.length, month: monthName(turns[0].date) }, L.turns, turnCurve(d, turns), reading(d, s, 'turns', { count: turns.length }), turnList(turns)) : missing_(L.turns, 'turns'),
+    summary(s.findings?.journey || own),
   ]
 }
 
 // ---- Achievements
 // What was made, month by month. A tap shows that month's sentence; the biggest month is there at the start.
-function made(d, lines_) {
+function made(d, lines_, said) {
   // Each switch position: the field of a month, and what to call its number.
   const kinds = d.has_code ? { code: 'lines', features: 'added' } : { [counted(d)[0]]: counted(d)[1] }
   const names = Object.keys(kinds), count = d.months.length
@@ -508,7 +566,7 @@ function made(d, lines_) {
       return pick(S('g', { 'aria-current': i === at ? 'true' : null }, S('rect', { x: x - step / 2, y: 0, width: step, height: base, fill: 'transparent' }),
         h > 0 ? path(`M${x - bw / 2} ${base}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}Z`, i === at ? 'f1' : 'f2 faded') : dot(x, base - 6, 3, 'fm'),
         i === at && [text(x, base - h - 10, compact(v), { class: 'value' }), path(`M${x - 6} ${base + 34}l6-7l6 7Z`, 'f1')]),
-        sentence(kind, i), T.tip(monthName(m.month), compact(v)), () => { chosen = i; paint(chart, true); show() })
+        sentence(kind, i), box(monthName(m.month), counts(v, L[kinds[kind]])), () => { chosen = i; paint(chart, true); show() })
     }))
     return svg(W, base + 36, T.list(L[kinds[kind]], d.months.map(m => [monthName(m.month), m[kind]])),
       path(`M0 ${base}H${W}`, 'base'), nodes, d.months.map((m, i) => text(left + i * step, base + 21, (step < 34 ? MONTHS_LETTER : MONTHS_SHORT)[monthOf(m.month)], { class: 'axis', 'aria-hidden': 'true' })))
@@ -518,7 +576,7 @@ function made(d, lines_) {
   return chartSection('made', { code: d.has_code, features: sum_('features'), commits: sum_('commits'), chats: d.chats, months: count }, L.months,
     d.has_code && $('div', { class: 'switch' }, $('div', {}, names.map(k => $('button', { type: 'button', 'aria-pressed': k === kind, onclick: e => {
       kind = k; chosen = null; e.target.parentElement.childNodes.forEach(b => b.setAttribute('aria-pressed', b === e.target)); of.textContent = L[kinds[k]]; paint(chart, true); show()
-    } }, L[k]))), of), chart, told.box)
+    } }, L[k]))), of), chart, told.box, said)
 }
 
 // How chats ended: one bar in four parts, and under it, in orange, how many of them still wait.
@@ -530,7 +588,7 @@ function endBar(q) {
     const nodes = kinds.map(([k, n]) => {
       const w = n / all * (W - 3 * (kinds.length - 1)), x0 = x; x += w + 3
       return tap(S('g', {}, S('rect', { x: x0, y: 0, width: Math.max(2, w), height: high, rx: 6, class: 'part-' + k }),
-        w >= 26 && text(x0 + w / 2, high / 2 + 7, num(n), { class: 'inbar ' + (k === 'done' || k === 'notDone' ? 'on-dark' : '') })), T.ended(k, n))
+        w >= 26 && text(x0 + w / 2, high / 2 + 7, num(n), { class: 'inbar ' + (k === 'done' || k === 'notDone' ? 'on-dark' : '') })), T.ended(k, n), box(OUTCOMES[k], counts(n, L.chats)))
     })
     // Waiting chats can have ended any way, so they stand apart from the parts, one ring each.
     const rings = Math.min(q.waiting, Math.floor((W - 90) / 15))
@@ -543,33 +601,25 @@ function endBar(q) {
 }
 const endKey = q => $('div', { class: 'legend' }, [['done', q.done], ['mostly', q.mostly], ['notDone', q.not_done], ['talk', q.talk]].filter(k => k[1] > 0).map(([k]) => key(OUTCOMES[k], S('rect', { x: -7, y: -7, width: 14, height: 14, rx: 3, class: 'part-' + k }))))
 
-// Four small lines, only the first and the last value written.
+// Four ways the code work changed, each as two bars: the first quarter and the latest.
 function craft(all) {
-  const names = ['per_active_day', 'with_tests_pct', 'fix_pct', 'undo_pct']
-  const said = (k, v) => v == null ? SENTENCES.notMeasured : k === 'per_active_day' ? num(v) : `${Math.round(v)}`
-  return $('div', { class: 'four' }, names.map(k => {
-    const have = all.map(c => [T.period(c.period), c[k]]).filter(h => h[1] != null), top = Math.max(1, ...have.map(h => h[1]))
-    const told = T.craft(L[k], k !== 'per_active_day', have.map(([p, v]) => [p, said(k, v)]))
-    return $('div', {}, $('h3', {}, L[k]), fluid(W => {
-      const w = Math.min(W, 260), x = i => 6 + (have.length > 1 ? i / (have.length - 1) : .5) * (w - 12), y = v => 76 - v / top * 46
-      const pts = have.map(([, v], i) => [x(i), y(v)])
-      const node = tap(S('g', {}, S('rect', { x: 0, y: 0, width: w, height: 92, fill: 'transparent' }), path(`M0 82H${w}`, 'base'), pts.length > 1 && path(through(pts), 's1'),
-        have.length > 0 && [dot(...pts[0], 4.5, 'ring'), dot(...pts.at(-1), 6, 'f1'), text(0, pts[0][1] - 12, said(k, have[0][1]), { class: 'value soft-ink', 'text-anchor': 'start' }),
-          have.length > 1 && text(w, pts.at(-1)[1] - 12, said(k, have.at(-1)[1]), { class: 'value', 'text-anchor': 'end' })]), told)
-      node.setAttribute('tabindex', 0)
-      return svg(w, 92, told, node)
-    }), k !== 'per_active_day' && $('p', { class: 'of' }, L.of100))
+  return $('div', { class: 'four' }, ['per_active_day', 'with_tests_pct', 'fix_pct', 'undo_pct'].map(k => {
+    const have = all.map(c => c[k]).filter(v => v != null), round = v => k === 'per_active_day' ? v : Math.round(v)
+    return $('div', {}, $('h3', {}, L[k]), have.length > 1 ? pictured({ kind: 'change', from: round(have[0]), to: round(have.at(-1)), unit: CRAFT_UNITS[k] }) : $('p', { class: 'when' }, SENTENCES.notMeasured))
   }))
 }
 
 function achievements(d, s) {
   const stories = (s.months || []).filter(m => d.months.some(x => x.month === m.month)), q = d.quests
-  const tested = d.craft?.map(c => c.with_tests_pct).filter(v => v != null) || []
+  const tested = d.craft?.map(c => c.with_tests_pct).filter(v => v != null) || [], move = tested.length > 1 ? { from: Math.round(tested[0]), to: Math.round(tested.at(-1)) } : {}
+  const sum_ = k => sum(d.months.map(m => m[k] || 0))
+  const counts_ = { code: d.has_code, features: sum_('features'), commits: sum_('commits'), chats: d.chats, months: d.months.length }
+  const pct = q && Math.round((q.done + q.mostly) / Math.max(1, q.done + q.mostly + q.not_done + q.talk) * 100)
   return [
-    made(d, stories),
-    q ? chartSection('ends', { pct: Math.round((q.done + q.mostly) / Math.max(1, q.done + q.mostly + q.not_done + q.talk) * 100) }, L.outcomes, endBar(q), endKey(q)) : missing_(L.outcomes, 'quests'),
-    d.craft?.length > 1 ? chartSection('craft', tested.length > 1 ? { from: Math.round(tested[0]), to: Math.round(tested.at(-1)) } : {}, L.craft, craft(d.craft)) : missing_(L.craft, 'craft'),
-    closing(ENDS.achievements({ code: d.has_code })),
+    made(d, stories, reading(d, s, 'made', counts_)),
+    q ? chartSection('ends', { pct }, L.outcomes, endBar(q), endKey(q), reading(d, s, 'ends', { pct }, SENTENCES.endsAdvice)) : missing_(L.outcomes, 'quests'),
+    d.craft?.length > 1 ? chartSection('craft', move, L.craft, craft(d.craft), reading(d, s, 'craft', move)) : missing_(L.craft, 'craft'),
+    summary(s.findings?.achievements || (!d.has_code || counts_.features ? FINDINGS.achievements({ ...counts_, ...move }) : null)),
   ]
 }
 
@@ -585,12 +635,16 @@ function emblem(code, cls = '') {
   return box
 }
 
+// The kind of traveller: the portrait, its name, and what each of its four letters means in daily work.
 function kind(t) {
   const type = !t.first_steps && t.code && TYPES[t.code]
-  const words = t.first_steps ? [$('p', { class: 'typename' }, FIRST_STEPS.name), $('p', { class: 'typeline tale' }, FIRST_STEPS.line)]
-    : type ? [$('p', { class: 'typename' }, type.name), $('p', { class: 'sign' }, $('span', { class: 'code' }, [...t.code].map(l => $('b', {}, l))), t.sky && skyIcon(t.sky), t.sky && $('span', { class: 'sr' }, SKY[t.sky].under)), $('p', { class: 'typeline tale' }, type.line)]
+  const words = t.first_steps ? [$('p', { class: 'typename' }, FIRST_STEPS.name), $('p', { class: 'typeline' }, FIRST_STEPS.line)]
+    : type ? [$('p', { class: 'typename' }, type.name), $('p', { class: 'typeline' }, type.line),
+      t.sky && $('p', { class: 'sky' }, skyIcon(t.sky), SKY[t.sky].means)]
       : [empty('type')]
-  return chartSection('kind', { family: type && FAMILIES[type.family].name, about: type && FAMILIES[type.family].about, first: t.first_steps }, L.who, $('div', { class: 'kind' }, emblem(type ? t.code : null), $('div', {}, words)))
+  return chartSection('kind', { family: type && FAMILIES[type.family].name, about: type && FAMILIES[type.family].about, first: t.first_steps, name: type && type.name }, L.who,
+    $('div', { class: 'kind' }, emblem(type ? t.code : null), $('div', {}, words)),
+    type && $('ul', { class: 'letters' }, [...t.code].map((l, i) => $('li', {}, $('b', { 'aria-hidden': 'true' }, l), $('span', {}, T.letter(l, Object.values(SIDES)[i].ways[l]))))))
 }
 
 // Where the line is in the middle: the way on the left, the way on the right, and the value at the far right.
@@ -604,56 +658,41 @@ function sides(all) {
     const node = $('div', { class: 'side', tabindex: 0 }, $('div', { class: 'ways', 'aria-hidden': 'true' }, way(a), way(b)),
       $('div', { class: 'track' }, $('s'), at != null && $('i', { style: `left:${at}%`, class: s.close_call ? 'close' : s.value == null ? 'told' : null })),
       s.close_call && $('p', { class: 'when' }, L.closeCall))
-    return tap(node, T.sideSaid(side.question, s.letter ? side.ways[s.letter].name : SENTENCES.notMeasured, value, side.line, s.close_call), value)
+    return tap(node, T.sideSaid(side.question, s.letter ? side.ways[s.letter].name : SENTENCES.notMeasured, value, side.line, s.close_call), box(side.question, ['', value]))
   }))
 }
 
-// Seven habits on one scale: from a ring at the start to a dot now. Red only where a habit fell.
-function habitLines(habits) {
-  return fluid(W => {
-    const left = 82, right = W - 14, row = 36, y = i => i * row + row / 2
-    const nodes = rove(habits.map((h, i) => {
-      const x = p => left + (p - 1) / (h.max - 1) * (right - left), then = h.lit && h.first != null ? points(h, h.first) : null, name = HABITS[h.id].name
-      const said = !h.lit ? L.unlit : T.habitNow(h.id, h.first, h.value)
-      return tap(S('g', {}, S('rect', { x: 0, y: y(i) - row / 2, width: W, height: row, fill: 'transparent' }),
-        text(0, y(i) + 5, HABITS[h.id].short, { class: 'axis', 'text-anchor': 'start' }),
-        path(`M${left} ${y(i)}H${right}`, h.lit ? 'grid' : 'dash'), Array.from({ length: h.max }, (_, k) => dot(x(k + 1), y(i), 2.5, 'fq')),
-        h.lit && then != null && then !== h.points && path(`M${x(then)} ${y(i)}H${x(h.points)}`, h.points < then ? 's-bad move' : 's1 move'),
-        then != null && dot(x(then), y(i), 8.5, 'then'), h.lit && dot(x(h.points), y(i), 6, 'f1')), T.habitRow(name, h.lit ? T.outOf(h.points, h.max) : '', said), T.tip(name, said))
-    }))
-    return svg(W, habits.length * row + 24, L.habits, nodes,
-      text(left, habits.length * row + 18, L.weak, { class: 'axis', 'text-anchor': 'start' }), text(right, habits.length * row + 18, L.strong, { class: 'axis', 'text-anchor': 'end' }))
-  })
+// Seven habits as rows in two groups: a whole sentence with the numbers, and four places with words, from a ring at the
+// start to a dot now. The two weakest say what to do.
+function habitRows(habits) {
+  const by = ranked(habits), weakest = by.slice(-2), practise = by.filter(h => h.points / h.max < .6 || weakest.includes(h) && h.points < h.max)
+  const at = (h, p) => (Math.round((p - 1) / (h.max - 1) * 3) * 2 + 1) * 12.5, round = v => v == null ? null : Math.round(v * 10) / 10
+  const row = h => {
+    const H = HABITS[h.id], change = better(h), now = at(h, h.points), then = h.first == null ? null : at(h, points(h, h.first))
+    return $('li', { class: 'habit' }, $('h4', {}, H.name, change && $('em', { class: change }, CHANGE[change])), $('p', {}, H.said(round(h.value), round(h.first))),
+      $('div', { class: 'levels', role: 'img', 'aria-label': T.outOf(h.points, h.max) },
+        then != null && then !== now && $('s', { class: now < then ? 'fell' : null, style: `left:${Math.min(now, then)}%;width:${Math.abs(now - then)}%` }),
+        LEVELS.map((w, i) => $('span', { class: Math.round((now - 12.5) / 25) === i ? 'here' : null }, w)),
+        then != null && $('i', { class: 'then', style: `left:${then}%` }), $('i', { class: 'now', style: `left:${now}%` })),
+      weakest.includes(h) && practise.includes(h) && part(L.todo, $('p', {}, H.advice)))
+  }
+  const group = (name, list) => list.length > 0 && $('div', {}, $('h3', {}, name), $('ul', {}, list.map(row)))
+  const dark = habits.filter(h => !h.lit)
+  return $('div', { class: 'habits' }, group(L.doing, by.filter(h => !practise.includes(h))), group(L.practise, practise),
+    dark.length > 0 && $('ul', { class: 'dark' }, dark.map(h => $('li', {}, $('h4', {}, HABITS[h.id].name), $('p', {}, SENTENCES.habitNotMeasured)))))
 }
 
-// One question at a time.
-function pager(title, list) {
-  let i = 0
-  const q = kept(list), dots = list.map((_, k) => $('i', { class: k ? null : 'on' }))
-  const next = () => { i = (i + 1) % list.length; q.show(i); dots.forEach((d, k) => d.classList.toggle('on', k === i)) }
-  return $('div', { class: 'pager' }, $('h2', {}, title), q.box,
-    list.length > 1 && $('div', { class: 'steps' }, $('button', { type: 'button', class: 'soft', onclick: next }, L.next), $('span', { class: 'dots', 'aria-hidden': 'true' }, dots)))
-}
+// All the questions stand on the page, each with the reason it is asked.
+const questionList = list => $('ol', { class: 'questions' }, list.map(q => $('li', {}, $('p', {}, typeof q === 'string' ? q : q.ask), q.why && $('p', { class: 'when' }, q.why))))
 
-// One strength, one weakness or one piece of advice: its mark, its name, its line and, if it has one, its number.
+// One strength, one weakness or one piece of advice: its mark, a plain title, whole sentences and, if it has one, its picture.
 function trait(k, x) {
-  return $('div', { class: 'trait ' + k }, $('h3', {}, sign(k), $('span', { class: 'tale' }, x.title || L[k])), $('p', { class: 'tale' }, x.text),
-    x.chart && fluid(W => drawn('good', x.chart, Math.min(W, 230))))
+  return $('div', { class: 'trait ' + k }, $('h3', {}, sign(k), $('span', {}, x.title || L[k])), $('p', {}, x.text), x.chart && pictured(x.chart))
 }
-// A number drawn small, for a row.
-function small(c) {
-  if (!c) return sign('weakness')
-  const v = main(c), share = c.kind === 'share', change = c.kind === 'change'
-  const marks = change ? [path(`M10 ${56 - c.from / Math.max(c.from, c.to, 1) * 44}L74 ${56 - c.to / Math.max(c.from, c.to, 1) * 44}`, 's-grey'), dot(10, 56 - c.from / Math.max(c.from, c.to, 1) * 44, 4, 'ring-grey'), dot(74, 56 - c.to / Math.max(c.from, c.to, 1) * 44, 5, 'fm')]
-    : Array.from({ length: share ? 100 : Math.min(48, Math.round(v)) }, (_, k) => dot(share ? 14 + (k % 10) * 6.2 : 7 + (k % 8) * 10, share ? 4 + Math.floor(k / 10) * 6.2 : 56 - Math.floor(k / 8) * 10, share ? (k < v ? 2.5 : 1.3) : 3.5, share && k >= v ? 'fq' : 'fm'))
-  return S('svg', { viewBox: '0 0 84 84', class: 'small-chart', 'aria-hidden': 'true' }, marks,
-    text(42, 80, change ? T.span(c.from, c.to) : short(c) === L.of100 ? T.hundred(v) : num(v), { class: 'value' }))
-}
-// Each weakness with a line to the advice that answers it.
+// Each weakness beside the advice that answers it.
 function answered(c) {
   const rows = c.weaknesses.map((w, i) => [w, c.own.weaknesses ? c.advice.find(a => a.for === w.id) : c.advice[i]])
-  return $('div', { class: 'answers' }, rows.map(([w, a]) => $('div', { class: 'pairing' + (w.chart ? '' : ' unpictured') + (a ? '' : ' alone') },
-    w.chart && small(w.chart), trait('weakness', { ...w, chart: null }), a && [$('i', { 'aria-hidden': 'true' }), trait('advice', a)])))
+  return $('div', { class: 'answers' }, rows.map(([w, a]) => $('div', { class: 'pairing' }, trait('weakness', w), a && trait('advice', a))))
 }
 
 // From the legend of the type to the person.
@@ -662,163 +701,117 @@ function character(d, s) {
   const c = character_(d, s)
   const t = d.type, missing = (d.missing || []).filter(m => SIDES[m]), type = !t.first_steps && t.code && TYPES[t.code]
   const mate = type && companion(t.code), start = d.habits.some(h => h.lit && h.first != null)
-  const lit = d.habits.filter(h => h.lit), close = t.sides.filter(x => x.close_call && SCALE[x.id])
-  const first = c.strengths[0], chart = first?.chart
+  const close = t.sides.filter(x => x.close_call && SCALE[x.id])
   return [
     kind(t),
     c.tale && $('section', {}, $('p', { class: 'tale fable' }, c.tale)),
-    !t.first_steps && missing.length > 0 && $('section', {}, pager(L.ask, missing.map(m => SIDES[m].ask))),
-    c.strengths.length > 0 && turning(chartSection('strengths', { own: c.own.strengths, count: c.strengths.length, title: first.title, value: chart ? main(chart) : null, of: chart?.kind === 'share' || OF100.test(chart?.unit || '') ? 100 : null, unit: chart?.unit || '' }, L.strengths, $('div', { class: 'traits' }, c.strengths.map(x => trait('strength', x))))),
-    c.weaknesses.length > 0 && chartSection('shadows', { own: c.own.weaknesses, count: c.weaknesses.length }, c.advice.length ? L.shadows : L.weakness, answered(c)),
-    $('section', { class: 'proof' }, $('h2', {}, L.proof), $('div', { class: 'both' },
-      picture(null, 'part', 'sides', { close: close.length, name: close[0] && SIDES[close[0].id].ways[close[0].letter]?.name }, L.sides, sides(t.sides)),
-      picture(null, 'part', 'habitlines', { start, lit: lit.length, grew: lit.filter(h => h.first != null && points(h, h.value) > points(h, h.first)).length }, L.then, habitLines(d.habits),
-        start && $('div', { class: 'legend' }, key(L.start, dot(0, 0, 7, 'then')), key(L.now, dot(0, 0, 6, 'f1')))))),
-    $('section', { class: 'last' }, $('div', { class: 'both' },
-      mate && picture(null, 'part', 'mate', { say: fits(mate, TYPES[t.code].name) }, L.companion,
-        $('div', { class: 'mate' }, emblem(mate, 'small'), $('div', {}, $('h3', {}, TYPES[mate].name), $('span', { class: 'code' }, [...mate].map(l => $('b', {}, l)))))),
-      s.questions?.length ? pager(L.questions, s.questions) : empty('story'))),
+    !t.first_steps && missing.length > 0 && $('section', {}, $('h2', {}, L.ask), questionList(missing.map(m => SIDES[m].ask))),
+    c.strengths.length > 0 && turning(chartSection('strengths', {}, L.strengths, $('div', { class: 'traits' }, c.strengths.map(x => trait('strength', x))))),
+    c.weaknesses.length > 0 && chartSection('shadows', {}, c.advice.length ? L.shadows : L.weakness, answered(c)),
+    $('section', { class: 'proof' }, $('h2', {}, L.proof),
+      picture(null, 'part', 'sides', { close: close.length, name: close[0] && SIDES[close[0].id].ways[close[0].letter]?.name }, L.sides, sides(t.sides), reading(d, s, 'sides', { close: close.length }))),
+    $('section', {}, picture(null, 'part', 'habitlines', { ...habitCounts(d.habits), start }, L.then, habitRows(d.habits),
+      reading(d, s, 'habitlines', { grew: habitCounts(d.habits).grew ?? 0, lit: habitCounts(d.habits).lit }))),
+    mate && $('section', {}, picture(null, 'part', 'mate', { say: fits(mate, type.name) }, L.companion,
+      $('div', { class: 'mate' }, emblem(mate, 'middle'), $('h3', {}, TYPES[mate].name)),
+      $('table', { class: 'versus' }, $('thead', {}, $('tr', {}, $('td', {}), $('th', { scope: 'col' }, type.name), $('th', { scope: 'col' }, TYPES[mate].name))),
+        $('tbody', {}, ['begin', 'lead', 'look'].map((id, i) => $('tr', {}, $('th', { scope: 'row' }, MATE_ROWS[id]), $('td', {}, SIDES[id].ways[t.code[i]].means), $('td', {}, SIDES[id].ways[mate[i]].means))))),
+      part(L.learn, $('p', {}, LEARN[t.code[0]])))),
+    s.questions?.length ? $('section', {}, $('h2', {}, L.questions), $('p', { class: 'explain' }, $('span', { class: 'say' }, SENTENCES.questionsIntro)), questionList(s.questions)) : $('section', {}, empty('story')),
     closing(ENDS.character({ guess: t.first_guess && !!type, unlit: d.habits.some(h => !h.lit) })),
   ]
 }
 
 // ---- Glimmers, Stumbles, Wisdom
-// The number behind a part of the story: its chart, or else the first number in its sentence.
-function counted_(x) {
-  if (x.chart) return x.chart
-  const share = new RegExp('\\b(\\d+) ' + OF100.source.slice(2)).exec(x.text || ''), n = /\b\d+\b/.exec(x.text || '')
-  return share ? { kind: 'share', value: +share[1], of: 100, unit: '' } : n ? { kind: 'count', value: +n[0], unit: '' } : null
-}
-const main = c => c ? c.kind === 'change' ? c.to : c.value : 0
-const short = c => c.kind === 'share' || c.of === 100 || OF100.test(c.unit || '') ? L.of100 : (c.unit || '')
 const rand = i => (Math.sin(i * 91.7) * 4375.85 % 1 + 1) % 1
-// A list whose items put their sentence in one kept place under it.
-function choices(cls, items, sentences) {
-  const told = kept(sentences), all = []
-  const list = $('ul', { class: cls }, items.map(([name, kids, after], i) => {
-    const button = $('button', { type: 'button', class: 'open', 'aria-current': i ? null : 'true', onclick: () => {
-      told.show(i); all.forEach(b => b.removeAttribute('aria-current')); button.setAttribute('aria-current', 'true')
-    } }, kids, $('span', { class: 'sr' }, sentences[i]))
-    all.push(button)
-    return $('li', { class: name }, button, after)
-  }))
-  return [list, told.box]
+
+// A light for a good moment.
+function light(first) {
+  const R = first ? 54 : 44, C = 110
+  return S('svg', { viewBox: '0 0 220 220', 'aria-hidden': 'true' }, dot(C, C, R + 38, 'halo-light'),
+    Array.from({ length: 12 }, (_, k) => { const a = k / 12 * 2 * Math.PI; return path(`M${C + Math.sin(a) * (R + 12)} ${C - Math.cos(a) * (R + 12)}L${C + Math.sin(a) * (R + 30)} ${C - Math.cos(a) * (R + 30)}`, 'spark-on') }),
+    dot(C, C, R, 'core'))
 }
 
-// A light: the bigger the number, the bigger the light. The sparks around it count the number.
-function light(c, first) {
-  const v = main(c), R = first ? 54 : 40, C = 110, sparks = []
-  const at = (turn, r) => [C + Math.sin(turn * 2 * Math.PI) * r, C - Math.cos(turn * 2 * Math.PI) * r]
-  const of100 = c && short(c) === L.of100
-  if (of100) for (let k = 0; k < 100; k++) {
-    const lit = k < v, before = c.kind === 'change' && k < c.from
-    sparks.push(path(`M${at(k / 100, R + 9)}L${at(k / 100, R + (lit ? 22 : 13))}`, lit ? (before ? 'spark-was' : 'spark-on') : 'spark-off'))
-  } else if (c) {
-    const n = Math.min(Math.round(v), 120), r = R + 15
-    for (let k = 0; k < n; k++) sparks.push(dot(...at(k / n, r), Math.min(4, Math.PI * r / n * .7), 'spark-dot'))
-  }
-  return S('svg', { viewBox: '0 0 220 220', 'aria-hidden': 'true' }, dot(C, C, R + 38, 'halo-light'), sparks, dot(C, C, R, 'core'),
-    c && text(C, C + R * .18, num(v), { class: 'inlight', style: `font-size:${Math.round(R * .72)}px` }),
-    c && text(C, C + R * .58, short(c), { class: 'inunit' }))
-}
-
-// A cracked stone: the bigger the number, the bigger the stone. The pebbles under it count the number.
-function stone(c, first, i) {
-  const v = main(c), R = first ? 68 : 52, W = 200, base = 150, cy = base - R * .72
+// A cracked stone for a fall.
+function stone(first, i) {
+  const R = first ? 68 : 56, W = 200, base = 150, cy = base - R * .72
   const shape = Array.from({ length: 11 }, (_, k) => {
     const a = k / 11 * 2 * Math.PI - Math.PI / 2, r = R * (.9 + rand(i * 13 + k) * .2)
     return [100 + Math.cos(a) * r * 1.12, Math.min(base, cy + Math.sin(a) * r * .8)]
   })
-  const top = Math.min(...shape.map(p => p[1])), of100 = c && short(c) === L.of100
-  const n = !c ? 0 : of100 ? 100 : Math.min(Math.round(v), 100), across = of100 ? 25 : Math.min(20, n)
-  const pebbles = Array.from({ length: n }, (_, k) => {
-    const row = Math.floor(k / across), inRow = Math.min(across, n - row * across), x = 100 + (k % across - (inRow - 1) / 2) * (of100 ? 7.4 : 9.6), y = base + 16 + row * (of100 ? 7.4 : 10)
-    const on = !of100 || k < v
-    return dot(x, y, of100 ? (on ? 3 : 1.8) : 4, on ? 'pebble' : 'pebble-off')
-  })
-  const high = base + 22 + Math.ceil(n / (across || 1)) * (of100 ? 7.4 : 10)
-  return S('svg', { viewBox: `0 0 ${W} ${high}`, 'aria-hidden': 'true' },
+  const top = Math.min(...shape.map(p => p[1]))
+  return S('svg', { viewBox: `0 ${top - 8} ${W} ${base - top + 18}`, 'aria-hidden': 'true' },
     S('ellipse', { cx: 100, cy: base + 1, rx: R * 1.35, ry: 7, class: 'shadow' }),
     path(through(shape) + 'Z', 'rock'),
     path(through([shape[0], shape[1], shape[2], [100 + R * .62, cy - R * .12], [100 - R * .2, cy - R * .5], shape[10]]) + 'Z', 'rocklit'),
     path(through([shape[3], shape[4], shape[5], shape[6], [100 + R * .25, cy + R * .52]]) + 'Z', 'rockdark'),
     path(through([shape[1], [100 + R * .5, cy - R * .42], [100 + R * .76, cy - R * .3], [100 + R * .7, cy], [shape[3][0] - 3, shape[3][1]]]), 'crack'),
-    path(through([[100 + R * .76, cy - R * .3], [shape[2][0] - 4, shape[2][1] + 2]]), 'crack thin'),
-    c && text(100, cy + R * .16, num(v), { class: 'onrock', style: `font-size:${Math.round(R * .58)}px` }),
-    c && text(100, cy + R * .44, short(c), { class: 'onrock unit' }),
-    pebbles)
+    path(through([[100 + R * .76, cy - R * .3], [shape[2][0] - 4, shape[2][1] + 2]]), 'crack thin'))
 }
+
+// The count comes after the story, as sparks out of all the chats.
+function sparks(d, c) {
+  if (!c) return null
+  if (c.kind !== 'count' || !d.chats) return pictured(c)
+  const all = Math.min(300, d.chats), filled = Math.max(1, Math.round(c.value * all / d.chats))
+  return $('div', { class: 'pictured sparks' }, dotted(all, filled, 30, 8), $('p', {}, T.sparks(c.value, d.chats)))
+}
+// One real moment, good or bad, told as a small story with its labels in order. The first is larger.
+function moment(d, x, i, drawing, parts, after) {
+  const told = parts.filter(([, body]) => body)
+  return $('section', { class: 'moment' + (i ? '' : ' first'), 'data-stop': x.id }, $('div', { class: 'moment-art' }, drawing), $('div', { class: 'story' },
+    x.date && $('p', { class: 'when' }, MONTHS[+x.date.slice(5, 7) - 1]), $('h2', {}, x.title),
+    told.length ? told.map(([label, body]) => part(label, $('p', {}, body))) : [x.text && $('p', {}, x.text), $('p', { class: 'when' }, SENTENCES.oldMoment)],
+    sparks(d, x.chart), after))
+}
+const quiet = words => words && $('p', { class: 'when centred' }, words)
 
 function glimmers(d, s) {
   const all = s.glimmers || []
   return [
-    all.length ? chartSection('lights', { count: all.length, title: all[0].title }, L.lights,
-      ...choices('lights cluster n' + all.length, all.map((g, i) => [i ? 'light' : 'light lead-one', [light(counted_(g), !i), $('span', { class: 'named' }, g.title)]]), all.map(g => g.text))) : $('section', {}, empty('glimmers')),
-    closing(ENDS.glimmers()),
+    all.length ? chartSection('lights', { count: all.length }, L.lights, d.level && d.level !== 'full' && quiet(SENTENCES.momentsFromArchive)) : $('section', {}, empty('glimmers')),
+    ...all.map((g, i) => moment(d, g, i, light(!i), [[L.scene, g.scene], [L.did, g.did], [L.result, g.result], [L.keep, g.why], [L.again, g.again]])),
+    summary(s.findings?.glimmers),
   ]
 }
 
 function stumbles(d, s) {
-  const all = s.stumbles || []
+  const all = s.stumbles || [], fixes = x => (s.lessons || []).find(l => l.about?.includes(x.id))
   return [
-    all.length ? chartSection('stones', { count: all.length, title: all[0].title }, L.stones,
-      ...choices('stones cluster n' + all.length, all.map((x, i) => [i ? 'stone' : 'stone lead-one', [stone(counted_(x), !i, i), $('span', { class: 'named' }, x.title)],
-        $('p', { class: 'lesson' }, sign('advice'), $('span', { class: 'sr' }, T.lead(L.lesson)), x.lesson)]), all.map(x => x.text))) : $('section', {}, empty(d.shared && d.stumbles_shown === false ? 'kept' : 'stumbles')),
-    closing(ENDS.stumbles()),
+    all.length ? chartSection('stones', { count: all.length }, L.stones) : $('section', {}, empty(d.shared && d.stumbles_shown === false ? 'kept' : 'stumbles')),
+    ...all.map((x, i) => {
+      const lesson = fixes(x)
+      return moment(d, x, i, stone(!i, i), [[L.scene, x.scene], [L.cost, x.cost], [L.sign, x.sign]],
+        lesson ? more('wisdom', LINKS.fix, lesson.id) : x.lesson && part(L.todo, $('p', {}, x.lesson)))
+    }),
+    summary(s.findings?.stumbles),
   ]
 }
 
-// A lesson as a picture: how it was, and how it is now.
-function beforeAfter(c) {
-  if (c?.kind !== 'change') return null
-  const of100 = short(c) === L.of100, high = of100 ? 104 : 14 + Math.ceil(Math.min(60, Math.max(c.from, c.to)) / 10) * 9.4
-  const field = (v, cls, x) => Array.from({ length: of100 ? 100 : Math.min(60, Math.round(v)) }, (_, k) =>
-    dot(x + (k % 10) * 9.4, 8 + Math.floor(k / 10) * 9.4, of100 ? (k < v ? 3.6 : 2) : 3.6, of100 && k >= v ? 'fq' : cls))
-  const side = (v, cls, x, word) => [field(v, cls, x), text(x + 42, high + 24, num(v), { class: 'huge' + (word === L.wasThen ? ' soft-ink' : '') }), text(x + 42, high + 44, word, { class: 'axis' })]
-  return S('svg', { viewBox: `-5 0 240 ${high + 50}`, class: 'two-fields', 'aria-hidden': 'true' },
-    side(c.from, 'fm', 0, L.wasThen), path(`M103 ${high / 2}h22M119 ${high / 2 - 6}l6 6l-6 6`, 's1'), side(c.to, 'f1', 142, L.now),
-    text(115, high + 24, short(c), { class: 'axis' }))
-}
-
-// Every goal on one kind of scale: a dot for today, a flag for the goal.
-function scales(goals) {
-  const read = v => +(/\d+(\.\d+)?/.exec(String(v))?.[0] ?? NaN)
-  const rows = goals.map(g => {
-    const from = g.chart?.from ?? read(g.from), to = g.chart?.to ?? read(g.to), of100 = OF100.test(`${g.to} ${g.chart?.unit || ''}`)
-    return { ...g, a: from, b: to, max: of100 ? 100 : Math.max(from, to) * 1.25 || 1 }
-  })
-  return fluid(W => {
-    const high = 92, nodes = rove(rows.map((g, i) => {
-      const y = i * high, x = v => 12 + clamp(v / g.max, 0, 1) * (W - 24), ok = Number.isFinite(g.a) && Number.isFinite(g.b)
-      const [a, b] = ok ? [x(g.a), x(g.b)] : [12, W - 12], apart = Math.abs(b - a) < 30
-      return tap(S('g', {}, S('rect', { x: 0, y, width: W, height: high - 8, fill: 'transparent' }),
-        text(0, y + 18, g.title, { class: 'goalname', 'text-anchor': 'start' }),
-        path(`M12 ${y + 50}H${W - 12}`, 'base'), ok && path(`M${a} ${y + 50}H${b}`, 'trailway'),
-        dot(a, y + 50, 8, 'f1'), path(`M${b} ${y + 52}v-24`, 's1'), path(`M${b} ${y + 28}h18l-5 6l5 6h-18Z`, 'f1'),
-        text(apart ? a - 4 : a, y + 76, ok ? num(g.a) : g.from, { class: 'value', 'text-anchor': ok ? apart ? 'end' : 'middle' : 'start' }),
-        text(apart ? b + 4 : b, y + 76, ok ? num(g.b) : g.to, { class: 'value', 'text-anchor': ok ? apart ? 'start' : 'middle' : 'end' }),
-        g.max === 100 && text(W, y + 18, L.of100, { class: 'axis', 'text-anchor': 'end' })),
-      T.goal(g.title, g.from, g.to))
-    }))
-    return svg(W, rows.length * high - 6, L.goals, nodes)
-  })
-}
-
-function carry(sentence) {
+// A sentence to copy, with its button.
+function paste(sentence) {
   const label = $('span', { 'data-t': L.copy, 'aria-live': 'polite' }, L.copy)
-  return $('li', {}, $('p', {}, sentence), $('button', { type: 'button', class: 'soft', onclick: () => copy(sentence, label) }, label))
+  return $('div', { class: 'paste' }, $('p', {}, sentence), $('button', { type: 'button', class: 'soft', onclick: () => copy(sentence, label) }, label))
 }
-
-// The first sentence of a lesson names it; a tap shows all of it.
+// One lesson is one stop: what happened, why it matters, three steps, a weak request beside a good one, the sentence
+// to copy, and where the number stands today and should go. A part the story lacks is left out.
+function lesson(x, i) {
+  const m = x.measure, all = m?.of || 100
+  return $('section', { class: 'lesson-stop', 'data-stop': x.id }, $('h2', {}, $('span', { class: 'flagnum', 'aria-hidden': 'true' }, i + 1), x.title || x.text),
+    x.happened && part(L.happened, $('p', {}, x.happened)), x.why && part(L.why, $('p', {}, x.why)),
+    x.steps?.length > 0 && part(L.steps, $('ol', { class: 'steps-list' }, x.steps.map(t => $('li', {}, t)))),
+    (x.weak || x.better) && $('div', { class: 'bubbles' }, x.weak && $('div', { class: 'bubble weak' }, $('h4', {}, L.instead), $('p', {}, x.weak)), x.better && $('div', { class: 'bubble good' }, $('h4', {}, L.write), $('p', {}, x.better))),
+    x.say && part(L.paste, paste(x.say)),
+    m && $('ul', { class: 'pictured bars goal' }, bar(T.todayIs(m), m.today / all, 'was'), bar(T.goalIs(m), m.goal / all, 'is')),
+    x.check && part(L.check, $('p', {}, x.check)))
+}
 function wisdom(d, s) {
-  const lessons = s.lessons || []
+  const lessons = s.lessons || [], first = lessons[0]
   return [
-    lessons.length ? chartSection('lessons', { count: lessons.length }, L.lessons,
-      ...choices('lessons', lessons.map(x => ['lesson-item', [$('span', { class: 'named' }, (x.text.match(/^[^.?!:]+/) || [x.text])[0]), beforeAfter(x.chart)]]), lessons.map(x => x.text))) : $('section', {}, empty('lessons')),
-    s.goals?.length ? chartSection('goals', { count: s.goals.length }, L.goals, scales(s.goals),
-      $('div', { class: 'legend' }, key(L.today, dot(0, 0, 6, 'f1')), key(L.goal, path('M-4 7V-7', 's1'), path('M-4-7H7L4-3.500L7 0H-4Z', 'f1')))) : $('section', {}, empty('goals')),
-    $('section', {}, s.carry?.length ? [$('h2', {}, L.carry), $('ul', { class: 'carry' }, s.carry.map(carry))] : empty('story')),
-    closing(ENDS.wisdom()),
+    lessons.length ? chartSection('lessons', { count: lessons.length }, L.lessons) : $('section', {}, empty('lessons')),
+    ...lessons.map(lesson),
+    first?.title && first.steps?.[0] && $('section', { class: 'allinall' }, $('p', { class: 'concl big one' }, T.oneThing(first.title, first.steps[0]))),
   ]
 }
 
