@@ -81,7 +81,7 @@ function room(ctx) {
 }
 
 // ---- The place itself, on a live or an offline context.
-const LEVEL = .65 // how loud all of it is: a background, about -30 LUFS
+const LEVEL = .2 // how loud all of it is: far in the background, about -40 LUFS
 export function soundscape(ctx) {
   const gain = (value, ...to) => { const g = ctx.createGain(); g.gain.value = value; for (const t of to) g.connect(t); return g }
   const filter = (type, f, to, Q = .7) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = Q; n.connect(to); return n }
