@@ -67,6 +67,7 @@ def walked(tmp):
     j = run(folder); r = j["road"]
     assert r["longest_walk"] == {"days": 3, "from": f"{YEAR}-01-01", "to": f"{YEAR}-01-03"}, r
     assert r["longest_rest"] == {"days": 3, "from": f"{YEAR}-01-07", "to": f"{YEAR}-01-09"}, r
+    assert j["months"][0]["chats"] == 3, j["months"]
     assert (r["days_on"], r["days_total"], len(j["days"]), j["talk_hours"], j["night_pct"], j["chats"]) == (5, 10, 10, 0.2, 25.0, 3), j
     assert j["type"]["first_steps"] and j["type"]["code"] is None and j["missing"] == []
 

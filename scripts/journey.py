@@ -163,6 +163,7 @@ def journey(year):
     whole = habits(year, f"{year}-01-01", f"{year+1}-01-01")
     type_, missing = character(year, msgs, scores, len(walked), whole["projects_per_day"] if whole else None)
     month_row = lambda m: dict(month=m, messages=sum(n for d, n in per.items() if d[:7] == m),
+        chats=len({(x["tool"], x["chat"]) for x in msgs if x["chat"] and x["time"][:7] == m}),
         code=saved.get(m, {}).get("code_added", 0), removed=saved.get(m, {}).get("code_removed", 0), tests=saved.get(m, {}).get("tests_added", 0),
         features=saved.get(m, {}).get("features", 0), commits=saved.get(m, {}).get("commits", 0), active_days=sum(d[:7] == m for d in walked))
     return dict(year=year, level="full" if scores else "quick", has_code=has_code,

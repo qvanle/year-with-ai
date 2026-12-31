@@ -29,7 +29,29 @@ for (const group of [w.CAPTIONS, w.SENTENCES, w.EMPTY, w.FIRST_STEPS]) filled(gr
 
 const s = JSON.parse(read('tests/sample_story.json'))
 assert.deepEqual(Object.keys(s), ['headline', 'conclusion', 'findings', 'private_warning', 'turns', 'months', 'glimmers', 'stumbles', 'lessons', 'questions', 'goals', 'carry'])
-filled(s, ['headline']); filled(s.conclusion, ['good', 'gap', 'next']); filled(s.findings, ['glimmers', 'stumbles', 'wisdom'])
+filled(s, ['headline']); filled(s.findings, ['glimmers', 'stumbles', 'wisdom'])
+// The three verdicts: a short name, a sentence, and a chart whose numbers are in the sentence.
+const words = t => t.trim().split(/\s+/).length
+assert.ok(words(s.headline) <= 10)
+for (const k of ['good', 'gap', 'next']) {
+  const { title, text, chart } = s.conclusion[k]; filled(s.conclusion[k], ['title', 'text']); assert.ok(words(title) <= 3, title)
+  assert.ok(['change', 'share', 'count'].includes(chart.kind))
+  for (const n of chart.kind === 'change' ? [chart.from, chart.to] : [chart.value]) assert.match(text, new RegExp(`\\b${n}\\b`), `${n} is not in: ${text}`)
+}
+// Every chart has its own line of 12 words at most, and at most two sentences behind it. A shared page uses the same words.
+const about = { on: 186, total: 365, walk: 9, peak: 10, night: 3, best: 'May', low: 'Sunday', weak: 'Focus', value: 96, unit: 'saved changes', what: 'changes', code: true,
+  done: 60, chats: 90, waiting: 12, ways: ['Map', 'Close', 'Harvest', 'River'], text: s.conclusion.gap.text }
+const charts = ['sun', 'good', 'gap', 'next', 'hours', 'week', 'months', 'endings', 'habits', 'type']
+assert.deepEqual(Object.keys(w.CHARTS), charts)
+for (const kind of ['change', 'share', 'count']) {
+  const lines = charts.map(c => w.CHARTS[c].line({ ...about, kind }))
+  lines.forEach(l => assert.ok(l && words(l) <= 12, `too long or empty: ${l}`)); assert.equal(new Set(lines).size, lines.length)
+  assert.ok(!lines.includes(s.headline))
+}
+for (const c of charts) for (const n of [about, { ...about, on: 15, total: 21, walk: 4, ways: null, first: true, best: c === 'habits' ? undefined : 'May' }]) {
+  const more = w.CHARTS[c].more(n); assert.ok(more.length >= 1 && more.length <= 2, c)
+  assert.doesNotMatch(more.join(' '), /undefined|NaN/, c)
+}
 assert.equal(w.unit(1, 'projects a day'), 'project a day'); assert.equal(w.unit(3, 'messages'), 'messages'); filled(w.CONCLUSION, ['good', 'gap', 'next'])
 assert.equal(w.FINDINGS.journey({ on: 317, total: 365 }), 'The traveller walked 317 of 365 days.'); assert.ok(s.private_warning === null || s.private_warning.trim())
 const parts = { turns: [['date', 'week', 'title', 'text'], 3, 7], months: [['month', 'text'], 1, 12], glimmers: [['title', 'text'], 3, 5], stumbles: [['title', 'text', 'lesson'], 2, 6], lessons: [['text'], 3, 5], goals: [['title', 'from', 'to'], 2, 4] }
@@ -37,7 +59,7 @@ const ids = []
 for (const [name, [keys, min, max]] of Object.entries(parts)) {
   assert.ok(s[name].length >= min && s[name].length <= max, `how many ${name}`)
   for (const x of s[name]) {
-    filled(x, keys); assert.deepEqual(Object.keys(x), name === 'months' ? keys : ['id', ...keys])
+    filled(x, keys); assert.deepEqual(Object.keys(x).filter(k => k !== 'chart'), name === 'months' ? keys : ['id', ...keys])
     if (x.id) ids.push(x.id)
     assert.ok((x.text ?? '').split(/[.?!](?:\s|$)/).filter(Boolean).length <= 3, `too long: ${x.text}`) // two sentences, plus "My reading"
   }

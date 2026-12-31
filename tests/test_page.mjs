@@ -16,6 +16,17 @@ if (!browser) { console.log('page: no Chrome found, set CHROME. Skipped.'); proc
 const wait = ms => new Promise(r => setTimeout(r, ms))
 async function until(what, f) { for (let i = 0; i < 100; i++) { try { const v = await f(); if (v) return v } catch {} await wait(100) } throw new Error('timed out: ' + what) }
 
+// The words a person sees on the page: no explanations, numbers, month names, warnings or screen-reader text.
+function visible() {
+  const months = /^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/
+  const out = [], walk = document.createTreeWalker(document.getElementById('panel'), NodeFilter.SHOW_TEXT)
+  for (let n; (n = walk.nextNode());) {
+    const e = n.parentElement
+    if (e.closest('.sr, .explain, .said, .warning, .day-only, .night-only, defs, .how ul') || !e.getClientRects().length) continue
+    out.push(...n.textContent.split(/\s+/).filter(w => /[A-Za-z]{2}/.test(w) && !months.test(w)))
+  }
+  return out
+}
 const running = []
 // Starts a program and reads the port or address it prints.
 function start(cmd, args, env, pattern) {
@@ -60,6 +71,14 @@ try {
       assert.doesNotMatch(await run(`document.getElementById('body').textContent`), /\[object|undefined|NaN/, where)
       assert.ok(await run('document.documentElement.scrollWidth') <= 360, `sideways scroll: ${where}`)
       assert.deepEqual(errors, [], where)
+      if (tab !== 'recap') continue
+      // Every chart has its line, a tap opens at most one sentence on the page, and the words stay few.
+      const charts = await run(`[...document.querySelectorAll('[data-chart]')].map(p => [p.dataset.chart, p.querySelector('.explain span')?.textContent || ''])`)
+      assert.ok(charts.length >= 8, where); charts.forEach(([chart, line]) => assert.ok(line && line.split(/\s+/).length <= 12, `${chart} has no short explanation: ${where}`))
+      const seen = await run(`(${visible})()`)
+      assert.ok(seen.length <= 40, `${seen.length} visible words on Recap, ${where}: ${seen.join(' ')}`)
+      await run(`document.querySelectorAll('.explain')[0].click(), document.querySelectorAll('.explain')[1].click()`)
+      assert.equal(await run(`document.querySelectorAll('.said:not(.sr)').length`), 1, `one open sentence: ${where}`)
     }
   }
   console.log('page: all checks passed')

@@ -45,7 +45,8 @@ function draw(fade) {
 function words() {
   const months = data?.covered.months ?? 12, tab = TABS.find(t => t.id === at)
   box.querySelector('h1').textContent = tab.name
-  box.querySelector('p').textContent = opening(at, world, months)
+  // On Recap the one sentence in the sky is the story's own headline.
+  box.querySelector('p').textContent = at === 'recap' ? story.headline || '' : opening(at, world, months)
   panel.setAttribute('aria-labelledby', 'tab-' + at)
 }
 

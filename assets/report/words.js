@@ -69,21 +69,17 @@ export const typeName = (code, sky) => `${TYPES[code].name}, ${SKY[sky].under}`
 export const FIRST_STEPS = { name: 'The First Steps', line: 'Has just left the village.', why: 'A type appears after 14 days on the road.' }
 
 export const HABITS = {
-  clear: { name: 'Clear requests', question: 'Do the messages give a result, a limit or a reason?' },
-  proof: { name: 'Asking for proof', question: 'Do they ask for a test or a check?' },
-  understand: { name: 'Asking to understand', question: 'Do they ask why and how?' },
-  plan: { name: 'Planning first', question: 'Is there a plan before the work starts?' },
-  wrong: { name: 'Speaking up', question: 'Do they say when something is wrong?' },
-  control: { name: 'Staying in control', question: 'Do they stop or correct the AI while it works?' },
-  focus: { name: 'Focus', question: 'How many projects in one day?' },
+  clear: { name: 'Clear requests', short: 'Clear', question: 'Do the messages give a result, a limit or a reason?' },
+  proof: { name: 'Asking for proof', short: 'Proof', question: 'Do they ask for a test or a check?' },
+  understand: { name: 'Asking to understand', short: 'Why', question: 'Do they ask why and how?' },
+  plan: { name: 'Planning first', short: 'Plan', question: 'Is there a plan before the work starts?' },
+  wrong: { name: 'Speaking up', short: 'Speak up', question: 'Do they say when something is wrong?' },
+  control: { name: 'Staying in control', short: 'Control', question: 'Do they stop or correct the AI while it works?' },
+  focus: { name: 'Focus', short: 'Focus', question: 'How many projects in one day?' },
 }
 
 // One sentence for each picture.
 export const CAPTIONS = {
-  trail: 'Each step on the trail is one week.',
-  hills: 'Each hill is one month, and a higher hill means more messages.',
-  quests: 'Each dot is one chat, and orange dots are still waiting.',
-  habits: 'Seven habits, and a habit that reaches further is stronger.',
   calendar: 'Every day is one square, and a bigger square means a busier day.',
   clock: 'When the messages were sent, hour by hour.',
   turns: 'The moments when the road changed.',
@@ -112,6 +108,39 @@ export const SENTENCES = {
   rest: 'Rest is part of the road.',
   warning: 'Do this today',
 }
+// Every chart: one line that says how to read it (12 words at most), and at most two sentences that open on a tap:
+// what it says about this traveller, with their numbers, and why it matters. No count of one single day:
+// these words are used on a shared page too.
+const n0 = v => v.toLocaleString('en-US')
+export const CHARTS = {
+  sun: { line: () => 'Each ray is one day. A longer ray is busier.',
+    more: n => [`Work happened on ${n0(n.on)} of ${n0(n.total)} days, ${n0(n.walk)} in a row at best.`, 'The gaps are rest, and rest is part of the road.'] },
+  good: { line: n => ({ change: 'Left is the start, right is now. Higher means more.', share: 'A hundred dots, and the filled ones are what went well.', count: 'Each dot is one good moment. More dots mean more.' })[n.kind],
+    more: n => [n.text, 'This one is worth keeping.'] },
+  gap: { line: n => ({ change: 'The line runs from before to now. Higher means more.', share: 'Each dot is one in a hundred. Filled ones count.', count: 'Each dot is one miss. More dots mean more.' })[n.kind],
+    more: n => [n.text, 'A small change helps most here.'] },
+  next: { line: n => ({ change: 'The walker is today. The flag is the goal.', share: 'A hundred dots, and the filled ones show the goal.', count: 'Each dot is one step toward the goal.' })[n.kind],
+    more: n => [n.text, 'One clear step is easier than many.'] },
+  hours: { line: () => 'Each spoke is one hour. Longer means more messages.',
+    more: n => [`Most messages came from ${n.peak}:00, and ${n.night}% from midnight to 6:00.`, 'Hard work is easier to check in a fresh hour.'] },
+  week: { line: () => 'Each column is a weekday. Taller means busier.',
+    more: n => [`${n.best} was the busiest day of the week, and ${n.low} the quietest.`, 'A quiet day is a good place for rest.'] },
+  months: { line: n => `Each column is a month. Taller means more ${n.what}.`,
+    more: n => [`${n.best} was the biggest month, with ${n0(n.value)} ${n.unit}.`, n.code ? 'More changes are not the same as more value.' : 'A busy month is not always a better one.'] },
+  endings: { line: () => 'Each dot is one chat. Its shape shows the ending.',
+    more: n => [`${n0(n.done)} of ${n0(n.chats)} chats ended done, and ${n0(n.waiting)} still wait for an answer.`, 'A waiting chat is a loose end to close.'] },
+  habits: { line: () => 'Each point is a habit. Farther out means stronger.',
+    more: n => n.best ? [`${n.best} reaches farthest, and ${n.weak} has the most room.`, 'The weakest habit is the easiest one to grow.'] : ['No habit is lit yet.', 'The full reading lights them.'] },
+  type: { line: n => n.ways ? 'Four letters, four ways of working. Neither side is better.' : 'A type shows how someone works with AI.',
+    more: n => n.ways ? [`This traveller's ${n.ways.length} letters stand for ${n.ways.join(', ')}.`, 'Trying the other side now and then can help.'] : [n.first ? FIRST_STEPS.why : EMPTY.type] },
+}
+
+// Behind "How to read this", at the bottom of a tab.
+export const READ = {
+  ray: 'A busier day is one with more messages and saved changes, in five steps.',
+  tap: 'Tap a picture or its line to read more.',
+}
+export const OUTCOMES = { done: 'Done', mostly: 'Mostly', notDone: 'Unfinished', talk: 'Talk', waiting: 'Waiting' }
 export const closeTo = code => `Close to ${TYPES[code].name}.`
 
 // What a part says when it has nothing to show, and what would fill it.
@@ -131,7 +160,7 @@ export const EMPTY = {
 }
 
 // The summary on top of Recap, from `conclusion` in story.json.
-export const CONCLUSION = { good: 'What went well', gap: 'What did not', next: 'What to do next' }
+export const CONCLUSION = { good: 'Better', gap: 'Weaker', next: 'Next' }
 
 // The main finding of a tab in one plain sentence. `n` holds the counts.
 const many = (n, one, more = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : more}`
@@ -149,7 +178,8 @@ export const unit = (n, label) => Number(n) === 1 ? ONE[label] || label : label
 // Short labels on the pictures.
 export const LABELS = {
   walked: 'days on the road', messages: 'messages', changes: 'saved changes', chats: 'chats',
-  busiestWeek: 'in the busiest week', weekOf: 'Week of', turn: 'Turning point', waiting: 'waiting for you', others: 'the others',
+  turn: 'Turning point', busyDay: 'a busy day', quietDay: 'a quiet day', busyWeekday: 'busier weekday', quietWeekday: 'quieter weekday', waiting: 'waiting for you', how: 'How to read this', more: 'Open', to: 'to', points: 'points',
+  sun: 'One ray for each day.', week: 'Days of the week:', saved: 'Changes', chatsName: 'Chats', habits: 'Habits', type: 'Type',
   calendar: 'The year', rest: 'rest', quiet: 'quieter', busy: 'busier',
   clock: 'The hours', night: 'night', atNight: 'from 0:00 to 6:00',
   walks: 'Longest walk', rests: 'Longest rest', days: 'days', day: 'day', turns: 'Turning points', previous: 'Previous', next: 'Next',
@@ -157,7 +187,7 @@ export const LABELS = {
   outcomes: 'How chats ended', done: 'Done', mostly: 'Mostly done', notDone: 'Not done', talk: 'Talk only',
   craft: 'Craft', per_active_day: 'Saved changes in a working day', with_tests_pct: 'Changes with tests', fix_pct: 'Changes that fix something', undo_pct: 'Changes undone',
   sides: 'Four sides', closeCall: 'Close call', told: 'You told us', line: 'Line', companion: 'Companion', gift: 'Gift', shadow: 'Shadow',
-  then: 'Seven habits', before: 'at the start', now: 'now', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
+  then: 'Seven habits', before: 'at the start', now: 'now', start: 'start', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
   lesson: 'Lesson', lessons: 'Lessons', goals: 'Goals', today: 'Today', goal: 'Goal', carry: 'Take with you', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
 }
 export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', understand: 'of 100 messages', plan: 'of 100 messages', wrong: 'of 100 messages', control: 'stops or corrections per 100 messages', focus: 'projects a day' }

@@ -26,7 +26,7 @@ A login key found in a chat goes **only** in `private_warning`, in plain words, 
 ```
 {
  "headline": "...",
- "conclusion": {"good": "...", "gap": "...", "next": "..."},
+ "conclusion": {"good": {"title": "...", "text": "...", "chart": {...}}, "gap": {...}, "next": {...}},
  "findings": {"glimmers": "...", "stumbles": "...", "wisdom": "..."},
  "private_warning": null,
  "turns":    [{"id": "t1", "date": "YYYY-MM-DD", "week": "YYYY-MM-DD", "title": "...", "text": "..."}],
@@ -39,13 +39,21 @@ A login key found in a chat goes **only** in `private_warning`, in plain words, 
  "carry":    ["...", "..."]
 }
 ```
+Each of `good`, `gap` and `next` has a `title` of at most 3 words (2 is better), one sentence as `text`, and a `chart`. The page draws the chart and shows the sentence on a tap. Every number in the chart is also in the text. The chart is one of:
+```
+{"kind": "change", "from": 6, "to": 17, "unit": "of 100 messages"}
+{"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}
+{"kind": "count", "value": 48, "unit": "chats"}
+```
+For `next`, `from` is today and `to` is the goal. A `glimmers`, `stumbles`, `lessons` or `goals` item may have a `chart` too. A plain sentence in place of the object still works, without a picture.
+
 Every `id` is used once in the whole file. `week` is the Monday of the week that holds `date`.
 
 ## How many
 | Part | How many |
 | --- | --- |
-| `headline` | 1 sentence |
-| `conclusion` | `good` (what went well), `gap` (what did not), `next` (what to do next): one short sentence each, with a number where it fits |
+| `headline` | 1 sentence, at most 10 words |
+| `conclusion` | `good` (what went well), `gap` (what did not), `next` (what to do next): a title, one short sentence and a chart each |
 | `findings` | optional. One sentence with a number for the top of three tabs: `glimmers` (the strongest good moment), `stumbles` (the fall that matters most), `wisdom` (the first lesson). Without it the page shows the first item's text |
 | `turns` | 3 to 7, oldest first |
 | `months` | one line for each month in `journey.json` |
@@ -61,11 +69,11 @@ With a short history, write fewer turns, glimmers or stumbles. Never invent one 
 ## Good and bad
 
 **headline**
-- Good: "The traveller walked 212 days and learned to plan before building."
+- Good: "In 212 days the traveller learned to plan first."
 - Bad: "An amazing year of unstoppable growth!" (no number, a slogan)
 
 **conclusion**
-- Good: good "Requests for a test rose from 6 to 17 of 100 messages.", gap "71 of 100 requests did not say what done means.", next "End each request with the result you expect."
+- Good: title "Asks proof", text "Requests for a test rose from 6 to 17 of 100 messages.", chart `{"kind":"change","from":6,"to":17,"unit":"of 100 messages"}`
 - Bad: good "You did great.", gap "Some things could be better.", next "Keep going." (no number, nothing to act on)
 
 **findings**

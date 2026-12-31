@@ -1,9 +1,9 @@
 {
- "headline": "The traveller walked 186 days and learned to ask for proof before saying yes.",
+ "headline": "In 186 days the traveller learned to ask for proof.",
  "conclusion": {
-  "good": "Requests for a test rose from 6 to 17 of 100 messages.",
-  "gap": "71 of 100 requests did not say what done means.",
-  "next": "End each request with the result you expect."
+  "good": {"title": "Asks proof", "text": "Requests for a test rose from 6 to 17 of 100 messages.", "chart": {"kind": "change", "from": 6, "to": 17, "unit": "of 100 messages"}},
+  "gap": {"title": "Done unsaid", "text": "71 of 100 requests did not say what done means.", "chart": {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}},
+  "next": {"title": "Name results", "text": "Say the result you expect, in 45 of 100 requests, up from 29.", "chart": {"kind": "change", "from": 29, "to": 45, "unit": "of 100 requests"}}
  },
  "findings": {
   "glimmers": "In 48 chats the traveller asked for a test before moving on.",
