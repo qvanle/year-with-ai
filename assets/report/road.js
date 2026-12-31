@@ -113,6 +113,26 @@ function route(start) {
   return { d, end: [x, y], margin, wrap }
 }
 
+// A point every 7 px along the road, which is one M and then only C. Worked out here: the browser's getPointAtLength
+// reads the whole path at every call, which on a long tab was most of the time of a redraw.
+function along(d, gap = 7) {
+  const v = d.match(/-?[\d.]+/g).map(Number), points = [{ x: v[0], y: v[1] }]
+  let [x, y] = v, left = gap
+  for (let i = 2; i < v.length; i += 6) {
+    const [ax, ay, bx, by, cx, cy] = v.slice(i, i + 6), n = Math.ceil((Math.hypot(ax - x, ay - y) + Math.hypot(bx - ax, by - ay) + Math.hypot(cx - bx, cy - by)) / 3) || 1
+    let px = x, py = y
+    for (let k = 1; k <= n; k++) {
+      const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t
+      const qx = a * x + b * ax + c * bx + e * cx, qy = a * y + b * ay + c * by + e * cy
+      let l = Math.hypot(qx - px, qy - py)
+      while (l >= left) { const r = left / l; px += (qx - px) * r; py += (qy - py) * r; points.push({ x: px, y: py }); l -= left; left = gap }
+      left -= l; px = qx; py = qy
+    }
+    x = cx; y = cy
+  }
+  return points
+}
+
 const tree = (x, y, h, C) => `<path d="M${f(x)} ${f(y)}v${f(-h * .5)}" stroke="${C.trunk}" stroke-width="${f(h * .09)}" stroke-linecap="round"/>` + leaves(x, y - h * .68, h * .38, h * .32, C.leaf) + leaves(x + h * .06, y - h * .76, h * .24, h * .19, C.leaf2)
 function leaves(x, y, rx, ry, fill) {
   let d = '', last
@@ -247,10 +267,8 @@ function draw(fade) {
   const mark = probe.querySelector('.stand'), svg = probe.lastChild, m = mark?.getScreenCTM(), o = svg.getScreenCTM()
   const start = mark ? [m.a * mark.cx.baseVal.value + m.e - o.e, m.d * mark.cy.baseVal.value + m.f - o.f] : [W * .7, hero * .7]
   const road = route(start)
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', road.d); svg.append(path)
-  const length = path.getTotalLength(), points = []
-  for (let at = 0; at <= length; at += 7) { const p = path.getPointAtLength(at); points.push({ x: p.x, y: p.y }) }
-  points.push({ x: road.end[0], y: road.end[1] }); path.remove()
+  const points = along(road.d)
+  points.push({ x: road.end[0], y: road.end[1] })
   const wide = W < 700 ? 15 : 30, line = (color, width, more = '') => `<path d="${road.d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`
   const under = country(C, road, points, night)
   const clearings = now.parts.map((p, i) => !p.round ? mist(p.tight, i, W < 700 || p.tight.b - p.tight.t < 60) : p.round.map((q, k) => k ? mist(q, i + k, true)
