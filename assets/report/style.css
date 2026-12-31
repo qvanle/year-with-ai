@@ -249,10 +249,10 @@ svg text.goalname{font-size:16px;font-weight:700}
 /* ---- the mirror at the end of the road (mirror.js) ---- */
 .mirror{position:absolute;z-index:1;translate:-50% 0}.mirror-art{position:relative}.mirror-art>svg{display:block;overflow:visible}
 .mirror-frame{position:relative}.mirror-front{position:absolute;left:0;top:0;pointer-events:none}
-.mirror-glass{position:absolute;overflow:hidden;border-radius:50% 50% 12px 12px/34% 34% 12px 12px;isolation:isolate}
+.mirror-glass{position:absolute;border-radius:50% 50% 12px 12px/34% 34% 12px 12px;isolation:isolate}.mirror-view{position:absolute;inset:0;overflow:hidden;border-radius:inherit;isolation:isolate}
 .mirror-glass::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,transparent 22%,rgba(255,255,255,.16) 30%,transparent 38%,transparent 46%,rgba(255,255,255,.08) 49%,transparent 52%);box-shadow:inset 0 0 18px 3px rgba(255,255,255,.35)}
 .mirror-who{position:absolute}.mirror-who>svg{display:block}.mirror-who.soft{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
-.mirror-plate{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 16px;text-align:center;line-height:1.2;color:#0e1a24;background:linear-gradient(transparent,rgba(255,255,255,.9) 36%,#fff)}
+.mirror-plate{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 12px 12px;padding:34px 10px 16px;text-align:center;line-height:1.2;color:#0e1a24;background:linear-gradient(transparent,rgba(255,255,255,.9) 36%,#fff)}
 .mirror-plate strong{display:block;font-size:30px;font-weight:800;text-wrap:balance}.mirror-code{display:flex;justify-content:center;gap:8px;margin-top:8px}
 .mirror-code b{width:32px;height:32px;border:2px solid #2445e8;border-radius:50%;font:700 15px/28px var(--mono,monospace)}
 :root[data-world=night] .mirror-plate{color:#eaf4ee;background:linear-gradient(transparent,rgba(7,26,28,.88) 36%,#071a1c)}:root[data-world=night] .mirror-code b{border-color:#a9b8ff}

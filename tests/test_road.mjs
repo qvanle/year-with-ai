@@ -58,10 +58,10 @@ function covered() {
     if (e instanceof SVGElement) { if (e.matches('text') || e.matches('path, circle, rect') && !e.closest('.year') && e.getAttribute('fill') !== 'transparent' && !e.classList.contains('none') && !e.classList.contains('wide')) check(e.getBoundingClientRect(), e.tagName + ' ' + e.textContent.slice(0, 20) + ' ' + e.getAttribute('class')) }
     else for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { range.selectNodeContents(n); for (const r of range.getClientRects()) check(r, n.textContent.trim().slice(0, 30)) }
   }
-  // The gate (or the look back) is well below the last clearing.
-  const gate = document.querySelector('.land .gateway').getBoundingClientRect()
+  // The gate (or the mirror) is well below the last clearing.
+  const gate = document.querySelector('.land .gateway, .mirror-art').getBoundingClientRect()
   const low = Math.max(...cores.map(c => c.getBoundingClientRect().bottom))
-  if (gate.top < low + 40) bad.push(`the gate is ${Math.round(gate.top - low)} px below the last clearing`)
+  if (gate.top < low + 40) bad.push(`the gate or mirror is ${Math.round(gate.top - low)} px below the last clearing`)
   return bad.slice(0, 5)
 }
 

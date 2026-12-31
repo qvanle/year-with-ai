@@ -20,12 +20,14 @@ export function mirrorSize(width, height) {
 
 export function mirror(page, end, world) {
   const size = end && mirrorSize(page.clientWidth, innerHeight)
-  const key = end && [world, document.documentElement.lang, f(end[0]), f(end[1]), page.clientWidth, size.w, size.h].join()
-  if (now && now.key === key && now.box.isConnected) return
+  const key = end && [world, document.documentElement.lang, page.clientWidth, size.w, size.h].join()
+  const place = box => { box.style.left = page.clientWidth / 2 + 'px'; box.style.top = f(end[1] - size.h - 22) + 'px' }
+  // A road that only moved (a section above grew) moves the mirror; it is not drawn again.
+  if (now && now.key === key && now.box.isConnected) { now.end = end; return place(now.box) }
   now?.box.remove(); page.classList.remove('at-mirror'); watcher?.disconnect(); now = null
   if (!end) return
   const box = el('div', 'mirror' + (size.narrow ? ' small' : ''))
-  box.style.left = page.clientWidth / 2 + 'px'; box.style.top = f(end[1] - size.h - 22) + 'px'; box.style.width = size.w + 'px'
+  place(box); box.style.width = size.w + 'px'
   now = { key, box, page, end }
   page.append(box)
   data ||= fetch('data.json').then(r => r.json())
@@ -63,7 +65,9 @@ function fill(box, d, { w, h, narrow }, world) {
   if (top > 0 || s < gw) who.classList.add('soft')
   const mist = el('div', 'mirror-mist')
   if (cleared || still.matches) mist.hidden = true
-  glass.append(who, plate, mist)
+  // The view is cut to the glass in a box of its own, without words, so no line of text stands in a box that cuts.
+  const view = el('div', 'mirror-view', who, mist)
+  glass.append(view, plate)
   art.innerHTML = frame(w, h, night)
   art.append(glass)
   art.insertAdjacentHTML('beforeend', front(w, h, night))
