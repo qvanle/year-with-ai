@@ -311,10 +311,15 @@ svg text.mid-hour{font-size:22px;font-weight:800}
 .share-parts li+li{margin-top:22px}.share fieldset{border:0;margin:0;padding:0}.share legend{font-size:14px;font-weight:700;color:var(--text-2);padding:0}.share fieldset p{margin:2px 0 8px;line-height:1.45}
 .share-note{color:var(--text-2);font-size:14px}.share-note:empty{display:none}
 .share-frame{display:block;width:100%;height:min(440px,52dvh);border:1px solid var(--line);border-radius:12px}
-.share-covers{display:grid;grid-template-columns:minmax(0,1200fr) minmax(0,630fr);gap:16px;align-items:end}.share-covers figure{margin:0;display:grid;gap:10px;justify-items:start}
-.share-zip{display:inline-block;border:1.5px solid var(--quiet);border-radius:99px;padding:7px 18px;font-weight:600;font-size:15px;color:inherit;text-decoration:none}.share-zip:hover{border-color:var(--accent)}
-.share-publish:empty{display:none}
-@media(max-width:600px){.share{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.share-head,.share-foot{padding:10px 16px}.share-body{padding:6px 16px 20px}.share-covers{grid-template-columns:minmax(0,1fr)}}
+.share-foot{flex-wrap:wrap}.share-sent{flex:1 1 100%;font-size:14px;color:var(--text-2);overflow-wrap:anywhere}.share-sent p{margin:0}
+.share-steps{list-style:none;padding:0;counter-reset:step}.share-steps li{display:flex;align-items:center;gap:12px;padding:6px 0;color:var(--text-2);counter-increment:step}
+.share-steps li::before{content:counter(step);flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--quiet);font-size:14px;font-weight:700;line-height:25px;text-align:center}
+.share-steps li.past::before{content:'\2713';border-color:var(--accent);color:var(--accent)}.share-steps li[aria-current]{color:var(--text);font-weight:700}.share-steps li[aria-current]::before{background:var(--accent);border-color:var(--accent);color:var(--page)}
+.share-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.share-signin[hidden]{display:none}
+.share-ask{border:1.5px solid var(--accent);border-radius:14px;padding:14px 16px}.share-ask>*{margin:0}.share-ask>*+*{margin-top:12px}
+.share-said{white-space:pre-line;overflow-wrap:anywhere;background:var(--panel);border-radius:10px;padding:10px 12px;line-height:1.5}
+.share-body a{overflow-wrap:anywhere}.share a.go{display:inline-block;text-decoration:none}
+@media(max-width:600px){.share{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.share-head,.share-foot{padding:10px 16px}.share-body{padding:6px 16px 20px}}
 
 /* ---- the mirror at the end of the road (mirror.js) ---- */
 .mirror{position:absolute;z-index:1;translate:-50% 0}.mirror-art{position:relative}.mirror-art>svg{display:block;overflow:visible}

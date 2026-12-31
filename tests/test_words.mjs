@@ -132,7 +132,7 @@ for (const n of [about, { ...about, short: true }, { ...about, shared: true }]) 
 
 // The words live in the two word files only. A sentence, or a lone word with a capital, is a word left behind.
 const keys = /^(ArrowRight|ArrowLeft|ArrowUp|ArrowDown|Home|End|Enter|Escape|Content-Type|X-Share-Token|POST)$/
-for (const f of ['charts.js', 'app.js', 'road.js', 'share.js']) {
+for (const f of ['charts.js', 'app.js', 'road.js', 'share.js', 'publish.js']) {
   if (!readdirSync(new URL('assets/report', root)).includes(f)) continue
   const code = read('assets/report/' + f).replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '').replace(/^import .*$/gm, '')
   const left = [...code.matchAll(/'((?:\\.|[^'\\\n])*)'|`((?:\\.|[^`\\])*)`/g)].map(m => (m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, ' '))

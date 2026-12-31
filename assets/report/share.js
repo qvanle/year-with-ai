@@ -1,9 +1,10 @@
 // "Prepare to share": a dialog on the private page, and the cover picture. serve.py makes the shared folder with
-// share.py; nothing here goes to the internet. All text goes in as text, never as HTML.
+// share.py; nothing goes to the internet before the last button (publish.js). All text goes in as text, never as HTML.
 import { TABS, TYPES, SKY, FIRST_STEPS, short, num, SHARE as T } from './words.js'
 import * as world from './world.js'
 import { emblem } from './people.js'
 import { play } from './sound.js'
+import { publishing } from './publish.js'
 
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag)
@@ -206,6 +207,7 @@ function build(data, story) {
     foot.replaceChildren(back ? button(T.back, back) : el('span'), next || el('span'))
     body.scrollTop = 0; h.focus()
   }
+  const pub = publishing({ el, button, show, dialog, body })
 
   // 1. What others see.
   function see() {
@@ -334,36 +336,43 @@ function build(data, story) {
     check()
   }
 
-  // 5. Ready: the page as others get it, the picture and the file.
+  // 5. Ready: the page as others get it, its cover picture, and the button that publishes it.
   function ready(answer) {
     let look = sky()
     const frame = el('iframe', { class: 'share-frame', title: T.sharedPage })
     const facts = answer.see.data.cover, type = answer.see.data.type
-    const canvases = Object.keys(SIZES).map(size => [size, el('canvas', { class: 'share-cover ' + size, role: 'img', 'aria-label': T.sizeCover(size) })])
-    let drawn = Promise.resolve()
+    const canvas = el('canvas', { class: 'share-cover', role: 'img', 'aria-label': T.coverPicture })
+    let drawn = Promise.resolve(), published = null
     const worlds = ['day', 'night'].map(w => el('button', { type: 'button', class: 'share-chip', 'data-world-pick': w, onclick: () => see(w) }, w === 'day' ? T.day : T.night))
     function see(w) {
       look = w
       worlds.forEach(b => b.setAttribute('aria-pressed', b.dataset.worldPick === w))
       frame.src = `share/?world=${w}&lang=${document.documentElement.lang}`
-      canvases.forEach(([size, c]) => { drawn = drawn.then(() => drawCover(c, { size, sky: w, cover: facts, type })).catch(e => console.warn(e)) })
+      drawn = drawn.then(() => drawCover(canvas, { size: 'wide', sky: w, cover: facts, type })).catch(e => console.warn(e))
     }
-    const save = size => () => canvases.find(c => c[0] === size)[1].toBlob(blob => {
-      const url = URL.createObjectURL(blob)
-      el('a', { href: url, download: `my-year-with-ai-${data.year}-${size}-${look}.png` }).click()
-      setTimeout(() => URL.revokeObjectURL(url), 10000)
-    }, 'image/png')
-    play('ready'); show(T.ready, [
+    // The picture goes as it is drawn now.
+    const go = button(T.publish.go, async () => {
+      go.disabled = true
+      await drawn
+      pub.send({ name: facts.title || (short(data.covered.months) ? T.myRoad : T.myYear), facts: facts.facts.map(f => `${num(f.value)} ${FACTS[f.key]}`),
+        image: canvas.toDataURL('image/png').split(',')[1], lang: document.documentElement.lang }, published)
+    }, true)
+    const note = el('p', { class: 'share-note' }, T.notYet)
+    show(T.ready, [
       el('div', { class: 'share-row', role: 'group', 'aria-label': T.world }, worlds), frame,
-      el('h3', {}, T.save),
-      el('div', { class: 'share-covers' }, canvases.map(([size, c]) => el('figure', {}, c, button(size === 'wide' ? T.wide : T.square, save(size))))),
-      el('a', { class: 'soft share-zip', href: 'share.html', download: 'my-year-with-ai.html' }, T.zip),
-      el('p', { class: 'share-note' }, T.notYet),
-      // The step that publishes the page goes here.
-      el('div', { class: 'share-publish' }),
-    ], cover, button(T.done, () => dialog.close(), true))
+      el('h3', {}, T.coverPicture), canvas, note,
+    ], cover, go)
+    const sent = el('div', { class: 'share-sent' }, el('p', {}, T.publish.sent))
+    foot.prepend(sent)
     see(look)
+    pub.status().then(v => {
+      published = v?.published || null
+      if (!published || !go.isConnected) return
+      go.textContent = T.publish.update
+      note.remove()
+      sent.append(el('p', {}, T.publish.before + ' ', el('a', { href: published, target: '_blank', rel: 'noopener noreferrer' }, published)))
+    })
   }
 
-  opener.addEventListener('click', () => { state.extra.clear(); state.kept.clear(); dialog.showModal(); see() })
+  opener.addEventListener('click', () => { state.extra.clear(); state.kept.clear(); dialog.showModal(); pub.open(see) })
 }
