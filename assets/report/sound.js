@@ -1,13 +1,14 @@
-// The quiet sound of the place, all made here with Web Audio: wind, birds and a warm string by day; crickets, an owl and
-// small bells by night; lake water on Character and the river near its bridge. No files and nothing from outside. It
-// starts after the first click, tap or key, and the button beside the sun and moon turns it off for good.
-// Short effects tell what just happened: steps, a change of tab or world, a tap, a mark in a chart, the mirror.
+// The quiet sound of the tale, all made here with Web Audio: the music of music.js, and the place behind it - wind and
+// birds by day, crickets and an owl by night, lake water on Character and the river near its bridge. No files and
+// nothing from outside. It starts after the first click, tap or key, and the button beside the sun and moon turns it
+// off for good. Short effects tell what just happened: steps, a change of tab or world, a tap, a mark in a chart, the
+// mirror. Those with a tune take it from the chord that is sounding.
 import { PAGE } from './words.js'
 import { toBridge } from './road.js'
+import { band, string } from './players.js'
 
 const between = (a, b) => a + Math.random() * (b - a)
 const pick = list => list[Math.floor(Math.random() * list.length)]
-const SCALE = [146.83, 164.81, 185, 220, 246.94, 293.66, 329.63, 369.99, 440] // five notes, over two octaves
 
 // ---- Buffers, each made once.
 function buffer(ctx, seconds, fill) {
@@ -46,20 +47,6 @@ function bubbles(ctx, b, each) {
   }
   return b
 }
-// One plucked string (Karplus-Strong), softened so that it sounds warm.
-const string = (ctx, f) => buffer(ctx, 2.8, (out, sr) => {
-  const line = new Float32Array(Math.round(sr / f - .5))
-  let low = 0
-  for (let i = 0; i < line.length; i++) line[i] = low += .22 * (Math.random() * 2 - 1 - low)
-  const mean = line.reduce((a, v) => a + v, 0) / line.length
-  let peak = 0
-  for (let i = 0; i < line.length; i++) { line[i] -= mean; peak = Math.max(peak, Math.abs(line[i])) }
-  for (let i = 0, k = 0; i < out.length; i++, k = (k + 1) % line.length) {
-    const v = line[k]
-    line[k] = .9965 * (v + line[(k + 1) % line.length]) / 2
-    out[i] = v / peak * Math.min(1, i / (.008 * sr)) * Math.min(1, (out.length - i) / (.3 * sr))
-  }
-})
 // One chirp of a cricket: a few short, round pulses.
 const chirp = (ctx, f, pulses) => buffer(ctx, pulses * .034, (out, sr) => {
   const n = Math.round(.022 * sr)
@@ -81,8 +68,9 @@ function room(ctx) {
 }
 
 // ---- The place itself, on a live or an offline context.
-const LEVEL = .2 // how loud all of it is: far in the background, about -40 LUFS
-export function soundscape(ctx) {
+const LEVEL = .2 // how loud all of it is: far in the background, the music about -36 LUFS
+const MUSIC = 1, PLACE = .7 // the music, and the place some 8 dB under it
+export function soundscape(ctx, only) {
   const gain = (value, ...to) => { const g = ctx.createGain(); g.gain.value = value; for (const t of to) g.connect(t); return g }
   const filter = (type, f, to, Q = .7) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = Q; n.connect(to); return n }
   const panned = (pan, to) => { const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(to); return p }
@@ -91,18 +79,19 @@ export function soundscape(ctx) {
   const master = gain(0, ctx.destination)
   const echo = ctx.createConvolver(); echo.buffer = room(ctx); echo.connect(gain(.55, master))
   // Each world has its own air, which its creatures and notes sound in.
-  const air = () => gain(0, master, echo)
+  const loud = only === 'music' ? 0 : PLACE, place = gain(loud, master), around = gain(loud, echo)
+  const air = () => gain(0, place, around)
   const days = air(), nights = air()
 
   // Wind: two beds of different lengths, one on each side, each breathing at its own slow pace.
-  const wind = gain(0, master), dull = filter('lowpass', 420, filter('highpass', 90, wind))
+  const wind = gain(0, place), dull = filter('lowpass', 420, filter('highpass', 90, wind))
   for (const [seconds, pan, pace] of [[7.3, -.6, .071], [11.9, .6, .047]]) {
     const gust = gain(1, panned(pan, dull)), slow = ctx.createOscillator(), depth = gain(.45)
     slow.frequency.value = pace; slow.connect(depth); depth.connect(gust.gain); slow.start()
     play(noise(ctx, seconds), gust, 0, true)
   }
   // Water. Its loops are made when it is first wanted.
-  const lake = gain(0, master), river = gain(0, master)
+  const lake = gain(0, place), river = gain(0, place)
   let lapping = false, running = false
   const lap = () => {
     lapping = true
@@ -142,16 +131,6 @@ export function soundscape(ctx) {
       tone(at + t, f * 1.03, f * .95, long, level, to, .09); tone(at + t, f * 2.06, f * 1.9, long, level * .09, to, .12)
     }
   }
-  const strings = new Map()
-  const stringOf = f => strings.get(f) || strings.set(f, string(ctx, f)).get(f)
-  let note = 4
-  const step = () => { note += pick([-3, -2, -1, -1, 1, 1, 2, 3]); if (note < 0 || note >= SCALE.length) note = 2 + Math.floor(between(0, 5)); return SCALE[note] }
-  function pluck(at) {
-    const to = filter('lowpass', 1900, panned(between(-.35, .35), days))
-    for (let i = 0, n = pick([1, 1, 2, 2, 3]), t = at; i < n; i++, t += between(.38, .7)) {
-      play(stringOf(step()), gain(between(.075, .12), to), t)
-    }
-  }
   // A small bell: three partials, the higher ones gone sooner.
   function chime(at, f, level, to, long = 1, attack = .035) {
     for (const [times, share, dies] of [[1, 1, 1.3], [2, .35, .7], [3.01, .1, .4]]) {
@@ -161,7 +140,6 @@ export function soundscape(ctx) {
       o.connect(g); o.start(at); o.stop(at + attack + dies * long * 7)
     }
   }
-  const bell = at => { const f = step() * (note > 5 ? .5 : 1); chime(at, f, between(.075, .1), panned(between(-.5, .5), nights)) }
   // Three crickets, each with its own pitch and pace; they sing for a while and rest.
   const crickets = [[3650, 3, -.7, .015], [4050, 4, .55, .0095], [3350, 3, .15, .0065]].map(([f, pulses, pan, level]) => {
     const song = chirp(ctx, f, pulses), to = gain(level, panned(pan, nights)), pace = between(.75, 1.25)
@@ -176,11 +154,13 @@ export function soundscape(ctx) {
   // What happens now and then: when it first comes, and how long until the next time.
   const every = (world, call, first, gap) => ({ world, first, call: at => call(at) ?? between(...gap), next: 0 })
   const voices = [
-    every('day', bird, [.8, 3], [4.5, 12]), every('day', pluck, [2, 5], [7, 15]),
-    every('night', owl, [6, 11], [24, 48]), every('night', bell, [2, 5], [8, 16]),
+    every('day', bird, [.8, 3], [4.5, 12]), every('night', owl, [6, 11], [24, 48]),
     ...crickets.map(c => every('night', c, [.2, 2], [1, 1])),
   ]
   let world = null
+
+  // The music, in the same soft room, over the place. `only` leaves one of the two silent, to hear the other alone.
+  const tune = only === 'place' ? 0 : MUSIC, music = band(ctx, gain(tune, master), gain(.4 * tune, echo))
 
   // `near`: how close the river's bridge is, from 0 to 1. A change of tab or world takes about two seconds.
   function set(state, at = ctx.currentTime) {
@@ -193,16 +173,18 @@ export function soundscape(ctx) {
     to(wind.gain, (night ? .25 : .3) * (1 - .3 * near)); to(dull.frequency, night ? 300 : 520)
     to(lake.gain, watery ? night ? .17 : .2 : 0)
     to(river.gain, .3 * near, .4)
+    music.set(state, at)
   }
   // Puts in all that happens before `until`.
   function fill(until) {
+    music.fill(until)
     for (const v of voices) if (v.world === world) {
       if (v.next < ctx.currentTime) v.next = ctx.currentTime + between(.1, 1)
       while (v.next < until) v.next += v.call(v.next)
     }
   }
   // ---- Effects. Each is a little above the background, steps below it, and says how long it lasts.
-  const fx = gain(1, master)
+  const fx = gain(2, master) // just heard above the music
   fx.connect(gain(.35, echo))
   let grain = null
   // A sound that starts softly and dies away: the envelope of one knock or rustle.
@@ -220,6 +202,14 @@ export function soundscape(ctx) {
     const o = ctx.createOscillator()
     o.frequency.value = f; o.connect(env(at, level, attack, decay, to)); o.start(at); o.stop(at + attack + decay * 2)
   }
+  // One plucked note for an effect.
+  const strings = new Map()
+  function pluck(f, level, at) {
+    let b = strings.get(f)
+    if (!b) strings.set(f, b = string(ctx, f))
+    const s = ctx.createBufferSource()
+    s.buffer = b.b; s.playbackRate.value = b.rate; s.connect(gain(level, fx)); s.start(at)
+  }
   const EFFECTS = {
     step(at, wood) {
       const to = panned(between(-.15, .15), fx), r = between(.88, 1.12)
@@ -235,8 +225,8 @@ export function soundscape(ctx) {
       src.buffer = grain ||= noise(ctx, 2); src.connect(band); src.start(at, Math.random() * .8); src.stop(at + 1.1)
       return 1.1
     },
-    dusk(at) { chime(at, 220, .15, fx, .55); chime(at + .45, 146.83, .17, fx, .65); return 2.6 },
-    dawn(at) { chime(at, 587.33, .14, fx, .35, .02); chime(at + .2, 880, .12, fx, .35, .02); bird(at + .55, fx); return 1.8 },
+    dusk(at) { const [low, , high] = music.chord(at, 50, 3); chime(at, high, .15, fx, .55); chime(at + .45, low, .17, fx, .65); return 2.6 },
+    dawn(at) { const [low, , high] = music.chord(at, 72, 3); chime(at, low, .14, fx, .35, .02); chime(at + .2, high, .12, fx, .35, .02); bird(at + .55, fx); return 1.8 },
     tap(at) {
       const r = between(.95, 1.05)
       ping(at, 540 * r, .21, .004, .05); ping(at, 1180 * r, .048, .003, .025); rustle(at, 'bandpass', 2200, 1.5, .14, .003, .025)
@@ -244,15 +234,15 @@ export function soundscape(ctx) {
     },
     // `value` from 0 to 1: the higher, the higher the note.
     note(at, value) {
-      play(stringOf(SCALE[Math.round(Math.max(0, Math.min(1, value)) * (SCALE.length - 1))]), filter('lowpass', 2600, gain(.27, fx)), at)
+      pluck(music.chord(at, 57, 7)[Math.round(Math.max(0, Math.min(1, value)) * 6)], .27, at)
       return 1.6
     },
     shimmer(at) {
-      [587.33, 659.25, 739.99, 880, 987.77, 1174.66].forEach((f, i) => chime(at + i * .1, f, .075, panned(-.5 + i * .2, fx), .3, .02))
+      music.chord(at, 72, 6).forEach((f, i) => chime(at + i * .1, f, .075, panned(-.5 + i * .2, fx), .3, .02))
       return 1.8
     },
     ready(at) {
-      [293.66, 369.99, 440].forEach((f, i) => { play(stringOf(f), gain(.2, fx), at + i * .2); ping(at + i * .2, f, .035, .03, .5) })
+      music.chord(at, 60, 3).forEach((f, i) => { pluck(f, .2, at + i * .2); ping(at + i * .2, f, .035, .03, .5) })
       return 2.2
     },
   }
@@ -269,7 +259,9 @@ export function soundscape(ctx) {
   }
 
   const volume = (value, slow, at = ctx.currentTime) => master.gain.setTargetAtTime(value * LEVEL, at, slow)
-  return { set, fill, volume, effect }
+  // The bytes of all the buffers made so far.
+  const size = () => [...strings.values(), ...[grain].filter(Boolean).map(b => ({ b }))].reduce((sum, { b }) => sum + b.length * 4 * b.numberOfChannels, music.size())
+  return { set, fill, volume, effect, chord: music.chord, size }
 }
 
 // ---- The button, and when the sound is heard.
@@ -302,7 +294,8 @@ function listen() {
   document.getElementById('world').after(button)
   show()
 
-  const state = () => ({ world: root.dataset.world, tab: panel.getAttribute('aria-labelledby')?.slice(4), near })
+  let mirrored = false // the mirror has cleared in this visit of its tab: the music has ended
+  const state = () => ({ world: root.dataset.world, tab: panel.getAttribute('aria-labelledby')?.slice(4), near, end: mirrored && panel.getAttribute('aria-labelledby') === 'tab-character' })
   const tell = () => { if (ctx) { scape.set(state()); scape.fill(ctx.currentTime + 2.5) } }
   sounding = (name, value) => beat && on && !document.hidden && scape.effect(name, value)
   function start() {
@@ -349,7 +342,7 @@ function listen() {
     clearTimeout(later); later = setTimeout(scrolled, 400)
   }, { passive: true })
   // A change of world or tab shows on the page itself, and so does the arrival at the mirror.
-  let world = root.dataset.world, tab = state().tab, mirrored = false
+  let world = root.dataset.world, tab = state().tab
   const changed = new MutationObserver(() => {
     const now = state()
     if (now.world !== world) play(now.world === 'night' ? 'dusk' : 'dawn')

@@ -32,10 +32,13 @@ const tap = () => {
   for (const name of ['AudioContext', 'webkitAudioContext']) if (window[name]) window[name] = class extends window[name] { constructor() { super(); window.heard.push(this) } }
   const connect = AudioNode.prototype.connect
   AudioNode.prototype.connect = function (to, ...more) {
-    if (window.heard.includes(this.context) && to === this.context.destination) { this.context.ear ||= this.context.createAnalyser(); this.context.ear.fftSize = 2048; connect.call(this, this.context.ear) }
-    return connect.call(this, to, ...more)
+    if (window.heard.includes(this.context) && to === this.context.destination) { this.context.ear ||= this.context.createAnalyser(); this.context.ear.fftSize = 2048; connect.call(this, this.context.ear); this.context.mute = this.context.createGain(); this.context.mute.gain.value = 0; connect.call(this.context.mute, to) }
+    // Nobody at this computer hears a test: what would reach the speakers goes through a volume of zero.
+    return connect.call(this, window.heard.includes(this.context) && to === this.context.destination ? this.context.mute : to, ...more)
   }
 }
+// (the browser itself is silent too, as far as each one can be told)
+const SILENT = { chromium: { args: ['--mute-audio'] }, firefox: { firefoxUserPrefs: { 'media.volume_scale': '0.0' } } }
 const contexts = page => page.evaluate(() => window.heard.length)
 const state = page => page.evaluate(() => window.heard[0]?.state)
 const level = page => page.evaluate(() => { const d = new Float32Array(2048); window.heard[0].ear.getFloatTimeDomainData(d); return Math.hypot(...d) / Math.sqrt(d.length) })
@@ -57,7 +60,7 @@ async function open(browser, url, before = []) {
 let failed = false
 try {
   for (const engine of ['chromium', 'firefox', 'webkit']) {
-    const browser = await playwright[engine].launch()
+    const browser = await playwright[engine].launch(SILENT[engine])
     try {
       let { page, errors } = await open(browser, `${address}/?world=day&lang=en#recap`)
       assert.equal(await pressed(page), 'true'); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Sound off')
@@ -146,7 +149,7 @@ try {
   }
 
   // Each loop meets its own beginning no more roughly than its samples meet one another; and the minutes to listen to.
-  const browser = await playwright.chromium.launch()
+  const browser = await playwright.chromium.launch(SILENT.chromium)
   const page = await browser.newPage(); await page.goto(`${address}/?world=day`); await page.waitForSelector('#body > *')
   for (const kind of ['day', 'night', 'lake', 'bridge']) {
     const got = await page.evaluate(async ([kind, wanted]) => {
@@ -213,6 +216,48 @@ try {
     assert.ok(peak < -9, `${file} is too loud`)
     if (wav) { mkdirSync(`${process.env.SOUNDS}/effects`, { recursive: true }); writeFileSync(`${process.env.SOUNDS}/effects/${file}.wav`, Buffer.from(wav, 'base64')) }
   }
+  // The music: no gap where the round comes back, day turns to night without a cut and within 3 s, the piece ends on
+  // its home chord at the mirror, the effects ask for the chord that sounds, and all buffers stay under 40 MB.
+  const music = await page.evaluate(async () => {
+    const { soundscape } = await import('./sound.js'), rate = 24000
+    const quiet = (d, from, to) => { // the longest stretch without sound, in seconds
+      let run = 0, most = 0
+      for (let i = from * rate; i + 2400 <= to * rate; i += 2400) {
+        let sum = 0
+        for (let j = i; j < i + 2400; j++) sum += d[j] * d[j]
+        run = Math.sqrt(sum / 2400) < 3e-4 ? run + .1 : 0; most = Math.max(most, run)
+      }
+      return most
+    }
+    let bytes = 0
+    const run = async (seconds, plan) => {
+      const ctx = new OfflineAudioContext(1, rate * seconds, rate), make = ctx.createBuffer.bind(ctx)
+      bytes = 0
+      ctx.createBuffer = (channels, length, sr) => { bytes += channels * length * 4; return make(channels, length, sr) }
+      const scape = soundscape(ctx, 'music')
+      scape.volume(1, .001, 0)
+      const chords = plan(scape)
+      return { d: (await ctx.startRendering()).getChannelData(0), chords }
+    }
+    const here = { world: 'day', tab: 'recap', near: 0 }, names = f => Math.round(69 + 12 * Math.log2(f / 440)) % 12
+    const round = await run(130, s => { s.set(here, 0); s.fill(130) })
+    const night = await run(30, s => { s.set(here, 0); s.fill(10); s.set({ ...here, world: 'night' }, 10); s.fill(30); return [s.chord(5, 48, 3).map(names), s.chord(26, 48, 3).map(names)] })
+    const end = await run(40, s => { s.set(here, 0); s.fill(10); s.set({ ...here, tab: 'character', end: true }, 10); s.fill(40); return s.chord(30, 48, 3).map(names) })
+    // Everything on one context: both worlds, the water, every effect.
+    await run(40, s => {
+      s.set({ ...here, tab: 'character', near: 1 }, 0); s.fill(20); s.set({ ...here, world: 'night', near: 1 }, 20); s.fill(40)
+      for (const [i, name] of ['step', 'tab', 'dusk', 'dawn', 'tap', 'shimmer', 'ready'].entries()) s.effect(name, 0, 1 + i * 3)
+      for (let i = 0; i <= 6; i++) s.effect('note', i / 6, 25 + i)
+    })
+    return { round: quiet(round.d, 1, 129), night: quiet(night.d, 1, 29), chords: night.chords, ended: quiet(end.d, 25, 40), before: quiet(end.d, 1, 16), home: end.chords, bytes }
+  })
+  assert.ok(music.round < .5, `a gap in the music: ${music.round} s`)
+  assert.ok(music.night < .5, `a cut at nightfall: ${music.night} s`)
+  assert.ok(music.before < .5 && music.ended > 10, `the ending: ${music.before} ${music.ended}`)
+  assert.deepEqual([...music.home].sort((a, b) => a - b), [2, 6, 9], 'ends on D major')
+  assert.deepEqual(music.chords, [[7, 11, 2], [6, 9, 1]], 'the chord that sounds: G in the second bar by day, F# minor in the eighth by night')
+  console.log(`  buffers ${(music.bytes / 1e6).toFixed(1)} MB`)
+  assert.ok(music.bytes < 40e6, 'the buffers are too large')
   await browser.close()
   if (!failed) console.log('sound: all checks passed')
 } finally { server.kill(); rmSync(tmp, { recursive: true, force: true }) }
