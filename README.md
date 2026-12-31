@@ -4,6 +4,8 @@ A [Claude Code](https://claude.com/claude-code) skill that reviews how well **yo
 
 It writes a plain-language report: a conclusion, the turning points of your year, what you and the AI delivered together, seven scored habits, accidents, and goals for next year.
 
+It also tells you **how to improve**: one or two habits to change first with a sentence to copy, a few of your own messages rewritten, and setup changes such as a `CLAUDE.md` rule. It only suggests changes; you decide.
+
 ## The seven habits
 
 | Habit | Question |
@@ -16,7 +18,7 @@ It writes a plain-language report: a conclusion, the turning points of your year
 | Staying in control | Do you step in while the AI works? |
 | Focus | How many projects do you work on in one day? |
 
-The cut-off lines are in [`references/metrics.md`](references/metrics.md), and the research behind them in [`references/references.md`](references/references.md). **The lines are our own choice.** No study we found gives a pass mark for one person, so use the score to compare yourself with yourself.
+The cut-off lines are in [`references/metrics.md`](references/metrics.md), and the research behind them in [`references/references.md`](references/references.md). The advice for each habit is in [`references/improve.md`](references/improve.md). **The lines are our own choice.** No study we found gives a pass mark for one person, so use the score to compare yourself with yourself.
 
 ## Install
 

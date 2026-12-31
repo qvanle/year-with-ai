@@ -1,6 +1,6 @@
 ---
 name: year-with-ai
-description: Review how well the user works with AI over a year, from their own Claude Code and Orca history. Gives a plain-language report with a conclusion, turning points, what they delivered together with AI (code and features per month), seven scored habits, accidents, and goals, compared with last year. Also saves the small monthly summary that keeps the history before Claude Code deletes old chats. Use for "year with AI", "review my AI usage", "how effective am I with AI", "AI recap", "score my prompts/habits", "compare me with last year", or "run the monthly AI summary", even if the skill is not named. Not for usage limits, token cost or billing.
+description: Review how well the user works with AI over a year, from their own Claude Code and Orca history. Gives a plain-language report with a conclusion, turning points, what they delivered together with AI (code and features per month), seven scored habits, accidents, goals, and concrete suggestions to improve (including the user's own messages rewritten), compared with last year. Also saves the small monthly summary that keeps the history before Claude Code deletes old chats. Use for "year with AI", "review my AI usage", "how effective am I with AI", "AI recap", "score my prompts/habits", "how can I use AI better", "compare me with last year", or "run the monthly AI summary", even if the skill is not named. Not for usage limits, token cost or billing.
 ---
 
 # Year with AI
@@ -54,12 +54,21 @@ Have one medium agent check against the original chats (only those under 30 days
 ### 7. Turning points
 Look for 4 to 7 moments when direction or way of working changed: jumps in `weeks`, first and last months of projects, `biggest_changes`, new words in the user's messages (for example "spec" or "interview me"), a new tool. For each: date, what changed, why it matters. The data shows what changed, not why, so mark the reasons as your reading and invite corrections.
 
-### 8. Report
+### 8. Suggestions
+Read `references/improve.md`, then prepare three things:
+1. **What to change first:** at most two habits, each with the user's number, one action, one sentence to copy and one target.
+2. **Your messages, rewritten:** three to five of the user's own messages next to a better version.
+3. **Make it automatic:** one to three setup changes, such as a `CLAUDE.md` rule. Suggest only; change nothing without a clear yes.
+
+If the user only asks how to use AI better and a scored review already exists, do just this step from last year's or this year's marks.
+
+### 9. Report
 Copy `assets/template.html`, keep its order and style, and fill it in. Compare with `~/.claude/year-with-ai/<last year>/baseline.md`. Save it as `YYYY/report.html`. In an Orca chat, also copy it to the chat's visuals folder and show it. Look at a picture of the page in a wide and a narrow window before you hand it over. Then write `YYYY/baseline.md`: values and points per habit and period, chat results, code table, how well the judges agreed, goals for next year, and gaps in the data.
 
 ## References
-- `references/metrics.md`: the seven skills, cut-off lines, and the code and chat measures. Read before steps 5 and 8. Keep the cut-offs unchanged, or years stop being comparable.
+- `references/metrics.md`: the seven skills, cut-off lines, and the code and chat measures. Read before steps 5 and 9. Keep the cut-offs unchanged, or years stop being comparable.
 - `references/judging.md`: the rules the judges follow. Same reason to keep it stable.
+- `references/improve.md`: advice per habit and level, how to rewrite messages, and setup changes to offer. Read before step 8.
 - `references/references.md`: the research behind each metric, with what was really read. Read before citing a study.
 
 ## Mistakes made in the first review, so you don't repeat them

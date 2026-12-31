@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 8px
 <h3>Did you reach last year's goals?</h3><ul><li>{{goal: target, result}}</li></ul>
 <h3>How the year went</h3><p>{{the turning points in three or four sentences}}</p>
 <h3>The main risk</h3><p>{{what could go wrong, and what was really found}}</p>
-<h3>What to change first</h3><p>{{one or two habits}}</p></section>
+<h3>What to change first</h3><!-- At most two. See references/improve.md --><ul><li><strong>{{habit}}.</strong> {{your number, one action}} Say: <strong>“{{sentence to copy}}”</strong></li></ul></section>
 <!-- Only if something needs action today, such as an exposed login key. Never print the key. -->
 <section class="card"><h3>Do this now</h3><p>{{action}}</p></section>
 <h2>The turning points of your year</h2><p>Saved changes per week. The numbers mark the moments explained below.</p>
@@ -42,6 +42,11 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 8px
 <section class="card"><div class="top"><div><h3>1. {{habit}}</h3><p class="q">{{question}}</p></div><div class="pts"><strong>{{points}}</strong><span>of 4</span></div></div><p class="num"><strong>{{value}}</strong> <span class="muted">· last year {{value}}</span></p><div class="segs"><div class="seg"><b>Weak</b><span>{{band}}</span></div><div class="seg on"><b>Developing · you</b><span>{{band}}</span></div><div class="seg"><b>Good</b><span>{{band}}</span></div><div class="seg"><b>Strong</b><span>{{band}}</span></div></div><p>{{meaning}}</p></section>
 <h2>Accidents I checked</h2><table><tr><th>What happened</th><th>Cause</th><th>Harm</th></tr></table>
 <h2>Warnings, not scored</h2><ul><li>{{late nights, login keys in chats}}</li></ul>
+<h2>Your messages, rewritten</h2><p>These are real messages of yours. They are shown without the chat around them, so the AI may have known more at the time.</p>
+<div style="overflow-x:auto"><table><tr><th>You wrote</th><th>Better</th><th>What was added</th></tr><tr><td>{{message}}</td><td>{{better version, unknown facts as [blanks]}}</td><td>{{goal, limit, reason or proof}}</td></tr></table></div>
+<h2>Make it automatic</h2><p>Setup changes you can switch on. Nothing has been changed yet.</p>
+<table><tr><th>Helps with</th><th>Change</th><th>Exact text or setting</th></tr><tr><td>{{habit}}</td><td>{{where}}</td><td>{{text}}</td></tr></table>
+<p class="ex">These are things to try. The research links the habits to better results, but nobody has tested these exact sentences.</p>
 <h2>Goals for next year</h2><table><tr><th>Goal</th><th>What to do</th><th>Target</th></tr></table>
 <h2>How far to trust this</h2><ul><li><strong>Strong:</strong> {{...}}</li><li><strong>Medium:</strong> {{...}}</li><li><strong>Weak:</strong> {{...}}</li><li><strong>Not possible:</strong> {{...}}</li></ul>
 <h2>Research behind it</h2><ul><li>{{links from references.md}}</li></ul>
