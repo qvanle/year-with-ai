@@ -71,7 +71,7 @@ export function walk({ gate, onward, swap }) {
       if (gate) move(traveller, steps(-start[0] - 30, 0, 0, 0), ms, 0, 'linear')
     }
     // Far layers of the place settle less, near ones more.
-    const layers = [...document.querySelectorAll('.land > div:last-child > svg:first-child > *')]
+    const layers = [...document.querySelectorAll('.land > div:last-child > svg:first-child > *, .land > div:last-child > .fly')]
     layers.forEach((e, i) => move(e, [{ translate: `0 ${3 + 11 * i / layers.length}px` }, { translate: '0 0' }], ms, 0, 'ease-out'))
     if (gate) {
       layer.querySelector('.mist-rise')?.remove()

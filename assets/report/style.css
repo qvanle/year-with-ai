@@ -266,6 +266,7 @@ svg text.mid-hour{font-size:22px;font-weight:800}
 @media(max-width:699px){#body.road.wrap{width:calc(100% - 22px)}#body.road>*+*{margin-top:76px}.scene.tall{height:540px}}
 .pilgrim{position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform;line-height:0}.pilgrim svg{display:block;overflow:visible}.pilgrim>div{transform-origin:50% 90%}
 .gate{position:absolute;translate:-50% 0;z-index:1;white-space:nowrap;padding:9px 20px;border-radius:99px;background:var(--page);color:var(--accent);font-weight:700;text-decoration:none}.gate:hover{text-decoration:underline}
+.land i.fly{position:absolute;pointer-events:none}.land i.fly b{position:absolute;border-radius:50%}
 .land .post{opacity:0}.land .post.lit{opacity:1}
 @media(prefers-reduced-motion:no-preference){
 .land .post{transition:opacity .6s}

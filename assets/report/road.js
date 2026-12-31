@@ -281,10 +281,29 @@ function draw(fade) {
   if (fade) probe.className = 'in'
   const old = [...land.children].filter(e => e !== probe)
   fade ? setTimeout(() => old.forEach(e => e.remove()), 1300) : old.forEach(e => e.remove())
+  lift(probe.firstChild)
   bake(svg)
   now.points = points; now.start = points[0].y; now.end = road.end
   walker(C, night); gateLink(road.end)
   mirror(page, now.mirror ? road.end : null, world)
+}
+
+// Safari's engine paints a whole drawing again at every frame in which something inside it moves. So each firefly of the
+// place becomes a small element of its own over the drawing, which moves on its own layer.
+function lift(svg) {
+  const { x: left, y: top } = svg.viewBox.baseVal
+  svg.after(...[...svg.querySelectorAll('.fly')].map(g => {
+    const [glow, dot] = g.children, x = dot.cx.baseVal.value - left, y = dot.cy.baseVal.value - top
+    const r = glow.r.baseVal.value, s = dot.r.baseVal.value, light = dot.getAttribute('fill'), i = document.createElement('i'), core = document.createElement('b')
+    i.className = 'fly'
+    // (the glow of the drawing at its strength of .8, and on it the dot, a round of its own so that its edge stays round)
+    Object.assign(i.style, { left: x - r + 'px', top: y - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', animationDelay: g.style.animationDelay, animationDuration: g.style.animationDuration,
+      background: `radial-gradient(circle closest-side, ${light}ad, ${light}39 45%, ${light}00)` })
+    Object.assign(core.style, { inset: r - s + 'px', background: light })
+    i.append(core)
+    g.remove()
+    return i
+  }))
 }
 
 // Firefox paints a drawing as tall as the page again while it is scrolled, which halves its frames. So the land, where
