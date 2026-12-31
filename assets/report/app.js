@@ -2,6 +2,7 @@
 import { TABS, opening } from './words.js'
 import { scene, traveller } from './world.js'
 import { $, clear, hide, PAGES } from './charts.js'
+import { offer } from './share.js'
 
 const root = document.documentElement, list = document.querySelector('.trail'), panel = document.getElementById('panel')
 const box = panel.querySelector('.scene'), art = box.querySelector('.art'), button = document.getElementById('world')
@@ -76,5 +77,5 @@ new ResizeObserver(() => { walk(); draw(false) }).observe(document.body)
 open(); sync(false); everyMinute(); requestAnimationFrame(() => root.classList.add('ready'))
 
 const read = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject(new Error(url)))
-Promise.all([read('data.json'), read('story.json').catch(() => ({}))]).then(([d, t]) => { data = d; story = t; document.title = `My year with AI ${d.year}`; words(); fill() },
+Promise.all([read('data.json'), read('story.json').catch(() => ({}))]).then(([d, t]) => { data = d; story = t; document.title = `My year with AI ${d.year}`; words(); fill(); offer(d, t) },
   () => content.replaceChildren($('p', { class: 'loading' }, 'No report data for this year. Run journey.py first.')))

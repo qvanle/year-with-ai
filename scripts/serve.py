@@ -1,5 +1,5 @@
 """Show the report in your browser, on this computer only. Usage: python3 serve.py --year 2027 [--port 9325]"""
-import argparse, hmac, json, os, secrets, sys
+import argparse, hmac, io, json, os, secrets, sys, zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA
@@ -8,11 +8,28 @@ from share import Refused, inside, share
 MAX_BODY = 5 * 1024 * 1024
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "report")
 
+def pack(folder):
+    """The shared folder as a .zip: its own files only, with names inside the folder and one fixed date."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        for d, dirs, names in os.walk(folder):
+            dirs.sort()
+            for name in sorted(names):
+                path = os.path.join(d, name)
+                if os.path.islink(path):
+                    continue
+                info = zipfile.ZipInfo(os.path.relpath(path, folder).replace(os.sep, "/"), (1980, 1, 1, 0, 0, 0))
+                info.compress_type, info.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
+                with open(path, "rb") as f:
+                    z.writestr(info, f.read())
+    return out.getvalue()
+
 def make_server(year, port):
     files = {"/data.json": f"{DATA}/{year}/journey.json", "/story.json": f"{DATA}/{year}/story.json"}
     if not os.path.exists(files["/data.json"]):
         sys.exit(f"{files['/data.json']} is missing. Run journey.py first.")
     hosts, token = set(), secrets.token_urlsafe(32)
+    made = f"{DATA}/{year}/share"                           # what share.py writes; public/ in it is the page
 
     class Handler(SimpleHTTPRequestHandler):
         timeout = 30
@@ -23,6 +40,10 @@ def make_server(year, port):
             mine = files.get(path.split("?")[0])
             if mine:
                 return mine if inside(mine) else os.devnull + "/no"     # a link out of the data folder is not served
+            if path.startswith("/share/"):                  # the preview of the shared page
+                rel = os.path.relpath(super().translate_path(path[len("/share"):]), SITE)
+                shown = os.path.join(made, "public", rel, "")[:-1] + ("/" if path.split("?")[0].endswith("/") else "")
+                return shown if inside(shown) else os.devnull + "/no"
             return super().translate_path(path)
         def send_head(self):
             # Another website could point its own name at this computer to read the report; refuse unknown names.
@@ -30,7 +51,18 @@ def make_server(year, port):
                 self.send_error(403); return None
             if self.path.split("?")[0] == "/token.json":   # only our own page can read this answer
                 self.answer(200, {"token": token}, body=self.command != "HEAD"); return None
+            if self.path.split("?")[0] == "/share.zip":
+                return self.zipped()
             return super().send_head()
+        def zipped(self):
+            if not (os.path.isdir(made) and inside(made)):
+                self.send_error(404); return None
+            data = pack(made)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip"); self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Disposition", f'attachment; filename="my-year-with-ai-{int(year)}.zip"')
+            self.end_headers()
+            return io.BytesIO(data)
         def answer(self, status, value, body=True):
             data = json.dumps(value).encode()
             self.send_response(status)
@@ -72,7 +104,9 @@ def make_server(year, port):
                 self.answer(500, {"ok": False, "error": "The page could not be made.", "hits": []})
         def end_headers(self):
             self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff"); self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+            # Only our own page may frame the preview. blob: is for the cover picture, drawn in the page.
+            framed = "'self'" if getattr(self, "path", "").startswith("/share/") else "'none'"
+            self.send_header("Content-Security-Policy", f"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' blob:; frame-ancestors {framed}")
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
             super().end_headers()
         def log_message(self, *a):

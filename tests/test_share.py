@@ -1,5 +1,5 @@
 """Sharing (T-9 to T-12), on invented data. Usage: python3 test_share.py"""
-import collections, copy, glob, http.client, json, os, re, shutil, sys, tempfile, threading
+import collections, copy, glob, http.client, io, json, os, re, shutil, sys, tempfile, threading, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ["YEAR_WITH_AI_DATA"] = tempfile.mkdtemp()
@@ -458,6 +458,26 @@ def main():
     status, data = call("POST", "/share", json.dumps(dict(ASK, folder="/tmp/elsewhere", path="../x")).encode(), good)
     answer = json.loads(data)
     assert status == 200 and answer["ok"] and answer["folder"] == f"{Y}/share" and set(answer["see"]) == {"data", "story"}, data[:300]
+    # the preview of the shared page, and the page as one file: same names allowed, only the folder's files
+    status, data = call("GET", "/share/?world=night")
+    assert status == 200 and data == open(f"{Y}/share/public/index.html", "rb").read()
+    assert json.loads(call("GET", "/share/data.json")[1])["shared"] is True
+    assert call("GET", "/share/token.json")[0] == 404
+    for path in ("/share/", "/share/data.json", "/share.zip"):
+        assert call("GET", path, headers={"Host": "evil.example"})[0] == 403, path
+    for path in ("/share/../journey.json", "/share/%2e%2e/%2e%2e/journey.json", "/share/..%2f..%2fjourney.json", "/share/src/index.js"):
+        assert call("GET", path)[0] in (301, 404), path
+    os.symlink(f"{os.environ['GIT_CONFIG_GLOBAL']}", f"{Y}/share/public/out.txt")
+    assert call("GET", "/share/out.txt")[0] == 404
+    status, data = call("GET", "/share.zip")
+    z = zipfile.ZipFile(io.BytesIO(data))
+    real = [n for n in files() if not os.path.islink(f"{Y}/share/{n}")]
+    assert status == 200 and sorted(z.namelist()) == real and "public/index.html" in real
+    assert all(i.date_time == (1980, 1, 1, 0, 0, 0) and not i.filename.startswith(("/", ".")) and ".." not in i.filename for i in z.infolist())
+    assert all(z.read(n) == open(f"{Y}/share/{n}", "rb").read() for n in real) and DATA.encode() not in data
+    assert call("GET", "/share.zip")[1] == data                 # the same folder gives the same file
+    shutil.rmtree(f"{Y}/share")
+    assert call("GET", "/share.zip")[0] == 404 and call("GET", "/share/data.json")[0] == 404
     server.shutdown(); server.server_close()
 
     # other kinds of history; hours of the week are shared as levels
