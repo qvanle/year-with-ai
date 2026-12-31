@@ -1,8 +1,9 @@
 // The quiet sound of the tale, all made here with Web Audio: the music of music.js, and the place behind it - wind and
 // birds by day, crickets and an owl by night, lake water on Character and the river near its bridge. No files and
-// nothing from outside. It starts after the first click, tap or key, and the button beside the sun and moon turns it
-// off for good. Short effects tell what just happened: steps, a change of tab or world, a tap, a mark in a chart, the
-// mirror. Those with a tune take it from the chord that is sounding.
+// nothing from outside. The page starts silent: only the button beside the sun and moon turns the sound on. Someone who
+// left it on hears it again from their first click, tap or key, as a browser allows it no earlier. Short effects tell
+// what just happened: steps, a change of tab or world, a tap, a mark in a chart, the mirror. Those with a tune take it
+// from the chord that is sounding.
 import { PAGE } from './words.js'
 import { toBridge } from './road.js'
 import { band, string } from './players.js'
@@ -278,9 +279,9 @@ if (Context) listen()
 
 function listen() {
   const KEY = 'year-with-ai-sound', root = document.documentElement, panel = document.getElementById('panel')
-  // The preview inside the share dialog stays quiet until its own button is pressed: the page around it is playing.
-  let on = window === window.top
-  try { on &&= localStorage.getItem(KEY) !== 'off' } catch {}
+  // Off until the person asks for it. The preview inside the share dialog does not remember: the page around it plays.
+  let on = false
+  try { on = window === window.top && localStorage.getItem(KEY) === 'on' } catch {}
   let ctx = null, scape = null, beat = 0, sleep = 0, near = 0, later = 0, checked = 0
 
   const button = document.createElement('button')

@@ -141,7 +141,7 @@ Dành cho người đi chưa đủ 14 ngày.</p>
 
 Trên trang có nút **Chia sẻ**. Bạn chọn người khác được thấy gì, đọc lại các câu, rồi lưu ảnh bìa hoặc lưu cả trang thành một tệp.
 
-Trang có nhạc nền khe khẽ trên tiếng của nơi đó (gió, chim, dế, nước) cùng vài tiếng động ngắn và nhẹ, tất cả tạo ngay trong trình duyệt; tiếng bắt đầu sau cú nhấp hoặc phím bấm đầu tiên, và nút cạnh mặt trời, mặt trăng để tắt.
+Trang có nhạc nền khe khẽ trên tiếng của nơi đó (gió, chim, dế, nước) cùng vài tiếng động ngắn và nhẹ, tất cả tạo ngay trong trình duyệt. Trang im lặng cho tới khi bạn bấm nút loa cạnh mặt trời, mặt trăng; nếu bạn để tiếng bật, lần sau tiếng trở lại từ cú nhấp hoặc phím bấm đầu tiên.
 
 ## Đưa lên mạng cùng RotexAI
 

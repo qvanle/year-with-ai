@@ -141,7 +141,7 @@ For fewer than 14 days on the road.</p>
 
 The page has a **Share** button. You choose what others see, check the sentences, and save a cover picture or the page as one file.
 
-The page has quiet written music over the sounds of the place (wind, birds, crickets, water) and short soft effects, all made in your browser; it begins after your first click or key, and the button beside the sun and moon turns it off.
+The page has quiet written music over the sounds of the place (wind, birds, crickets, water) and short soft effects, all made in your browser. The page is silent until you press the speaker button beside the sun and moon; if you leave the sound on, it comes back on your next visit at your first click or key.
 
 ## Put it online with RotexAI
 

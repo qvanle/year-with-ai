@@ -63,10 +63,12 @@ try {
     const browser = await playwright[engine].launch(SILENT[engine])
     try {
       let { page, errors } = await open(browser, `${address}/?world=day&lang=en#recap`)
-      assert.equal(await pressed(page), 'true'); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Sound off')
-      await page.mouse.wheel(0, 1500); await page.keyboard.press('PageDown'); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(500)
-      assert.equal(await contexts(page), 0, 'sound before the first action')
-      await page.mouse.click(5, 400); await sounds(page)
+      // The page starts silent, and stays so through anything but the speaker button.
+      assert.equal(await pressed(page), 'false'); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Sound on')
+      await page.mouse.click(5, 400); await page.keyboard.press('a'); await page.mouse.wheel(0, 1500)
+      await page.click('#tab-journey'); await page.click('#world'); await page.waitForTimeout(1200); await page.click('#world'); await page.waitForTimeout(500)
+      assert.equal(await contexts(page), 0, 'sound that nobody asked for')
+      await page.click('#sound'); await sounds(page); assert.equal(await pressed(page), 'true'); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Sound off')
       for (const tab of ['journey', 'character']) { await page.evaluate(t => location.hash = t, tab); await page.waitForTimeout(1200) }
       await page.click('#world'); await page.waitForTimeout(2500); assert.ok(await level(page) > .001, 'no sound by night')
       for (let y = 0; y < 8000; y += 400) { await page.mouse.wheel(0, 400); await page.waitForTimeout(40) }
@@ -77,24 +79,31 @@ try {
       assert.equal(await pressed(page), 'false', 'off is remembered')
       await page.mouse.click(5, 400); await page.keyboard.press('a'); await page.waitForTimeout(500); assert.equal(await contexts(page), 0, 'sound while off')
       await page.focus('#sound'); await page.keyboard.press('Enter'); await sounds(page); assert.equal(await pressed(page), 'true')
+      // Left on: the next visit says so, and begins at the first action, as browsers allow it no earlier.
+      await page.reload(); await page.waitForSelector('#body > *'); await page.waitForTimeout(500)
+      assert.equal(await pressed(page), 'true', 'on is remembered'); assert.equal(await contexts(page), 0, 'sound before the first action')
+      await page.mouse.click(5, 400); await sounds(page)
       assert.deepEqual(errors, []); await page.close()
 
-      // A first press on the button, while nothing has sounded yet, only turns it off.
+      // In Vietnamese; and for one who left it on, a first press on the button only turns it off.
       ;({ page, errors } = await open(browser, `${address}/?world=night&lang=vi#recap`))
-      assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Tắt tiếng')
+      assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Bật tiếng')
+      await page.click('#sound'); await sounds(page); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Tắt tiếng')
+      await page.reload(); await page.waitForSelector('#body > *')
       await page.click('#sound'); await page.waitForTimeout(300); assert.equal(await contexts(page), 0, 'started and stopped'); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Bật tiếng')
-      await page.click('#sound'); await sounds(page); assert.deepEqual(errors, []); await page.close()
+      assert.deepEqual(errors, []); await page.close()
 
       // A narrow phone holds all the header buttons; storage refused; no Web Audio.
       ;({ page, errors } = await open(browser, `${address}/?lang=en`, [() => { Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('refused') } }]))
       await page.setViewportSize({ width: 360, height: 740 })
       assert.ok(await page.evaluate(() => [...document.querySelectorAll('.bar button, .brand')].every(e => e.closest('.trail') || e.getBoundingClientRect().right <= innerWidth)), 'the header is too wide')
-      await page.click('#sound'); await page.click('#sound'); await sounds(page); assert.deepEqual(errors, []); await page.close()
+      await page.click('#sound'); await sounds(page); assert.deepEqual(errors, []); await page.close()
       ;({ page, errors } = await open(browser, `${address}/`, [() => { delete window.AudioContext; delete window.webkitAudioContext; window.AudioContext = window.webkitAudioContext = undefined }]))
       assert.equal(await page.$('#sound'), null); await page.mouse.click(5, 400); assert.deepEqual(errors, []); await page.close()
 
       ;({ page, errors } = await open(browser, pathToFileURL(`${tmp}/one.html`).href))
-      await page.mouse.click(5, 400); await sounds(page); assert.deepEqual(errors, []); await page.close()
+      await page.mouse.click(5, 400); await page.waitForTimeout(300); assert.equal(await contexts(page), 0, 'the one file starts silent')
+      await page.click('#sound'); await sounds(page); assert.deepEqual(errors, []); await page.close()
 
       // Each action asks for its effect once, and none while the sound is off.
       ;({ page, errors } = await open(browser, `${address}/?world=day&lang=en#recap`, [() => { window.effects = []; addEventListener('sound-effect', e => window.effects.push(e.detail)) }]))
@@ -138,11 +147,13 @@ try {
         assert.equal(await page.evaluate(() => window.effects.filter(e => e === 'ready').length), on ? 1 : 0, 'ready')
         await page.click('.share-close')
       }
-      await page.mouse.click(5, 400); await sounds(page)
+      await page.click('#sound'); await sounds(page)
+      assert.deepEqual(await page.evaluate(() => window.effects), [], 'the press that starts the sound taps nothing')
       await actions(true)
       await page.click('#sound'); await page.reload(); await page.waitForSelector('#body > *')
       await page.evaluate(() => location.hash = 'recap'); await page.waitForTimeout(1200)
       await actions(false)
+      assert.equal(await contexts(page), 0, 'a context while off')
       assert.deepEqual(errors, []); await page.close()
       console.log(`sound: ${engine} passed`)
     } catch (e) { failed = true; console.log(`sound: ${engine} FAILED`, e.message, e.stack) } finally { await browser.close() }
