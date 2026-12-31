@@ -45,7 +45,7 @@ def main():
         build(home); env = {k: v for k, v in os.environ.items() if k not in ("YEAR_WITH_AI_DATA", "CODEX_HOME", "QWEN_HOME", "COPILOT_HOME", "PI_CODING_AGENT_DIR")}
         env["HOME"] = home; run = lambda: json.loads(subprocess.run([sys.executable, "-I", ROOT + "/scripts/capture.py"], env=env, capture_output=True, text=True, check=True).stdout)
         out = run(); load = lambda kind: [json.loads(x) for p in glob.glob(f"{home}/.year-with-ai/archive/*/{kind}.jsonl.gz") for x in gzip.open(p, "rt")]
-        chats = {(c["tool"], c["key"]): c for c in load("chats")}; msgs = load("messages")
+        chats = {(c["tool"], c["key"].split(":")[-1]): c for c in load("chats")}; msgs = load("messages")
         for tool in ("claude-code", "codex", "antigravity", "goose", "gemini-cli", "cursor", "copilot-cli", "pi"):
             assert out["tools"][tool]["messages"] >= 1, tool
         c = chats["claude-code", "c1"]; assert (c["stops"], c["tests"], c["output_tokens"], c["source"], c["project"]) == (1, 1, 7, "someapp", "demo"), c
@@ -56,6 +56,7 @@ def main():
         assert chats["goose", "g1"]["project"] == "demo" and chats["mytool", "1"]["stops"] == 1
         assert out["found_but_not_read"] == {"opencode": 1} and any(p.startswith("qwen-code") for p in out["problems"])
         assert KEY not in json.dumps([msgs, list(chats.values())]) and any(m["had_key"] for m in msgs)
+        assert chats["pi", "1"] and chats["mytool", "1"], "same id in two tools must stay two chats"
         n = len(msgs); run(); assert len(load("messages")) == n, "a second run must not add anything"
     print("All reader checks passed.")
 

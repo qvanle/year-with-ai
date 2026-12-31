@@ -76,7 +76,7 @@ def main():
         for k, t, tx, mode in fresh if r.source != "cli" else []:
             full = clean(tx, 20000)
             msgs[t.strftime("%Y-%m")].append(dict(key=k, time=t.isoformat(timespec="seconds"), tool=r.tool, source=r.source,
-                chat=r.id, project=project(r.cwd), text=clean(tx, 400), words=words(full), mode=mode, sees_stops=r.sees_stops,
+                chat=r.key, project=project(r.cwd), text=clean(tx, 400), words=words(full), mode=mode, sees_stops=r.sees_stops,
                 had_key="<R>" in full, skip=why if why != "copy" else ""))
         texts = [clean(x[1], 130) for x in r.human]
         if len(texts) > 14:
@@ -84,7 +84,7 @@ def main():
             texts = texts[:5] + rest[::step][:6] + texts[-3:]
         active = sum(g for g in ((b - a).total_seconds() for a, b in zip(r.stamps, r.stamps[1:])) if 0 < g < 600)
         start, end = min(r.stamps), max(r.stamps)
-        rows[start.strftime("%Y-%m")].append(dict(key=r.id, start=start.isoformat(timespec="minutes"), end=end.isoformat(timespec="minutes"),
+        rows[start.strftime("%Y-%m")].append(dict(key=r.key, start=start.isoformat(timespec="minutes"), end=end.isoformat(timespec="minutes"),
             tool=r.tool, source=r.source, project=project(r.cwd), human=len(r.human), stops=len(set(r.stops)),
             **{k: r.n.get(k, 0) for k in ("tools", "edits", "tests", "commits", "pushes", "errors", "subagents")},
             active_minutes=round(active / 60, 1), output_tokens=sum(r.models.values()), model=(r.models.most_common(1) or [("", 0)])[0][0],

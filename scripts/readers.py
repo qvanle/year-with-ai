@@ -19,6 +19,11 @@ class Chat:
         self.human, self.stops, self.stamps = [], [], []
         self.n, self.models, self.last = collections.Counter(), collections.Counter(), ""
 
+    @property
+    def key(self):
+        """Ids are only unique within one tool, so the tool's name is part of the key."""
+        return self.id if self.tool == "claude-code" else f"{self.tool}:{self.id}"
+
     def seen(self, t):
         self.stamps.append(t)
 

@@ -6,6 +6,7 @@ from common import DATA, archive, read_csv
 FLAGS = ["clear", "proof", "understand", "plan", "wrong"]
 OLD = dict(clear="clear_request", proof="asks_proof", understand="asks_to_understand", plan="plans_first", wrong="says_wrong")
 BANDS = dict(clear=(20, 40, 60), proof=(5, 15, 30), understand=(10, 20, 35), plan=(3, 8, 15), wrong=(5, 15, 999), control=(3, 6, 9))
+short = lambda chat: chat if ":" in chat else chat[:8]
 points = lambda skill, v: 1 + sum(v >= b for b in BANDS[skill])
 focus_points = lambda v: 4 if v <= 2 else 3 if v <= 3 else 2 if v <= 4 else 1
 
@@ -112,7 +113,7 @@ def main():
         chats, again = load(d, "lab_c", nb, ck, home, parse_chats); C = list(chats.values()); both = [i for i in again if i in chats]
         t = lambda f: dict(collections.Counter(str(c[f]) for c in C).most_common())
         res["chats"] = dict(n=len(C), main=t("main"), next_step=t("next_step"), evidence=t("evidence"), rework=t("rework"),
-            topics=t("topic"), possible_accidents=[c["id"] + " " + ck[c["id"]]["chat"][:8] + ": " + c["note"] for c in C if c["incident"]],
+            topics=t("topic"), possible_accidents=[c["id"] + " " + short(ck[c["id"]]["chat"]) + ": " + c["note"] for c in C if c["incident"]],
             judges={f: round(100 * sum(chats[i][f] == again[i][f] for i in both) / max(1, len(both))) for f in ("main", "next_step", "evidence", "rework")}, judged_twice=len(both))
     res["habits_whole_year"] = habits(o.year, edges[0], edges[-1])
     y = f"{DATA}/{o.year}"; out = o.dir or y
@@ -123,7 +124,7 @@ def main():
         cols = ["main", "next_step", "evidence", "rework", "topic", "incident", "note"]
         with open(f"{out}/marks-chats.csv", "w", newline="") as f:
             w = csv.writer(f); w.writerow(["id", "chat", "start", "project", *cols])
-            w.writerows([i, ck[i]["chat"][:8], ck[i]["start"], ck[i]["project"], *[c.get(x, "") for x in cols]] for i, c in sorted(chats.items()))
+            w.writerows([i, short(ck[i]["chat"]), ck[i]["start"], ck[i]["project"], *[c.get(x, "") for x in cols]] for i, c in sorted(chats.items()))
     json.dump(res, open(f"{out}/scores.json", "w"), indent=1, ensure_ascii=False); print(json.dumps(res, indent=1, ensure_ascii=False))
 
 if __name__ == "__main__":
