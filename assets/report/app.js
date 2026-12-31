@@ -4,6 +4,7 @@ import { lay } from './road.js'
 import { $, clear, hide, PAGES } from './charts.js'
 import { offer } from './share.js'
 import { walk as walkOn, walking, arrive } from './walk.js'
+import './sound.js'
 
 const root = document.documentElement, list = document.querySelector('.trail'), panel = document.getElementById('panel')
 const box = panel.querySelector('.scene'), art = box.querySelector('.art'), button = document.getElementById('world')

@@ -141,6 +141,8 @@ For fewer than 14 days on the road.</p>
 
 The page has a **Share** button. You choose what others see, check the sentences, and save a cover picture or the page as one file.
 
+The page has a quiet sound of the place (wind, birds, crickets, water), made in your browser; it begins after your first click or key, and the button beside the sun and moon turns it off.
+
 ## Put it online with RotexAI
 
 Connecting to RotexAI is optional. The skill works fully without it. [How to connect](https://year-with-ai.rotexai.com/#connect). Opening your journey to friends is not available yet.

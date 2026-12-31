@@ -141,6 +141,8 @@ Dành cho người đi chưa đủ 14 ngày.</p>
 
 Trên trang có nút **Chia sẻ**. Bạn chọn người khác được thấy gì, đọc lại các câu, rồi lưu ảnh bìa hoặc lưu cả trang thành một tệp.
 
+Trang có tiếng nền khe khẽ của nơi đó (gió, chim, dế, nước), tạo ngay trong trình duyệt; tiếng bắt đầu sau cú nhấp hoặc phím bấm đầu tiên, và nút cạnh mặt trời, mặt trăng để tắt.
+
 ## Đưa lên mạng cùng RotexAI
 
 Bạn muốn kết nối với RotexAI thì kết nối, không kết nối thì kỹ năng vẫn chạy đầy đủ. [Cách kết nối](https://year-with-ai.rotexai.com/#connect). Hiện chưa mở được chuyến đi của bạn cho bạn bè xem.

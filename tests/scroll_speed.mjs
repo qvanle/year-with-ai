@@ -1,6 +1,7 @@
 // How smoothly the long tabs scroll, beside an empty page of the same height on the same machine at the same moment.
 // Usage: node tests/scroll_speed.mjs [rounds]. Needs Playwright with its Firefox and WebKit, which the skill itself does
 // not: PLAYWRIGHT=/path/to/node_modules/playwright-core names it. Numbers from a busy machine say little.
+// SOUND=1 presses a key first, so that the page scrolls with its sound on.
 import { execFileSync, spawn } from 'node:child_process'
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { loadavg, tmpdir } from 'node:os'
@@ -39,6 +40,7 @@ try {
         if (what === 'page') {
           await page.goto(`${address}/?world=day#${tab}`); await page.waitForSelector('#body > *')
           seen.push(await page.evaluate(() => performance.now()))
+          if (process.env.SOUND) await page.keyboard.press('a')
           await page.waitForTimeout(1500); tall = await page.evaluate(() => document.documentElement.scrollHeight)
         } else await page.setContent(`<body style="height:${tall}px;background:#a6d3b0">x`)
         got[what].push(...await page.evaluate(scroll)); await page.close()

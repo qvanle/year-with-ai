@@ -21,6 +21,8 @@ const NIGHT = {
 }
 
 let now = null, watching = null // `now`: what is drawn and where the road goes
+// How far down the road the bridge is from the traveller, in px, for the sound of the river.
+export const toBridge = () => now?.bridge && now.y != null ? now.bridge.y - now.y : null
 
 export function lay(page, sections, tab, world) {
   const body = sections[0]?.parentElement || page.querySelector('#body')

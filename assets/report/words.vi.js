@@ -360,7 +360,7 @@ export const UNITS = { clear: 'trong 100 tin nhắn', proof: 'trong 100 tin nh�
 
 export const PAGE = {
   title: 'Một năm cùng AI', skip: 'Đến phần nội dung', brand: 'RotexAI, về mục Nhìn lại', trail: 'Các mục của câu chuyện',
-  day: 'Xem cảnh ban ngày', night: 'Xem cảnh ban đêm', other: 'VI / EN: xem bản tiếng Anh', loading: 'Chưa có số liệu cho năm này. Hãy chạy journey.py trước.',
+  day: 'Xem cảnh ban ngày', night: 'Xem cảnh ban đêm', other: 'VI / EN: xem bản tiếng Anh', soundOn: 'Bật tiếng', soundOff: 'Tắt tiếng', loading: 'Chưa có số liệu cho năm này. Hãy chạy journey.py trước.',
 }
 
 const WHAT = { 'an e-mail address': 'một địa chỉ thư', 'a web address': 'một địa chỉ web', 'a path or file name': 'một đường dẫn hay tên tệp', 'an IP address': 'một địa chỉ IP', HTML: 'mã HTML',

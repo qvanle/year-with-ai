@@ -1,0 +1,130 @@
+// The sound of the place, in Chromium, Firefox and WebKit on invented data. Usage: node tests/test_sound.mjs
+// Needs Playwright, as scroll_speed.mjs does: PLAYWRIGHT=/path/to/node_modules/playwright-core names it.
+// SOUNDS=folder also renders a minute each of day, night, lake and bridge there as WAV files. A test cannot hear them.
+import assert from 'node:assert/strict'
+import { execFileSync, spawn } from 'node:child_process'
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const from = process.env.PLAYWRIGHT
+const playwright = await import(from ? pathToFileURL(join(from, 'index.mjs')).href : 'playwright-core').catch(() => null)
+if (!playwright) { console.log('sound: no Playwright, set PLAYWRIGHT. Skipped.'); process.exit(0) }
+
+const root = fileURLToPath(new URL('..', import.meta.url)), tmp = mkdtempSync(join(tmpdir(), 'ywa-sound-')), data = `${tmp}/data`
+const env = { ...process.env, YEAR_WITH_AI_DATA: data }
+execFileSync('python3', [`${root}/tests/make_sample.py`, data, 'full'])
+execFileSync('python3', [`${root}/scripts/journey.py`, '--year', '2026'], { env })
+mkdirSync(`${data}/2026`, { recursive: true }); copyFileSync(`${root}/tests/sample_story.json`, `${data}/2026/story.json`)
+copyFileSync(`${root}/tests/sample_story.vi.json`, `${data}/2026/story.vi.json`)
+// The shared page as one file, under its own strict rules.
+execFileSync('python3', ['-c', `
+import sys; sys.path.insert(0, sys.argv[1]); import serve, share
+share.share(2026, {"stumbles": False, "title": "", "facts": ["days_on", "chats", "messages"]})
+open(sys.argv[2], "wb").write(serve.one_file(serve.DATA + "/2026/share/public"))`, `${root}/scripts`, `${tmp}/one.html`], { env })
+const server = spawn('python3', ['-u', `${root}/scripts/serve.py`, '--year', '2026', '--port', '0'], { env })
+const address = await new Promise(done => { let said = ''; for (const out of [server.stdout, server.stderr]) out.on('data', d => { const m = (said += d).match(/http:\/\/[^\s]+?:\d+/); if (m) done(m[0]) }) })
+
+// Counts the live audio contexts and listens to what reaches the speakers.
+const tap = () => {
+  window.heard = []
+  for (const name of ['AudioContext', 'webkitAudioContext']) if (window[name]) window[name] = class extends window[name] { constructor() { super(); window.heard.push(this) } }
+  const connect = AudioNode.prototype.connect
+  AudioNode.prototype.connect = function (to, ...more) {
+    if (window.heard.includes(this.context) && to === this.context.destination) { this.context.ear ||= this.context.createAnalyser(); this.context.ear.fftSize = 2048; connect.call(this, this.context.ear) }
+    return connect.call(this, to, ...more)
+  }
+}
+const contexts = page => page.evaluate(() => window.heard.length)
+const state = page => page.evaluate(() => window.heard[0]?.state)
+const level = page => page.evaluate(() => { const d = new Float32Array(2048); window.heard[0].ear.getFloatTimeDomainData(d); return Math.hypot(...d) / Math.sqrt(d.length) })
+const sounds = async page => { await page.waitForFunction(() => window.heard[0]?.state === 'running', null, { timeout: 5000 }); await page.waitForTimeout(1500); assert.ok(await level(page) > .001, 'no sound') }
+const quiet = async page => { await page.waitForFunction(() => window.heard[0].state === 'suspended', null, { timeout: 8000 }) }
+const hide = (page, hidden) => page.evaluate(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange', { bubbles: true })) }, hidden)
+const pressed = page => page.getAttribute('#sound', 'aria-pressed')
+
+async function open(browser, url, before = []) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 800 } }), errors = []
+  // (WebKit says the line about ResizeObserver when the road is drawn again after a change of tab, with or without sound.)
+  const note = text => text.startsWith('ResizeObserver loop') || errors.push(text)
+  page.on('pageerror', e => note(e.message)); page.on('console', m => m.type() === 'error' && note(m.text()))
+  for (const f of [tap, ...before]) await page.addInitScript(f)
+  await page.goto(url); await page.waitForSelector('#body > *')
+  return { page, errors }
+}
+
+let failed = false
+try {
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    const browser = await playwright[engine].launch()
+    try {
+      let { page, errors } = await open(browser, `${address}/?world=day&lang=en#recap`)
+      assert.equal(await pressed(page), 'true'); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Sound off')
+      await page.mouse.wheel(0, 1500); await page.keyboard.press('PageDown'); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(500)
+      assert.equal(await contexts(page), 0, 'sound before the first action')
+      await page.mouse.click(5, 400); await sounds(page)
+      for (const tab of ['journey', 'character']) { await page.evaluate(t => location.hash = t, tab); await page.waitForTimeout(1200) }
+      await page.click('#world'); await page.waitForTimeout(2500); assert.ok(await level(page) > .001, 'no sound by night')
+      for (let y = 0; y < 8000; y += 400) { await page.mouse.wheel(0, 400); await page.waitForTimeout(40) }
+      await hide(page, true); await quiet(page); await hide(page, false); await sounds(page)
+      await page.click('#sound'); await quiet(page); assert.equal(await pressed(page), 'false'); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Sound on')
+      await page.mouse.click(5, 400); await page.waitForTimeout(300); assert.equal(await state(page), 'suspended', 'a click started it again')
+      await page.reload(); await page.waitForSelector('#body > *')
+      assert.equal(await pressed(page), 'false', 'off is remembered')
+      await page.mouse.click(5, 400); await page.keyboard.press('a'); await page.waitForTimeout(500); assert.equal(await contexts(page), 0, 'sound while off')
+      await page.focus('#sound'); await page.keyboard.press('Enter'); await sounds(page); assert.equal(await pressed(page), 'true')
+      assert.deepEqual(errors, []); await page.close()
+
+      // A first press on the button, while nothing has sounded yet, only turns it off.
+      ;({ page, errors } = await open(browser, `${address}/?world=night&lang=vi#recap`))
+      assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Tắt tiếng')
+      await page.click('#sound'); await page.waitForTimeout(300); assert.equal(await contexts(page), 0, 'started and stopped'); assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Bật tiếng')
+      await page.click('#sound'); await sounds(page); assert.deepEqual(errors, []); await page.close()
+
+      // A narrow phone holds all the header buttons; storage refused; no Web Audio.
+      ;({ page, errors } = await open(browser, `${address}/?lang=en`, [() => { Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('refused') } }]))
+      await page.setViewportSize({ width: 360, height: 740 })
+      assert.ok(await page.evaluate(() => [...document.querySelectorAll('.bar button, .brand')].every(e => e.closest('.trail') || e.getBoundingClientRect().right <= innerWidth)), 'the header is too wide')
+      await page.click('#sound'); await page.click('#sound'); await sounds(page); assert.deepEqual(errors, []); await page.close()
+      ;({ page, errors } = await open(browser, `${address}/`, [() => { delete window.AudioContext; delete window.webkitAudioContext; window.AudioContext = window.webkitAudioContext = undefined }]))
+      assert.equal(await page.$('#sound'), null); await page.mouse.click(5, 400); assert.deepEqual(errors, []); await page.close()
+
+      ;({ page, errors } = await open(browser, pathToFileURL(`${tmp}/one.html`).href))
+      await page.mouse.click(5, 400); await sounds(page); assert.deepEqual(errors, []); await page.close()
+      console.log(`sound: ${engine} passed`)
+    } catch (e) { failed = true; console.log(`sound: ${engine} FAILED`, e.message, e.stack) } finally { await browser.close() }
+  }
+
+  // Each loop meets its own beginning no more roughly than its samples meet one another; and the minutes to listen to.
+  const browser = await playwright.chromium.launch()
+  const page = await browser.newPage(); await page.goto(`${address}/?world=day`); await page.waitForSelector('#body > *')
+  for (const kind of ['day', 'night', 'lake', 'bridge']) {
+    const got = await page.evaluate(async ([kind, wanted]) => {
+      const { soundscape } = await import('./sound.js'), rate = 48000, ctx = new OfflineAudioContext(2, rate * 60, rate), loops = []
+      const make = ctx.createBufferSource.bind(ctx)
+      ctx.createBufferSource = () => { const s = make(), start = s.start.bind(s); s.start = (...a) => { if (s.loop) loops.push(s.buffer.getChannelData(0)); start(...a) }; return s }
+      const scape = soundscape(ctx), here = { world: kind === 'night' ? 'night' : 'day', tab: kind === 'lake' ? 'character' : 'recap', near: 0 }
+      scape.set(here, 0); scape.volume(1, .7, 0); scape.volume(0, .3, 58)
+      // The bridge: the traveller comes to it, crosses at the half minute and goes on.
+      if (kind === 'bridge') for (let t = 5; t < 56; t++) scape.set({ ...here, near: Math.exp(-(((t - 30) / 10) ** 2)) }, t)
+      scape.fill(60)
+      const out = await ctx.startRendering()
+      const seams = loops.map(d => { let most = 0; for (let i = 1; i < d.length; i++) most = Math.max(most, Math.abs(d[i] - d[i - 1])); return Math.abs(d[0] - d[d.length - 1]) / most })
+      if (!wanted) return { seams }
+      const n = out.length, wav = new DataView(new ArrayBuffer(44 + n * 4)), side = [out.getChannelData(0), out.getChannelData(1)]
+      const text = (at, s) => [...s].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)))
+      text(0, 'RIFF'); wav.setUint32(4, 36 + n * 4, true); text(8, 'WAVEfmt '); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 2, true)
+      wav.setUint32(24, rate, true); wav.setUint32(28, rate * 4, true); wav.setUint16(32, 4, true); wav.setUint16(34, 16, true); text(36, 'data'); wav.setUint32(40, n * 4, true)
+      for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) wav.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, side[c][i])) * 32767, true)
+      const bytes = new Uint8Array(wav.buffer)
+      let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768))
+      return { seams, wav: btoa(s) }
+    }, [kind, !!process.env.SOUNDS])
+    assert.ok(got.seams.length && got.seams.every(s => s <= 1), `a seam in ${kind}: ${got.seams}`)
+    if (got.wav) { mkdirSync(process.env.SOUNDS, { recursive: true }); writeFileSync(`${process.env.SOUNDS}/${kind}.wav`, Buffer.from(got.wav, 'base64')) }
+  }
+  await browser.close()
+  if (!failed) console.log('sound: all checks passed')
+} finally { server.kill(); rmSync(tmp, { recursive: true, force: true }) }
+process.exit(failed ? 1 : 0)

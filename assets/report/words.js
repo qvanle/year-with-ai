@@ -373,7 +373,7 @@ export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', under
 // The fixed words of the frame: the head of the page and its buttons.
 export const PAGE = {
   title: 'My year with AI', skip: 'Skip to the report', brand: 'RotexAI, back to Recap', trail: 'Sections of your story',
-  day: 'Show the day world', night: 'Show the night world', other: 'VI / EN: show the page in Vietnamese', loading: 'No report data for this year. Run journey.py first.',
+  day: 'Show the day world', night: 'Show the night world', other: 'VI / EN: show the page in Vietnamese', soundOn: 'Sound on', soundOff: 'Sound off', loading: 'No report data for this year. Run journey.py first.',
 }
 
 // "Prepare to share": the dialog and the cover picture.
