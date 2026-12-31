@@ -92,6 +92,9 @@ export const SENTENCES = {
 // A shared page gets no exact count of days.
 const n0 = v => v.toLocaleString('en-US')
 const s_ = (v, one, more = one + 's') => `${n0(v)} ${v === 1 ? one : more}`
+// A title in the middle of a sentence: a capital that starts an ordinary word goes down.
+const inside = t => /^.\p{Ll}/u.test(t) ? t[0].toLowerCase() + t.slice(1) : t
+const most = l => l.trim().split(/\s+/).length <= 12
 const verdict = read => ({ say: n => n.text, read: n => n.explain || read[n.kind] })
 export const CHARTS = {
   sun: { say: n => n.shared ? (n.short ? 'Each busy stretch of this road shows here.' : `${n.quiet} was the quietest month of the road.`) : n.short ? `Walked ${n0(n.on)} of ${n0(n.total)} days so far.` : `Walked ${n0(n.on)} of ${n0(n.total)} days. ${n.quiet} was quietest.`,
@@ -107,7 +110,7 @@ export const CHARTS = {
     read: n => `Each column is a month. Taller, more ${n.what}.` },
   endings: { say: n => `${n0(n.done)} of ${n0(n.chats)} chats ended done, ${n0(n.waiting)} still wait.`,
     read: () => 'Each dot is a chat. Shape shows the ending.' },
-  habits: { say: n => n.best ? `${n.best} reaches farthest, ${n.weak} has most room.` : 'No habit is lit yet.',
+  habits: { say: n => { if (!n.best) return 'No habit is lit yet.'; const weak = `${n.weak} has the most room to grow.`, both = `${n.best} reaches farthest. ${weak}`; return most(both) ? both : weak },
     read: n => n.start ? 'Farther out is stronger. Dashed is the start.' : 'Farther out is stronger.' },
   calendar: { say: n => !n.date ? 'Work and rest, day by day.' : n.short ? `${n.date} is the fullest day so far.` : `${n.date} was the fullest day of the year.`,
     read: () => 'One square a day. Bigger and darker is busier.' },
@@ -134,9 +137,9 @@ export const CHARTS = {
     read: n => n.own ? 'Each picture comes from its number.' : 'They are not counted from this year.' },
   shadows: { say: n => n.own ? `${s_(n.count, 'way')} to work better, each with one step.` : `${s_(n.count, 'shadow')} of this type, each with advice.`,
     read: () => 'A line joins each shadow to its advice.' },
-  lights: { say: n => `${s_(n.count, 'good moment')}. ${n.title} matters most.`,
+  lights: { say: n => `${s_(n.count, 'good moment')}. The brightest: ${inside(n.title)}.`,
     read: () => 'The largest matters most. Each spark counts one.' },
-  stones: { say: n => `${s_(n.count, 'hard place')}. ${n.title} matters most.`,
+  stones: { say: n => `${s_(n.count, 'hard place')}. The hardest: ${/^Same /.test(n.title) ? 'the ' : ''}${inside(n.title)}.`,
     read: () => 'The largest matters most. Each pebble counts one.' },
   lessons: { say: n => `${s_(n.count, 'lesson')} came out of this ${n.short ? 'road' : 'year'}.`,
     read: () => 'Grey is before, blue is now. Tap to read.' },
@@ -215,6 +218,12 @@ export const TEXT = {
   all: (name, sentences) => `${name} ${sentences.join(' ')}`,
   date: (day, month) => `${day} ${MONTHS[month]}`,
   span: (a, b) => `${a} to ${b}`,
+  onTo: name => `On to ${name}`,
+  backToStart: 'Back to the start',
+  shareFriend: 'Share with a friend',
+  linkCopied: 'Link copied',
+  makeYours: 'Make your own journey',
+  inMirror: name => `In the mirror: ${name}`,
   openTab: id => `Open ${TABS.find(t => t.id === id).name}`,
   dayWord: n => unit(n, LABELS.days),
   dayCounts: counts,
@@ -271,3 +280,30 @@ export const LABELS = {
   lesson: 'Lesson', lessons: 'Lessons', goals: 'Goals', today: 'Today', goal: 'Goal', carry: 'Take with you', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
 }
 export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', understand: 'of 100 messages', plan: 'of 100 messages', wrong: 'of 100 messages', control: 'stops or corrections per 100 messages', focus: 'projects a day' }
+
+// The fixed words of the frame: the head of the page and its buttons.
+export const PAGE = {
+  title: 'My year with AI', skip: 'Skip to the report', brand: 'RotexAI, back to Recap', trail: 'Sections of your story',
+  day: 'Show the day world', night: 'Show the night world', other: 'VI / EN: show the page in Vietnamese', loading: 'No report data for this year. Run journey.py first.',
+}
+
+// "Prepare to share": the dialog and the cover picture.
+const things = (n, one, more) => `${num(n)} ${n === 1 ? one : more}`
+export const SHARE = {
+  facts: { days_on: 'days on the road', longest_walk: 'days longest walk', longest_rest: 'days longest rest', chats: 'chats', messages: 'messages', talk_hours: 'hours of talk', features: 'features added', commits: 'saved changes' },
+  made: 'Made with RotexAI', myYear: 'My year with AI', myRoad: 'My road with AI', drawFailed: 'The picture could not be drawn.',
+  open: 'Share', heading: 'Prepare to share', close: 'Close', back: 'Back', next: 'Next', others: 'What others will see', private: 'Your messages, project names and keys are never on it.',
+  stumbles: 'Show your stumbles to others?', yes: 'Yes', no: 'No',
+  prepare: 'Prepare', cover: 'Your cover', coverPicture: 'Your cover picture', titleField: 'Title', pick: 'Pick three numbers',
+  checking: 'Checking your words', moment: 'One moment.', silent: 'The report program does not answer. Start it again.', failed: text => text,
+  named: { turns: 'Turning point', glimmers: 'Glimmer', stumbles: 'Stumble', lessons: 'Lesson', goals: 'Goal', questions: 'Question', carry: 'Sentence to copy', strengths: 'Strength', weaknesses: 'Weakness', advice: 'Advice' },
+  coverTitle: 'Your cover title', headline: 'The headline', verdict: kind => `Recap, ${{ good: 'Better', gap: 'Weaker', next: 'Next' }[kind]}`,
+  finding: tab => `The finding about ${tab}`, month: i => `The month ${MONTHS[i] || ''}`.trim(), ownStory: 'Your story', ownSummary: 'Your summary', somePart: 'A part of your story',
+  hit: (name, what, isTitle) => `${name} ${what === 'words that are too long' ? 'is too long' : what.startsWith('it repeats') ? 'repeats something you are not showing' : `holds ${what}`}. ${isTitle ? 'Change the title.' : 'Ask your AI to change it.'}`,
+  nothing: 'Nothing was made', again: 'Try again', go: 'Continue', changeFirst: 'Ask your AI to change it, then prepare again.', left: n => `${num(n)} to answer`,
+  out: 'Leave out', change: 'Change it', keep: 'Keep', keepRest: 'Keep all the others',
+  stillTells: 'Does this still tell a stumble?', names: 'Are these names private?', namesHow: 'If one is private, ask your AI to take it out. Continue if none is.',
+  more: n => `${things(n, 'more part shares', 'more parts share')} a word or number. Look for ${n === 1 ? 'it' : 'them'} in the preview.`,
+  ready: 'Ready', day: 'Day', night: 'Night', world: 'World', sharedPage: 'The shared page', sizeCover: size => `The ${size} cover picture`,
+  save: 'Save the cover picture', wide: 'Wide', square: 'Square', zip: 'Save the page as one file', notYet: 'Nothing is on the internet yet.', done: 'Done',
+}
