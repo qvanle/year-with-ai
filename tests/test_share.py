@@ -188,9 +188,25 @@ def review():
     # M1: with stumbles off the person reads what is left; the title is compared too
     st = dict(FALLS, headline="Payment broke again in 7 chats.", months=[dict(month="2026-05", text="The payment problem returned.")])
     out = made(st, dict(ASK, stumbles=False))
-    asked = {(x["item"], x["text"]) for x in out["ask"]}
-    assert ("headline", st["headline"]) in asked and ("months 2026-05 text", "The payment problem returned.") in asked, asked
+    asked = {x["item"]: x for x in out["ask"]}
+    assert asked["headline"]["why"] == ["7", "payment"] and asked["months 2026-05"]["why"] == ["payment", "problem"], asked
+    assert "conclusion good" not in asked and "lessons l2" not in asked and out["more"] == 0, asked
     assert made(st)["ask"] == []
+    reworded = dict(FALLS, headline="Payment broke again in 7 chats.",            # the review's case M1
+        turns=[dict(FALLS["turns"][0], title="Payment trouble", text="One payment bug came back 7 times.")],
+        months=[dict(month="2026-05", text="The payment problem returned in 7 chats.")],
+        conclusion=dict(next=dict(title="Find cause", text="Find why payment breaks.", chart=dict(kind="count", value=7, unit="chats"))),
+        findings={})
+    out = made(reworded, dict(ASK, stumbles=False))
+    assert {x["item"] for x in out["ask"]} == {"headline", "turns t1", "months 2026-05", "conclusion next"}, out["ask"]
+    # a small count, a year, "of 100" and one shared word are not enough; at most 8, most alike first
+    quiet = dict(FALLS, headline="In 2026 the traveller saved 2 of 100 payment files.", conclusion={}, findings={}, turns=[],
+                 glimmers=[], lessons=[], goals=[])
+    assert made(quiet, dict(ASK, stumbles=False))["ask"] == []
+    many = dict(quiet, months=[dict(month=f"2026-{m:02}", text="There were 71 files.") for m in range(1, 11)],
+                headline="The payment problem came back in 71 of 7 chats.")
+    out = made(many, dict(ASK, stumbles=False))
+    assert len(out["ask"]) == 8 and out["more"] == 3 and out["ask"][0]["item"] == "headline", out
     shutil.rmtree(f"{Y}/share")
     for title in (FALLS["stumbles"][1]["text"], "Short orders"):
         e = refused(st, dict(ASK, stumbles=False, title=title)); assert e.hits[0]["item"] == "title"
@@ -253,7 +269,7 @@ def character():
     out, c, ids = got(dict(ASK, stumbles=False))
     assert ids == [["g9"], [], []] and c["summary"] == who["summary"] and "unsaid" not in json.dumps(out["see"])
     assert {"weaknesses w1", "weaknesses w2", "advice a1", "advice a2"} <= {x["item"] for x in out["left_out"]}
-    assert ("strengths g9 text", "Proof was asked in 48 chats.") in {(x["item"].replace("character ", ""), x["text"]) for x in out["ask"]}, out["ask"]
+    assert not any("g9" in x["item"] for x in out["ask"]), out["ask"]
     copied = dict(who, summary="Checks were rushed at night.", story="Once more: the goal was often left unsaid. So it went.")
     out, c, ids = got(dict(ASK, stumbles=False), dict(FALLS, character=copied))
     assert "summary" not in c and "story" not in c

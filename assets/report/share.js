@@ -151,6 +151,13 @@ function item(path, story) {
 }
 const HOLDS = what => what === 'words that are too long' ? 'is too long' : what.startsWith('it repeats') ? 'repeats something you are not showing' : `holds ${what}`
 
+// The sentence with the shared numbers and words marked.
+function marked(text, why) {
+  if (!why.length) return text
+  const terms = why.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  return text.split(new RegExp(`\\b((?:${terms})s?)\\b`, 'i')).map((t, i) => i % 2 ? el('mark', {}, t) : t)
+}
+
 export function offer(data, story) {
   if (data.shared || document.getElementById('share')) return
   // Only serve.py gives a token, so without it there is nothing to open.
@@ -257,13 +264,13 @@ function build(data, story) {
   // Sentences that may still tell a stumble, and names that may be private. One answer for each part.
   function compare(answer) {
     const parts = new Map()
-    const add = (path, text) => {
+    const add = (path, text, why = []) => {
       if (state.kept.has(path + '|' + text)) return
       const it = item(path, story)
-      if (!parts.has(it.key)) parts.set(it.key, { ...it, texts: [], marks: [] })
-      const p = parts.get(it.key); p.marks.push(path + '|' + text); if (text) p.texts.push(text)
+      if (!parts.has(it.key)) parts.set(it.key, { ...it, texts: [], marks: [], why: [] })
+      const p = parts.get(it.key); p.marks.push(path + '|' + text); p.why.push(...why); if (text) p.texts.push(text)
     }
-    answer.ask.forEach(a => add(a.item, a.text))
+    answer.ask.forEach(a => add(a.item, a.text, a.why))
     // A part that only reads like a stumble comes without its words.
     answer.similar.forEach(s => {
       const [name, id] = s.item.split(' '), x = (answer.see.story[name] || []).find(v => v.id === id)
@@ -286,7 +293,7 @@ function build(data, story) {
     }
     const rows = [...parts].map(([key, p], n) => {
       const radio = (label, v) => el('label', { class: 'share-pick' }, el('input', { type: 'radio', name: 'share-part-' + n, value: v, onchange: () => { choice.set(key, v); check() } }), label)
-      return el('li', {}, el('fieldset', {}, el('legend', {}, p.name), p.texts.map(t => el('p', {}, t)),
+      return el('li', {}, el('fieldset', {}, el('legend', {}, p.name), p.texts.map(t => el('p', {}, marked(t, p.why))),
         el('div', { class: 'share-row' }, p.id ? radio('Leave out', 'out') : radio('Change it', 'change'), radio('Keep', 'keep'))))
     })
     const rest = parts.size > 3 && button('Keep all the others', () => {
@@ -295,6 +302,7 @@ function build(data, story) {
     })
     show(parts.size ? 'Does this still tell a stumble?' : 'Are these names private?', [
       parts.size && el('ul', { class: 'share-parts' }, rows), rest,
+      answer.more > 0 && el('p', {}, `${answer.more} more ${answer.more === 1 ? 'part shares' : 'parts share'} a word or number. Look for ${answer.more === 1 ? 'it' : 'them'} in the preview.`),
       names.length && parts.size && el('h3', {}, 'Are these names private?'),
       names.length && el('ul', { class: 'share-tabs' }, names.map(n => el('li', {}, n))),
       names.length && el('p', {}, 'If one is private, ask your AI to take it out. Continue if none is.'),

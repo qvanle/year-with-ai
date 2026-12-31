@@ -341,9 +341,60 @@ def holds(a, b, either=True):
     short, long = sorted((a, b), key=len) if either else (b, a)
     return len(short.split()) >= 2 and f" {short} " in f" {long} "
 
+# Words too usual to tell one tale from another.
+USUAL = COMMON | set("about after again also before been chat day days done first into just made make message month months new next only "
+                     "over part parts request some still thing things time traveller week weeks work year years".split())
+MOST_ASKED, RARE_UNDER = 8, 3
+
 def said(text):
     """The words of a sentence that can tell what it is about."""
-    return {w.rstrip("s") for w in tokens(text) if len(w) >= 4 and w not in COMMON and not w.isdigit()}
+    return {w.rstrip("s") for w in tokens(text) if len(w) >= 3 and w not in USUAL and w.rstrip("s") not in USUAL and not w.isdigit()}
+
+def numbers(x):
+    """The numbers in the words and the chart of a part that could point at a stumble: no small count, year or "of 100"."""
+    found = [n.replace(",", "") for s in texts(x) for n in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", s)]
+    if isinstance(x, dict):
+        for v in [x.get("chart")] + [v.get("chart") for v in x.values() if isinstance(v, dict)]:
+            found += [f"{v[k]:g}" for k in ("value", "from", "to") if v and k in v]
+        for v in x.values():
+            if isinstance(v, dict):
+                found += numbers(v)
+    return {n for n in found if float(n) >= 3 and n != "100" and not re.fullmatch(r"(19|20)\d\d", n)}
+
+def parts(story, title):
+    """(name, part) for everything that would be shared, one for each thing a person can leave out or change."""
+    yield "title", title
+    yield "headline", story["headline"]
+    for top in ("conclusion", "findings"):
+        for k, x in story[top].items():
+            yield f"{top} {k}", x
+    for name in PARTS:
+        for x in story[name]:
+            yield f"{name} {x.get('id') or x.get('month')}", x
+    for name in ("questions", "carry"):
+        for i, x in enumerate(story[name], 1):
+            yield f"{name} {i}", x
+    for k, v in story.get("character", {}).items():
+        if k in CHARACTER:
+            for x in v:
+                yield f"character {k} {x['id']}", x
+        else:
+            yield f"character {k}", v
+
+def tells(story, title, falls):
+    """The parts that may still tell a hidden stumble, the most alike first: they share a number with one, or two rare words."""
+    theirs = set().union(set(), *(numbers(x) for x in falls))
+    words = set().union(set(), *(said(s) for x in falls for s in texts(x)))
+    every = [(name, x, set().union(set(), *map(said, texts(x)))) for name, x in parts(story, title) if x]
+    stand = collections.Counter(w for _, _, mine in every for w in mine)
+    found = []
+    for name, x, mine in every:
+        same = sorted(numbers(x) & theirs, key=float)
+        rare = sorted(w for w in mine & words if stand[w] - 1 < RARE_UNDER)
+        if same or len(rare) >= 2:
+            text = " ".join(s if s[-1:] in ".?!" else s + "." for s in texts(x) if s)
+            found.append((-(len(same) + len(rare)), -len(rare), len(found), dict(item=name, text=text, why=same + rare)))
+    return [f[-1] for f in sorted(found, key=lambda f: f[:3])]
 
 def choose(story, show, leave_out, warning="", title=""):
     """Takes out what the person does not want to show, what came from it, and what repeats it.
@@ -355,6 +406,7 @@ def choose(story, show, leave_out, warning="", title=""):
         raise Refused("leave_out names an id that is not in the story.")
     unshown = {x["id"] for x in story["stumbles"] if not show or x["id"] in leave_out}
     dropped, hidden, falls, similar = [], [], {}, []
+    stones = story["stumbles"] + character.get("weaknesses", [])
     for name in PARTS:
         keep = []
         for x in story[name]:
@@ -457,15 +509,7 @@ def choose(story, show, leave_out, warning="", title=""):
     if "wisdom" in story["findings"] and isinstance(story["findings"]["wisdom"], dict):
         story["findings"]["wisdom"] = story["findings"]["wisdom"]["text"]
 
-    ask = []                                                # with stumbles off, the person reads these again
-    if not show:
-        words_of_falls = set().union(*(said(h) for h in hidden)) if hidden else set()
-        for path, text in every_word(dict(story, title=title)):
-            if path[-1] in ("id", "unit", "for"):
-                continue
-            for sentence in re.split(r"(?<=[.?!])\s+", text):
-                if re.search(r"\d", sentence) or said(sentence) & words_of_falls:
-                    ask.append(dict(item=" ".join(path), text=sentence))
+    ask = [] if show else tells(story, title, stones)       # with stumbles off, the person reads these again
     return dropped, similar, ask
 
 # ---- the check ----
@@ -763,7 +807,7 @@ def prepare(year, ask):
     facts["stumbles_shown"] = ask["stumbles"]
     facts["cover"] = dict(title=title, facts=[dict(key=k, value=value(k)) for k in picked])
     target = write(folder, facts, story)
-    return dict(ok=True, folder=target, see=dict(data=facts, story=story), left_out=dropped, similar=similar, ask=again, hits=[], look=short)
+    return dict(ok=True, folder=target, see=dict(data=facts, story=story), left_out=dropped, similar=similar, ask=again[:MOST_ASKED], more=max(0, len(again) - MOST_ASKED), hits=[], look=short)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True); ap.add_argument("--ask", required=True)
@@ -778,7 +822,9 @@ def main():
     for x in out["similar"]:
         print("  compare:", x["item"], "with", x["like"])
     for x in out["ask"]:
-        print("  does this still tell a stumble?", x["item"], "-", x["text"])
+        print("  does this still tell a stumble?", x["item"], f"({', '.join(x['why'])}) -", x["text"])
+    if out["more"]:
+        print("  and", out["more"], "more")
     if out["look"]:
         print("  names to look for yourself:", ", ".join(out["look"]))
 
