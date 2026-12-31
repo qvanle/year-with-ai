@@ -417,7 +417,7 @@ export const SHARE = {
     },
     useIt: 'Use this one', sendIt: 'Yes, send it', newProject: 'Make a new one', elsewhere: 'This publishing was started in another tab. Answer there, or stop it here and start again.', done: 'Your page is on RotexAI', updated: 'Your page is updated', same: 'Nothing had changed since the last time.',
     readers: { me: 'Right now only you can open it.', project: 'It is not open to people outside its project.', members: n => `It is for the ${num(n)} people in its project, not for people outside it.`, signed_in: 'Anyone who signs in to RotexAI can open it.', public: 'Anyone with the link can open it.', outside: 'People outside its project can already open it.' },
-    letThem: 'To let people who sign in read it, open RotexAI, find who may open it, choose people who sign in, and save.',
+    letThem: 'To let friends read it, open RotexAI, choose “Anyone who signs in” and press “Save”. RotexAI may ask you to sign in once more.',
     open: 'Open RotexAI', link: 'Your link',
     scan: { wait: 'Your QR code appears here when the page is ready', picture: 'QR code of your page', after: 'Friends can open it after the step in RotexAI.', signed_in: 'Friends who sign in to RotexAI can scan it and read.', public: 'Anyone can scan it and read.', outside: 'People outside its project can open it.', unsure: 'If a friend cannot open it, choose who may read it in RotexAI.' }, copy: 'Copy', copied: 'Copied', noCover: 'The page is up, but its cover picture could not be set.', keptCover: 'The page is up. Its cover stayed as it was.', unshownCover: 'The page is up. RotexAI asked about its cover in a way this page cannot show, so the answer was no.',
     failed: 'Not published', says: 'RotexAI says:', confirm: 'Open RotexAI to say yes',
