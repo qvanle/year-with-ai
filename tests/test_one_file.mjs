@@ -43,6 +43,8 @@ try {
       await run(`location.hash = '${tab}'`)
       await until(`${tab} in ${lang}: ${errors.join()}`, () => run(`document.getElementById('tab-${tab}').getAttribute('aria-selected') === 'true' && !!document.querySelector('#body > *') && !document.querySelector('#body > .loading')`))
       await wait(150)
+      if (tab === 'character') await until(`the mirror at the end of ${tab} in ${lang}: ${errors.join()}`, () => run(`!!document.querySelector('.mirror .mirror-share') && !!document.querySelector('.mirror .mirror-start')`))
+      else assert.equal(await run(`document.querySelectorAll('.mirror').length`), 0, `a mirror on ${tab}`)
     }
     assert.ok(await run(`document.fonts.check('600 20px "Plus Jakarta Sans"')`), 'the font is in the file')
     if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/one-file-${lang}.png`, Buffer.from((await send('Page.captureScreenshot')).data, 'base64'))

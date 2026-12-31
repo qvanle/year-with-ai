@@ -4,7 +4,7 @@ import { TYPES, FIRST_STEPS, TEXT } from './words.js'
 import { emblem } from './people.js'
 import { shareFriend } from './share.js'
 
-const SKILL = 'https://rotexai.com/year-with-ai/'
+const SKILL = 'https://year-with-ai.rotexai.com/'
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const f = n => Math.round(n * 10) / 10
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e }

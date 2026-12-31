@@ -3,6 +3,7 @@
 import * as wording from './words.js'
 import { TABS } from './words.js'
 import { scene, traveller } from './world.js'
+import { mirror, mirrorSize } from './mirror.js'
 
 const f = n => Math.round(n * 10) / 10
 function random(seed) { let a = seed * 2654435761 >>> 0; return () => { a = a + 0x6d2b79f5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
@@ -33,10 +34,12 @@ export function lay(page, sections, tab, world) {
     addEventListener('scroll', () => follow(), { passive: true }); addEventListener('resize', () => follow()); still.addEventListener('change', () => follow(true))
   }
   sections.forEach(s => watching.observe(s))
-  // Room under the last clearing for the gate, or for the look back after the last tab.
-  const narrow = page.clientWidth < 700, high = tab === TABS.at(-1).id ? (narrow ? 108 : 162) : (narrow ? 82 : 114), room = 64 + 40 + high
+  // Room under the last clearing for the gate, or for the mirror that stands at the end of the last tab; and under the
+  // end of the road, enough page to see it whole (the mirror has its buttons there).
+  const narrow = page.clientWidth < 700, size = tab === TABS.at(-1).id ? mirrorSize(page.clientWidth, innerHeight) : null
+  const room = size ? size.h + 22 + 88 : 64 + 40 + (narrow ? 82 : 114)
   place(body, sections, page.clientWidth)
-  body.style.paddingBottom = room + Math.max(130, Math.round(innerHeight * .32)) + 'px'
+  body.style.paddingBottom = room + (size ? size.below : Math.max(130, Math.round(innerHeight * .32))) + 'px'
   const at = page.getBoundingClientRect()
   const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - at.left, t: r.top - at.top, r: r.right - at.left, b: r.bottom - at.top } }
   const parts = sections.map(s => ({ s, box: box(s), tight: tight(s, box), round: s.matches('.sunrise') ? [...s.querySelectorAll('.year, h2, .explain, .more, .said')].filter(e => !e.closest('.sr')).map(e => tight(e, box)) : null, side: s.dataset.side })).filter(p => p.box.b > p.box.t)
@@ -45,7 +48,7 @@ export function lay(page, sections, tab, world) {
   const key = JSON.stringify([tab, world, document.documentElement.lang, W, H, hero, parts.map(p => [p.box, p.tight, p.round]), room, innerHeight].flat())
   if (now?.key === key) return
   const fresh = !now || now.tab !== tab, turned = now && now.world !== world
-  now = { key, page, body, tab, world, W, H, hero, parts, room, lit: fresh ? new Set() : now.lit, x: now?.x, y: fresh ? null : now.y, face: now?.face ?? 1 }
+  now = { key, page, body, tab, world, W, H, hero, parts, room, mirror: size, lit: fresh ? new Set() : now.lit, x: now?.x, y: fresh ? null : now.y, face: now?.face ?? 1 }
   draw(turned)
   // Stand on the new road at once, in this same frame.
   cancelAnimationFrame(frame); frame = 0; before = 0
@@ -92,7 +95,7 @@ function route(start) {
     else if (p.side === 'right') p.x = margin + wrap * .19
     else p.x = flip++ % 2 ? Math.max(44, margin * .5) : W - Math.max(44, margin * .5)
   })
-  const end = [W / 2 + (narrow ? 22 : lane ? 38 : 0), Math.max(0, ...parts.map(p => p.box.b)) + now.room]
+  const end = [W / 2 + (now.mirror ? 0 : narrow ? 22 : lane ? 38 : 0), Math.max(0, ...parts.map(p => p.box.b)) + now.room]
   const sway = lane ? (narrow ? 5 : 14) : 44
   let [x, y] = start, d = `M${f(x)} ${f(y)}`, k = 1
   const across = (nx, ny) => { const h = (ny - y) * .72; d += `C${f(x)} ${f(y + h)} ${f(nx)} ${f(ny - h)} ${f(nx)} ${f(ny)}`; x = nx; y = ny }
@@ -141,6 +144,7 @@ function country(C, road, points, night) {
   // How far a clearing and its soft edge reach: nothing is put where it would be half covered.
   const reach = narrow ? [40, 34] : [108, 78]
   const taken = parts.flatMap(p => p.round ? p.round.map((q, k) => k ? q : { l: q.l - (q.r - q.l) * .12, r: q.r + (q.r - q.l) * .12, t: q.t - (q.b - q.t) * .06, b: q.b + (q.b - q.t) * .06 }) : [p.tight])
+  if (now.mirror) taken.push({ l: W / 2 - now.mirror.w * .8, r: W / 2 + now.mirror.w * .8, t: gate - now.mirror.h - 40, b: gate + now.mirror.below })
   const clear = (x, y, w, h) => !taken.some(q => x + w > q.l - reach[0] && x - w < q.r + reach[0] && y > q.t - reach[1] && y - h < q.b + reach[1]) && !near(x, y, w + 34) && !near(x, y - h, w + 34) && !(Math.abs(y - gate) < 170 && Math.abs(x - road.end[0]) < 190)
   // the river: across the whole page below a section's top, where the road runs straight and takes a bridge over it
   const tallest = parts.filter(p => p.box.b - p.box.t > 240)
@@ -231,19 +235,6 @@ function gateway(C, [x, y], night) {
     (night ? [-46, 46].map(d => oval(x + d * s, y - 80 * s, 26 * s, 26 * s, 'url(#land-glow)') + oval(x + d * s, y - 80 * s, 5 * s, 7 * s, C.light)).join('') : '') + '</g>'
 }
 
-// The end of the whole story: the road that was walked, seen small in the hills behind the traveller.
-function lookback(C, [x, y], night) {
-  const s = now.W < 700 ? .66 : 1, at = (dx, dy) => `${f(x + dx * s)} ${f(y + dy * s)}`
-  const hill = (d, fill) => `<path d="M${at(-190, 6)}${d}${at(190, 6)}Z" fill="${fill}"/>`
-  const way = `M${at(-6, -16)}C${at(70, -30)} ${at(46, -44)} ${at(-4, -50)}S${at(-60, -68)} ${at(-14, -78)}S${at(48, -88)} ${at(24, -98)}S${at(6, -106)} ${at(18, -112)}`
-  return '<g class="gateway">' + oval(x + 18 * s, y - 128 * s, 34 * s, 34 * s, 'url(#land-glow)') + oval(x + 18 * s, y - 128 * s, 13 * s, 13 * s, C.light) +
-    hill(`C${at(-130, -120)} ${at(-60, -130)} ${at(0, -104)}C${at(60, -140)} ${at(140, -108)} `, night ? '#1d4f4a' : '#d4ebd9') +
-    hill(`C${at(-140, -70)} ${at(-70, -84)} ${at(0, -62)}C${at(80, -92)} ${at(140, -56)} `, night ? '#163f3d' : '#a9d3b8') +
-    `<path d="${way}" fill="none" stroke="${C.road}" stroke-width="${f(5 * s)}" stroke-linecap="round"/>` +
-    hill(`C${at(-120, -26)} ${at(-50, -30)} ${at(0, -12)}C${at(60, -34)} ${at(130, -22)} `, night ? '#0f3033' : '#82be9a') +
-    [[62, -2, 12], [68, -12, 8], [72, -19, 5]].map(([dx, dy, r]) => oval(x + dx * s, y + dy * s, r * s, r * .62 * s, C.stone)).join('') + '</g>'
-}
-
 function draw(fade) {
   const { page, tab, world, W, H, hero } = now, night = world === 'night', C = night ? NIGHT : DAY
   let land = page.querySelector(':scope > .land')
@@ -267,13 +258,14 @@ function draw(fade) {
   svg.insertAdjacentHTML('beforeend', `<radialGradient id="land-glow"><stop offset="0" stop-color="${C.light}" stop-opacity=".8"/><stop offset=".5" stop-color="${C.light}" stop-opacity=".22"/><stop offset="1" stop-color="${C.light}" stop-opacity="0"/></radialGradient>` +
     under + `<g class="clearing">${clearings}</g>`)
   svg.insertAdjacentHTML('beforeend', line(C.edge, wide + 6, 'class="way"') + line(C.road, wide) + line(night ? C.shine : '#fff8e4', 2, 'stroke-dasharray="1 15" opacity=".8"') + bridge(C) + (now.bridge ? line(C.road, wide * .55, 'opacity=".0"') : ''))
-  const front = document.createElement('div'); front.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${posts(C, night)}${TABS.at(-1).id === tab ? lookback(C, road.end, night) : gateway(C, road.end, night)}</svg>`
+  const front = document.createElement('div'); front.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${posts(C, night)}${now.mirror ? '' : gateway(C, road.end, night)}</svg>`
   probe.append(...front.childNodes)
   if (fade) probe.className = 'in'
   const old = [...land.children].filter(e => e !== probe)
   fade ? setTimeout(() => old.forEach(e => e.remove()), 1300) : old.forEach(e => e.remove())
   now.points = points; now.start = points[0].y; now.end = road.end
   walker(C, night); gateLink(road.end)
+  mirror(page, now.mirror ? road.end : null, world)
 }
 
 function walker(C, night) {

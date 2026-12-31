@@ -101,6 +101,9 @@ try {
       assert.ok(await run(`document.getElementById('body').innerText.trim().length`) > 40, `empty tab: ${where}`)
       assert.equal(await run(`[...document.querySelectorAll('.fluid')].filter(e => !e.querySelector('svg')).length`), 0, `a picture is missing: ${where}`)
       assert.doesNotMatch(await run(`document.getElementById('body').textContent`), /\[object|undefined|NaN/, where)
+      // The mirror stands at the end of Character, and on no other tab.
+      if (tab === 'character') await until(`the mirror, ${where}`, () => run(`!!document.querySelector('.mirror .mirror-share') && !!document.querySelector('.mirror .mirror-start')`))
+      else assert.equal(await run(`document.querySelectorAll('.mirror').length`), 0, `a mirror, ${where}`)
       assert.ok(await run('document.documentElement.scrollWidth') <= 360, `sideways scroll: ${where}`)
       assert.deepEqual(errors, [], where)
       assert.equal(await run('document.documentElement.lang'), lang, where)
@@ -140,6 +143,21 @@ try {
       assert.equal(await run('location.hash'), '#' + next, kind)
       assert.ok(await run('scrollY') < 5, `the gate opens ${next} away from its top, ${kind}`)
     }
+    // At the mirror: a change of the world or of the window draws it once, its button opens "Prepare to share", and
+    // "Back to the start" leads to the top of Recap.
+    await until(`the mirror, ${kind}`, () => run(`!!document.querySelector('.mirror .mirror-share')`))
+    await run(`window.drawn = 0; new MutationObserver(all => all.forEach(m => m.addedNodes.forEach(n => n.classList?.contains('mirror') && drawn++))).observe(document.getElementById('panel'), { childList: true })`)
+    await run(`document.getElementById('world').click()`); await wait(500)
+    assert.equal(await run('drawn'), 1, `the mirror after a change of the world, ${kind}`)
+    await size(390); await wait(500)
+    assert.equal(await run('drawn'), 2, `the mirror after a change of the window, ${kind}`)
+    assert.equal(await run(`document.querySelectorAll('.mirror').length`), 1, kind)
+    await run(`document.getElementById('world').click()`); await size(1217); await wait(500)
+    await run(`scrollTo(0, 1e6); document.querySelector('.mirror-share').click()`); await wait(200)
+    assert.ok(await run(`!!document.querySelector('dialog.share[open]')`), `the share button of the mirror, ${kind}`)
+    await run(`document.querySelector('dialog.share').close(); document.querySelector('.mirror-start').click()`); await wait(200)
+    await until(`the walk back to the start, ${kind}`, () => run(`!document.querySelector('.walk')`)); await wait(200)
+    assert.deepEqual(await run(`[location.hash, scrollY < 5, document.querySelectorAll('.mirror, .at-mirror').length, document.querySelector('.pilgrim').getBoundingClientRect().top < innerHeight]`), ['#recap', true, 0, true], `back to the start, ${kind}`)
     if (kind !== 'nocode') {
       const was = await run('document.documentElement.lang')
       await run(`document.getElementById('lang').click()`); await wait(500)
