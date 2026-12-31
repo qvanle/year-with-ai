@@ -42,7 +42,7 @@ export function lay(page, sections, tab, world) {
   body.style.paddingBottom = room + (size ? size.below : Math.max(130, Math.round(innerHeight * .32))) + 'px'
   const at = page.getBoundingClientRect()
   const box = e => { const r = e.getBoundingClientRect(); return { l: r.left - at.left, t: r.top - at.top, r: r.right - at.left, b: r.bottom - at.top } }
-  const parts = sections.map(s => ({ s, box: box(s), tight: tight(s, box), round: s.matches('.sunrise') ? [...s.querySelectorAll('.year, h2, .explain, .more, .said')].filter(e => !e.closest('.sr')).map(e => tight(e, box)) : null, side: s.dataset.side })).filter(p => p.box.b > p.box.t)
+  const parts = sections.map(s => ({ s, box: box(s), tight: tight(s, box), round: s.matches('.sunrise') ? [...s.querySelectorAll('.year, h2, .explain, .more, .said, .sunsays')].filter(e => !e.closest('.sr')).map(e => tight(e, box)) : null, side: s.dataset.side })).filter(p => p.box.b > p.box.t)
   // (offsetHeight, not scrollHeight: the traveller and the gate must not hold a shorter page open)
   const W = page.clientWidth, H = page.offsetHeight, hero = page.querySelector('.scene').offsetHeight
   const key = JSON.stringify([tab, world, document.documentElement.lang, W, H, hero, parts.map(p => [p.box, p.tight, p.round]), room, innerHeight].flat())
@@ -365,7 +365,8 @@ function step(time, jump) {
   const x = spot(now.y), ahead = spot(now.y + 14) - spot(now.y - 14)
   if (Math.abs(ahead) > 3) now.face = Math.sign(ahead) * (to < from - .5 ? -1 : 1)
   const k = now.k, m = now.man
-  m.style.transform = `translate3d(${f(x - (now.face > 0 ? 18 : 20) * k)}px,${f(now.y - 34 * k)}px,0)`
+  // (where the road sways to the edge of the page, he stays inside it)
+  m.style.transform = `translate3d(${f(Math.min(now.W - 38 * k, x - (now.face > 0 ? 18 : 20) * k))}px,${f(now.y - 34 * k)}px,0)`
   m.firstChild.style.transform = `scaleX(${now.face})`
   m.classList.toggle('walking', moving)
   now.parts.forEach((p, i) => { if (!now.lit.has(i) && now.y >= p.post - 20) { now.lit.add(i); now.page.querySelectorAll(`[data-post="${i}"]`).forEach(e => e.classList.add('lit')) } })

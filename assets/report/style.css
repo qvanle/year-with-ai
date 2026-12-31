@@ -216,6 +216,10 @@ svg text.goalname{font-size:16px;font-weight:700}
 .levels s{top:9px;height:4px;background:var(--accent)}.levels s.fell{background:var(--bad)}
 .habits .dark{margin-top:26px}.habits .dark ul{display:flex;flex-wrap:wrap;gap:12px 20px}.habits .dark li{display:flex;align-items:center;gap:6px;margin:0;color:var(--text-2);font-size:14px}.habits .dark svg{width:22px;height:22px}.habits .dark p{margin:10px 0 0;font-weight:700}
 svg text.mid-hour{font-size:22px;font-weight:800}
+.words p.holds{margin-top:6px;font-size:15px;font-weight:600}
+.side h3{margin:0 0 8px;font-size:17px}.ways small{display:block;font-size:12px;font-weight:500;color:var(--text-2)}
+.nightly,.sunsays{text-align:center;margin:8px auto 0;max-width:30em}.whois .letters{display:inline-block;text-align:left;margin-top:14px}
+.picture>h2{padding-block:4px}.picture>h2+.traits,.picture>h2+.answers{margin-top:16px}.versus+.named-part{margin-top:20px}.whois .letters{margin-bottom:20px}
 /* the other kind, and the questions */
 .mate{display:flex;align-items:center;gap:20px}.mate .emblem.middle{margin:0;width:130px;height:130px}.mate h3{font-size:22px}
 .versus{width:100%;max-width:40em;margin-top:18px;border-collapse:collapse;font-size:15px;line-height:1.45;text-align:left}.versus th,.versus td{padding:10px 10px 10px 0;vertical-align:top;border-bottom:1px solid var(--line);text-align:left}.versus thead th{font-size:14px;color:var(--text-2)}

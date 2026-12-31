@@ -1,5 +1,5 @@
 // The trail of tabs, the two worlds and the headings. All text goes in as text, never as HTML.
-import { TABS, opening, PAGE } from './words.js'
+import { TABS, opening, PAGE, SENTENCES } from './words.js'
 import { lay } from './road.js'
 import { $, clear, hide, PAGES } from './charts.js'
 import { offer } from './share.js'
@@ -48,6 +48,8 @@ function words() {
   box.querySelector('h1').textContent = tab.name
   // On Recap the one sentence in the sky is the story's own headline.
   box.querySelector('p').textContent = at === 'recap' ? story.headline || '' : opening(at, world, months)
+  // Under it, what the tab holds; on Recap, who the traveller is.
+  box.querySelector('.holds').textContent = at !== 'recap' ? tab.holds : data?.shared ? SENTENCES.theyAre : SENTENCES.youAre
   panel.setAttribute('aria-labelledby', 'tab-' + at)
 }
 
