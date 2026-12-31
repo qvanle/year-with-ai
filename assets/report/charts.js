@@ -218,7 +218,7 @@ function drawn(k, c, W) {
       path(`M${x0} ${y(c.from)}L${x1} ${y(c.to)}`, 'slope'), dot(x0, y(c.from), 7, 'ring'), dot(x1, y(c.to), 9, 'f1'),
       big(x0, y(c.from) - 18, c.from, { class: 'huge soft-ink' }), big(x1, y(c.to) - 18, c.to), beside(x1 + 14, y(c.to) + 22, 'middle'))
     // The pole leaves room at its right for "of 100", which is longer in some languages.
-    const mid = (x0 + x1) / 2, far = x1 - (hundred ? 16 : 4)
+    const mid = (x0 + x1) / 2, far = x1 - (hundred ? 22 : 4)
     const man = S('g', { class: 'man' }); man.innerHTML = world.traveller(x0, 112, 1.5, 'currentColor')
     return out(path(`M8 140H${V - 8}`, 'base'), path(`M${x0 - 20} 116C${x0 + 30} 110 ${mid - 30} 138 ${mid} 120S${far - 40} 92 ${far} 96`, 'trailway'), man,
       path(`M${far} 97V46`, 's1'), path(`M${far} 46h30l-8 10l8 10h-30Z`, 'f1'), big(x0 + 4, 52, c.from, { class: 'huge soft-ink' }), big(far - 8, 32, c.to), beside(far + 4, 84, 'start'))

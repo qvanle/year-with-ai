@@ -4,40 +4,40 @@
  "conclusion": {
   "good": {
    "title": "Đòi bằng chứng",
-   "text": "Yêu cầu chạy thử tăng từ 6 lên 17 trên 100 tin nhắn.",
+   "text": "Yêu cầu chạy thử tăng từ 6 lên 17 trong 100 tin nhắn.",
    "chart": {
     "kind": "change",
     "from": 6,
     "to": 17,
-    "unit": "trên 100 tin nhắn"
+    "unit": "trong 100 tin nhắn"
    }
   },
   "gap": {
    "title": "Chưa rõ đích",
-   "text": "71 trên 100 yêu cầu không nói thế nào là xong.",
+   "text": "71 trong 100 yêu cầu không nói thế nào là xong.",
    "chart": {
     "kind": "share",
     "value": 71,
     "of": 100,
-    "unit": "trên 100 yêu cầu"
+    "unit": "trong 100 yêu cầu"
    },
    "explain": "Chấm đặc là những yêu cầu chưa nói rõ đích."
   },
   "next": {
    "title": "Nói rõ kết quả",
-   "text": "Nêu kết quả trong 45 trên 100 yêu cầu, hơn mức 29.",
+   "text": "Nêu kết quả trong 45 trong 100 yêu cầu, hơn mức 29.",
    "chart": {
     "kind": "change",
     "from": 29,
     "to": 45,
-    "unit": "trên 100 yêu cầu"
+    "unit": "trong 100 yêu cầu"
    }
   }
  },
  "findings": {
   "glimmers": "Trong 48 cuộc, người lữ hành đòi chạy thử rồi mới đi tiếp.",
-  "stumbles": "71 trên 100 yêu cầu không nói thế nào là xong.",
-  "wisdom": "Hãy nói thế nào là xong: chỉ 29 trên 100 yêu cầu làm vậy."
+  "stumbles": "71 trong 100 yêu cầu không nói thế nào là xong.",
+  "wisdom": "Hãy nói thế nào là xong: chỉ 29 trong 100 yêu cầu làm vậy."
  },
  "private_warning": null,
  "turns": [
@@ -46,7 +46,7 @@
    "date": "2026-03-04",
    "week": "2026-03-02",
    "title": "Lần xây lại dài",
-   "text": "40 trên 100 thay đổi của tháng 3 là gỡ mã cũ. Tôi hiểu là bản đầu đã khó sửa."
+   "text": "40 trong 100 thay đổi của tháng 3 là gỡ mã cũ. Tôi hiểu là bản đầu đã khó sửa."
   },
   {
    "id": "t2",
@@ -60,21 +60,21 @@
    "date": "2026-07-09",
    "week": "2026-07-06",
    "title": "Tính trước khi xây",
-   "text": "Từ tháng 7, 12 trên 100 tin nhắn xin kế hoạch, trước là 4. Tôi hiểu là lần xây lại khiến đoán mò thành đắt."
+   "text": "Từ tháng 7, 12 trong 100 tin nhắn xin kế hoạch, trước là 4. Tôi hiểu là lần xây lại khiến đoán mò thành đắt."
   },
   {
    "id": "t4",
    "date": "2026-09-21",
    "week": "2026-09-21",
    "title": "Bằng chứng ở cửa",
-   "text": "Yêu cầu chạy thử tăng từ 6 lên 17 trên 100 tin nhắn."
+   "text": "Yêu cầu chạy thử tăng từ 6 lên 17 trong 100 tin nhắn."
   },
   {
    "id": "t5",
    "date": "2026-11-10",
    "week": "2026-11-09",
    "title": "Mùa sửa chữa",
-   "text": "34 trên 100 thay đổi của tháng 11 là sửa lỗi."
+   "text": "34 trong 100 thay đổi của tháng 11 là sửa lỗi."
   }
  ],
  "months": [
@@ -88,7 +88,7 @@
   },
   {
    "month": "2026-03",
-   "text": "Bắt đầu xây lại lớn, 40 trên 100 thay đổi là gỡ mã cũ."
+   "text": "Bắt đầu xây lại lớn, 40 trong 100 thay đổi là gỡ mã cũ."
   },
   {
    "month": "2026-04",
@@ -120,7 +120,7 @@
   },
   {
    "month": "2026-11",
-   "text": "Phần lớn là sửa: 34 trên 100 thay đổi chữa một lỗi."
+   "text": "Phần lớn là sửa: 34 trong 100 thay đổi chữa một lỗi."
   },
   {
    "month": "2026-12",
@@ -151,12 +151,12 @@
   {
    "id": "g3",
    "title": "Hỏi vì sao",
-   "text": "18 trên 100 tin nhắn hỏi một thứ chạy thế nào.",
+   "text": "18 trong 100 tin nhắn hỏi một thứ chạy thế nào.",
    "chart": {
     "kind": "share",
     "value": 18,
     "of": 100,
-    "unit": "trên 100 tin nhắn"
+    "unit": "trong 100 tin nhắn"
    }
   },
   {
@@ -185,25 +185,25 @@
   {
    "id": "s2",
    "title": "Lời giao cụt",
-   "text": "71 trên 100 yêu cầu không nói thế nào là xong.",
+   "text": "71 trong 100 yêu cầu không nói thế nào là xong.",
    "lesson": "Cuối mỗi yêu cầu, nêu kết quả cần có.",
    "chart": {
     "kind": "share",
     "value": 71,
     "of": 100,
-    "unit": "trên 100 yêu cầu"
+    "unit": "trong 100 yêu cầu"
    }
   },
   {
    "id": "s3",
    "title": "Đi khuya",
-   "text": "28 trên 100 tin nhắn của tháng 5 đến sau nửa đêm.",
+   "text": "28 trong 100 tin nhắn của tháng 5 đến sau nửa đêm.",
    "lesson": "Để lần soát cuối cho buổi sáng.",
    "chart": {
     "kind": "share",
     "value": 28,
     "of": 100,
-    "unit": "trên 100 tin nhắn"
+    "unit": "trong 100 tin nhắn"
    }
   },
   {
@@ -221,12 +221,12 @@
  "lessons": [
   {
    "id": "l1",
-   "text": "Nói thế nào là xong. 29 trên 100 yêu cầu đã làm vậy, trước là 18.",
+   "text": "Nói thế nào là xong. 29 trong 100 yêu cầu đã làm vậy, trước là 18.",
    "chart": {
     "kind": "change",
     "from": 18,
     "to": 29,
-    "unit": "trên 100 yêu cầu"
+    "unit": "trong 100 yêu cầu"
    }
   },
   {
@@ -245,12 +245,12 @@
   },
   {
    "id": "l4",
-   "text": "Việc lớn thì tính trước. Từ tháng 7, 12 trên 100 tin nhắn xin kế hoạch, trước là 4.",
+   "text": "Việc lớn thì tính trước. Từ tháng 7, 12 trong 100 tin nhắn xin kế hoạch, trước là 4.",
    "chart": {
     "kind": "change",
     "from": 4,
     "to": 12,
-    "unit": "trên 100 tin nhắn"
+    "unit": "trong 100 tin nhắn"
    }
   }
  ],
@@ -263,20 +263,20 @@
   {
    "id": "o1",
    "title": "Nói đích",
-   "from": "29 trên 100 yêu cầu",
-   "to": "40 trên 100 yêu cầu"
+   "from": "29 trong 100 yêu cầu",
+   "to": "40 trong 100 yêu cầu"
   },
   {
    "id": "o2",
    "title": "Tính trước",
-   "from": "12 trên 100 tin nhắn",
-   "to": "15 trên 100 tin nhắn"
+   "from": "12 trong 100 tin nhắn",
+   "to": "15 trong 100 tin nhắn"
   },
   {
    "id": "o3",
    "title": "Đòi bằng chứng",
-   "from": "17 trên 100 tin nhắn",
-   "to": "25 trên 100 tin nhắn"
+   "from": "17 trong 100 tin nhắn",
+   "to": "25 trong 100 tin nhắn"
   }
  ],
  "carry": [
@@ -288,12 +288,12 @@
    {
     "id": "k1",
     "title": "Nói rõ điều cần",
-    "text": "Tin nhắn có nêu kết quả hay giới hạn tăng từ 30 lên 55 trên 100.",
+    "text": "Tin nhắn có nêu kết quả hay giới hạn tăng từ 30 lên 55 trong 100.",
     "chart": {
      "kind": "change",
      "from": 30,
      "to": 55,
-     "unit": "trên 100 tin nhắn"
+     "unit": "trong 100 tin nhắn"
     }
    },
    {
@@ -321,12 +321,12 @@
    {
     "id": "w1",
     "title": "Chưa rõ đích",
-    "text": "71 trên 100 yêu cầu không nói thế nào là xong.",
+    "text": "71 trong 100 yêu cầu không nói thế nào là xong.",
     "chart": {
      "kind": "share",
      "value": 71,
      "of": 100,
-     "unit": "trên 100 yêu cầu"
+     "unit": "trong 100 yêu cầu"
     },
     "about": [
      "s2"

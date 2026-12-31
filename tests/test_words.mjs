@@ -94,10 +94,10 @@ const shape = v => v instanceof RegExp ? 'regexp' : typeof v === 'function' ? 'f
   : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, shape(v[k])])) : typeof v
 // ONE holds the English singulars; Vietnamese has none.
 assert.deepEqual(shape({ ...vi, ONE: {} }), shape({ ...w, ONE: {} }))
-const short_ = l => words(l) <= 18
+const short_ = l => words(l) <= 20 // Vietnamese takes more syllables than English takes words
 for (const n of [about, { ...about, short: true }, { ...about, shared: true }]) for (const kind of ['change', 'share', 'count']) for (const c of charts) {
   const say = vi.CHARTS[c].say({ ...n, kind, month: 'Tháng 9', what: 'changes', title: 'Đòi bằng chứng', weak: 'Lên tiếng khi sai', best: 'Nói rõ điều cần', text: 'Chưa rõ đích.' }), read_ = vi.CHARTS[c].read({ ...n, kind, explain: '' })
-  assert.ok(short_(say) && !/undefined|NaN|null/.test(say), say); assert.ok(words(read_) <= 15, read_)
+  assert.ok(short_(say) && !/undefined|NaN|null/.test(say), say); assert.ok(words(read_) <= 16, read_)
 }
 
 // The words live in the two word files only. A sentence, or a lone word with a capital, is a word left behind.

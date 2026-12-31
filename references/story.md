@@ -140,15 +140,15 @@ Use this part when `lang` is `"vi"`. The rules above hold too: short sentences, 
 - Write the way people talk: plain, spoken Vietnamese. Say what it means. Never translate the English word for word.
 - The tale and the Recap call the person "người lữ hành". Advice and questions speak to "bạn". Never "bạn" in the tale.
 - Avoid "một cách" (in a way), chains of "sự" and "việc" ("sự cải thiện của việc lập kế hoạch"), "không chỉ ... mà còn" (not only ... but also), and dashes as pauses. Use a full stop or a comma.
-- Numbers: a dot for thousands (4.282), a comma for decimals (3,5). "trên 100 tin nhắn" is "of 100 messages".
+- Numbers: a dot for thousands (4.282), a comma for decimals (3,5). "trong 100 tin nhắn" is "of 100 messages".
 - Dates: "4 tháng 3", never "04/03".
 - Limits count syllables. Each spaced word is one syllable, so a Vietnamese text may use up to 1,7 times the English limit in words. The check counts this.
 
 Three pairs, a stiff sentence first and the natural one after it:
 1. Stiff: "Việc sử dụng các yêu cầu kiểm tra đã được gia tăng đáng kể trong năm nay."
-   Natural: "Năm nay, người lữ hành hỏi bài kiểm tra nhiều hơn: từ 6 lên 17 trên 100 tin nhắn."
+   Natural: "Năm nay, người lữ hành hỏi bài kiểm tra nhiều hơn: từ 6 lên 17 trong 100 tin nhắn."
 2. Stiff: "Đây là một sự cải thiện đáng kể trong cách thức lập kế hoạch của người dùng."
-   Natural: "Giờ họ lên kế hoạch trước khi làm: 14 trên 100 tin nhắn, trước đó là 3."
+   Natural: "Giờ họ lên kế hoạch trước khi làm: 14 trong 100 tin nhắn, trước đó là 3."
 3. Stiff: "Không chỉ hoàn thành nhiều công việc mà còn duy trì được chất lượng."
    Natural: "Họ làm xong nhiều việc, và việc nào cũng có bài kiểm tra: 41 bài."
 
