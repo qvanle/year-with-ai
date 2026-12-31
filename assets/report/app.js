@@ -1,6 +1,6 @@
 // The trail of tabs, the two worlds and the headings. All text goes in as text, never as HTML.
 import { TABS, opening } from './words.js'
-import { scene, traveller } from './world.js'
+import { lay } from './road.js'
 import { $, clear, hide, PAGES } from './charts.js'
 import { offer } from './share.js'
 
@@ -9,13 +9,12 @@ const box = panel.querySelector('.scene'), art = box.querySelector('.art'), butt
 const content = document.getElementById('body')
 let data = null, story = {}, at = 'recap', world = window.clock.world(), drawn = ''
 
-const walker = $('span', { class: 'walker', 'aria-hidden': 'true' }); walker.innerHTML = `<svg width="26" height="30" viewBox="-12 -29 26 30">${traveller(0, 0, 1, 'currentColor')}</svg>`
 const tabs = TABS.map((t, i) => $('button', { type: 'button', role: 'tab', id: 'tab-' + t.id, 'aria-controls': 'panel', onclick: () => go(t.id), onkeydown: e => {
   const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]
   if (k == null) return
-  e.preventDefault(); const n = (k + TABS.length) % TABS.length; go(TABS[n].id); tabs[n].focus()
+  e.preventDefault(); byArrows = true; const n = (k + TABS.length) % TABS.length; go(TABS[n].id); tabs[n].focus()
 } }, $('i'), t.name))
-list.append(...tabs, walker)
+list.append(...tabs)
 
 function go(id) { if (id !== at) location.hash = id }
 
@@ -23,7 +22,6 @@ function go(id) { if (id !== at) location.hash = id }
 function walk() {
   const tab = tabs.find(t => t.id === 'tab-' + at)
   tabs.forEach(t => { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1 })
-  walker.style.left = tab.offsetLeft + tab.offsetWidth / 2 + 'px'
   list.scrollTo({ left: tab.offsetLeft + tab.offsetWidth / 2 - list.clientWidth / 2 })
 }
 
@@ -33,15 +31,8 @@ function fill() {
   clear(); content.replaceChildren(...PAGES[at](data, story).filter(Boolean))
 }
 
-// A new drawing comes in over the old one; `fade` is for the change between day and night.
-function draw(fade) {
-  const w = art.clientWidth, h = art.clientHeight, key = [at, world, w, h].join()
-  if (!w || key === drawn) return
-  drawn = key
-  const layer = $('div', { class: fade ? 'in' : null }); layer.innerHTML = scene(at, world, w, h)
-  if (!fade) return art.replaceChildren(layer)
-  art.append(layer); setTimeout(() => { while (art.firstChild !== art.lastChild) art.firstChild.remove() }, 1300)
-}
+// The world behind the page: road.js measures the sections and draws.
+const draw = () => lay(panel, [...content.children], at, world)
 
 function words() {
   const months = data?.covered.months ?? 12, tab = TABS.find(t => t.id === at)
@@ -58,24 +49,53 @@ function sync(fade) {
   button.innerHTML = world === 'day'
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="currentColor"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-  words(); draw(fade)
+  words(); draw()
 }
 
 function open() {
   const id = location.hash.slice(1)
   if (id === 'main') return
   at = TABS.some(t => t.id === id) ? id : 'recap'
-  box.classList.toggle('tall', at === 'recap'); walk(); words(); draw(false); fill()
+  box.classList.toggle('tall', at === 'recap'); walk(); words(); fill(); draw()
+}
+
+// A tab opens at its top. Back and Forward return to where the reader was: each history entry is numbered, and its
+// place is kept here while the reader scrolls.
+history.scrollRestoration = 'manual'
+const places = new Map()
+let entry = history.state?.entry ?? Date.now(), byArrows = false
+history.replaceState({ entry }, '')
+addEventListener('scroll', () => places.set(entry, scrollY), { passive: true })
+const top = y => scrollTo({ top: y, behavior: 'instant' })
+// Goes back to a place; charts take their height a frame or two later, so it is asked for again until the reader moves.
+function back(y) {
+  let left = 3, moved = false
+  const stop = () => moved = true, again = () => { if (moved) return; top(y); draw(); if (--left) requestAnimationFrame(again) }
+  for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, stop, { once: true, passive: true })
+  again()
+}
+function visit() {
+  if (location.hash === '#main') return
+  const known = history.state?.entry
+  if (known === entry) return
+  const y = known == null ? 0 : places.get(known) || 0
+  entry = known ?? Math.max(Date.now(), entry + 1)
+  if (known == null) history.replaceState({ entry }, '')
+  top(0); open(); hide()
+  // The heading takes the focus, except while the arrow keys walk along the tabs.
+  if (!byArrows) box.querySelector('h1').focus({ preventScroll: true })
+  byArrows = false
+  if (y) back(y)
 }
 
 const tick = () => { const w = window.clock.world(); if (w !== world) { world = w; sync(true) } }
 const everyMinute = () => setTimeout(() => { tick(); everyMinute() }, 60000 - window.clock.now() % 60000 + 50)
 button.addEventListener('click', () => { world = world === 'day' ? 'night' : 'day'; window.clock.hold(world); sync(true) })
 addEventListener('visibilitychange', tick)
-addEventListener('hashchange', () => { open(); hide() })
-new ResizeObserver(() => { walk(); draw(false) }).observe(document.body)
+addEventListener('hashchange', visit)
+new ResizeObserver(walk).observe(document.body)
 open(); sync(false); everyMinute(); requestAnimationFrame(() => root.classList.add('ready'))
 
 const read = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject(new Error(url)))
-Promise.all([read('data.json'), read('story.json').catch(() => ({}))]).then(([d, t]) => { data = d; story = t; document.title = `My year with AI ${d.year}`; words(); fill(); offer(d, t) },
+Promise.all([read('data.json'), read('story.json').catch(() => ({}))]).then(([d, t]) => { data = d; story = t; document.title = `My year with AI ${d.year}`; words(); fill(); draw(); offer(d, t) },
   () => content.replaceChildren($('p', { class: 'loading' }, 'No report data for this year. Run journey.py first.')))

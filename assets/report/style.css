@@ -179,6 +179,33 @@ svg text.goalname{font-size:16px;font-weight:700}
 @container (max-width:620px){.verdict>h2{font-size:19px}}
 .verdicts.n1{grid-template-columns:minmax(0,340px);justify-content:center}
 @container (min-width:621px){.verdicts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---- the world behind the whole page (road.js) ---- */
+/* The ground lies behind the land, so a page whose land is not painted yet is never white. */
+#panel{position:relative;z-index:0;min-height:100vh;background:#a6d3b0}:root[data-world=night] #panel{background:#123a3b}
+.words h1:focus:not(:focus-visible){outline:none}
+.land{position:absolute;inset:0;z-index:-1;overflow:hidden}.land>div{position:absolute;inset:0}.land>div>svg{position:absolute;left:0;top:0;display:block}
+:root{--mist:rgba(255,255,255,.93)}:root[data-world=night]{--mist:rgba(12,47,48,.92)}
+.walker{display:none}
+.scene.tall{height:500px}
+#body.road>*+*{margin-top:150px}#body.road>:first-child{margin-top:90px}
+#body.road>[data-side=left]{margin-right:38%}#body.road>[data-side=right]{margin-left:38%}
+#body.road [data-side=left] .verdicts,#body.road [data-side=right] .duo{gap:40px}
+@media(min-width:1100px){#body.road>[data-side=mid]{margin-inline:auto;max-width:calc(100% - 100px)}}
+#body.road.laned{padding-left:var(--lane)}
+@media(max-width:1099px){#body.road>*+*{margin-top:96px}}
+@media(max-width:699px){#body.road.wrap{width:calc(100% - 22px)}#body.road>*+*{margin-top:76px}.scene.tall{height:540px}}
+.pilgrim{position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform;line-height:0}.pilgrim svg{display:block;overflow:visible}.pilgrim>div{transform-origin:50% 90%}
+.gate{position:absolute;translate:-50% 0;z-index:1;white-space:nowrap;padding:9px 20px;border-radius:99px;background:var(--page);color:var(--accent);font-weight:700;text-decoration:none}.gate:hover{text-decoration:underline}
+.land .post{opacity:0}.land .post.lit{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+.land .post{transition:opacity .6s}
+.land>.in{animation:in 1.2s ease both}
+.land .drift,.land .mist{animation:drift 80s ease-in-out infinite alternate}.land .flicker{animation:flicker 4s ease-in-out infinite alternate}.land .fly{animation:fly 9s ease-in-out infinite alternate}
+.land>div>svg:first-child{will-change:transform}
+.pilgrim.walking svg{animation:stride .42s ease-in-out infinite alternate}@keyframes stride{to{translate:0 -3px}}
+.pilgrim.walking .t-lamp{animation:swing .84s ease-in-out infinite alternate;transform-origin:8.6px -27px}@keyframes swing{from{rotate:-9deg}to{rotate:9deg}}
+}
+@media print{.land,.pilgrim,.gate{display:none}}
 /* ---- share (share.js) ---- */
 #share{margin-left:auto;margin-right:10px;height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:none;font-weight:600;font-size:15px}#share:hover{border-color:var(--accent)}
 .share{width:min(760px,100% - 24px);max-height:min(900px,100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--page);color:var(--text);overflow:hidden}

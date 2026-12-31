@@ -45,8 +45,10 @@ function ribbon(points, fill, more = '') {
 // The traveller: pointed hood, long cloak in the wind, staff. No face. By night the cloak stays dark, with a warm rim on the
 // side of the moon (always to the right of the figure) and a lantern on the staff. The menu's figure ('currentColor') is
 // drawn once, so its own style rules change it with the world.
-let figures = 0
+let figures = 0, bare = false
 export function traveller(x, y, s, ink) {
+  // In the world behind the page there is one walking traveller; the place only marks where he starts.
+  if (bare) return `<circle class="stand" cx="${f(x)}" cy="${f(y)}" r="0"/>`
   const menu = ink === 'currentColor', night = ink === NIGHT.ink, id = 'w' + ++figures
   const tail = 'M1 -1C-3 3 -5 8 -12.5 13.5Q-9.5 13.5 -8.5 16Q-5.5 14.5 -3 18Q0 15.5 2.5 17Z'
   const cloak = 'M-3.5 -19H3C5.5 -13 6 -7 7.5 -1Q4.5 -2.5 2 -.3Q-.5 -2.5 -3.5 -.5C-7 -5 -6.5 -14 -3.5 -19Z'
@@ -62,7 +64,7 @@ export function traveller(x, y, s, ink) {
   const style = '<style>' + (menu ? '.walker svg{overflow:visible}.tm-body{fill:var(--brand-ink)}.tm-staff{stroke:var(--brand-ink)}.tm-lamp,.tm-line{display:none}' +
     ':root[data-world=night] .tm-body{fill:#14383b}:root[data-world=night] .tm-line{display:inline;fill:#ffe3a0;stroke:#ffe3a0;stroke-width:2.6;stroke-linejoin:round}:root[data-world=night] .tm-staff{stroke:#ffe3a0}:root[data-world=night] .tm-lamp{display:inline}' : '') +
     '@media(prefers-reduced-motion:no-preference){.t-wind{animation:t-wind 3.2s ease-in-out infinite alternate}}@keyframes t-wind{to{transform:rotate(7deg)}}</style>'
-  return `<g transform="translate(${f(x)} ${f(y)}) scale(${s})">${style}${figure}${rim}${staff}${menu ? `<g class="tm-lamp">${lamp}</g>` : night ? lamp : ''}</g>`
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${s})">${style}${figure}${rim}${staff}${menu ? `<g class="tm-lamp">${lamp}</g>` : night ? `<g class="t-lamp">${lamp}</g>` : ''}</g>`
 }
 
 const pine = (x, y, h, fill) => shape(`M${f(x)} ${f(y - h)}C${f(x + h * .08)} ${f(y - h * .7)} ${f(x + h * .3)} ${f(y - h * .28)} ${f(x + h * .25)} ${f(y - h * .1)}Q${f(x)} ${f(y + h * .04)} ${f(x - h * .25)} ${f(y - h * .1)}C${f(x - h * .3)} ${f(y - h * .28)} ${f(x - h * .08)} ${f(y - h * .7)} ${f(x)} ${f(y - h)}Z`, fill) + line(`M${f(x)} ${f(y - h * .1)}v${f(h * .12)}`, fill, h * .05 + 1)
@@ -218,7 +220,7 @@ const PLACES = {
         line(`M${x + 84 * d} ${deck + 24}C${x + 44 * d} ${deck + 32} ${x + 16 * d} ${deck + 56} ${x + 7 * d} ${deck + 100}`, shade, 9) +
         [22, 44, 66].map(n => line(`M${x + n * d} ${deck + 8}l${-3 * d} 11`, shade, 2)).join('') + line(`M${x} ${deck - 3}H${x + 90 * d}`, '#f1ebdd', 7) +
         [6, 34, 62].map(n => line(`M${x + n * d} ${deck - 6}v-22`, p.trunk, 3.6)).join('') + line(`M${x + 4 * d} ${deck - 26}H${x + 64 * d}` + (d > 0 ? 'q18 3 20 24' : ''), p.trunk, 3.6)
-      const cliff = (x, d) => shape(`M${x - 170 * d} 560V${deck + 44}Q${x - 90 * d} ${deck - 6} ${x} ${deck - 4}L${x + 8 * d} ${deck + 40}L${x - 4 * d} ${deck + 62}L${x + 22 * d} ${deck + 100}L${x + 14 * d} 560Z`, p.stone) +
+      const cliff = (x, d) => shape(`M${x - 270 * d} 560C${x - 220 * d} ${deck + 96} ${x - 110 * d} ${deck - 6} ${x} ${deck - 4}L${x + 8 * d} ${deck + 40}L${x - 4 * d} ${deck + 62}L${x + 22 * d} ${deck + 100}L${x + 14 * d} 560Z`, p.stone) +
         shape(`M${x} ${deck - 4}L${x + 8 * d} ${deck + 40}L${x - 4 * d} ${deck + 62}L${x + 22 * d} ${deck + 100}L${x + 14 * d} 560H${x - 30 * d}L${x - 22 * d} ${deck + 80}L${x - 36 * d} ${deck + 40}Z`, p.stone2) +
         line(`M${x - 140 * d} ${deck + 66}q${40 * d} -10 ${70 * d} 0M${x - 110 * d} ${deck + 90}q${30 * d} -8 ${56 * d} 2`, p.stone2, 3)
       const block = [[962, 440, 12, 20], [998, 468, 8, -30], [974, 494, 6, 40]].map(([x, y, s, a]) => `<rect x="${x - s}" y="${y - s}" width="${s * 2}" height="${s * 1.6}" rx="3" fill="${face}" transform="rotate(${a} ${x} ${y})"/>`).join('')
@@ -279,7 +281,8 @@ const PLACES = {
 }
 
 let count = 0
-export function scene(id, world, width, height) {
+// `open`: the place is the top of a longer world, so it has no road or fade of its own.
+export function scene(id, world, width, height, open = false) {
   const place = PLACES[id], day = world === 'day', p = day ? DAY : NIGHT, uid = 's' + ++count
   const y0 = 520 - height, narrow = width < 600, tall = id === 'recap'
   // The window on the drawing: all of it on a wide screen, more and more around the motif on a narrow one.
@@ -287,11 +290,12 @@ export function scene(id, world, width, height) {
   const v = { x0, w: width, y0 }, s = place.seed
   const c = { id: uid, day, p, v, wide: width >= 1100, far: ridge(s, 342, 17, place.far), mid: ridge(s + 1, 390, 15), near: ridge(s + 2, 446, 13, place.near({ day })) }
   const r = random(s + 100)
-  const lx = id === 'character' ? 985 : x0 + width * (narrow ? .84 : ['achievements', 'wisdom'].includes(id) && !day ? (narrow ? .9 : .87) : .8), ly = id === 'character' ? (narrow ? y0 + 175 : y0 + (width >= 1100 ? 108 : 100)) : y0 + (tall ? (narrow ? 180 : 130) : (narrow ? (['achievements', 'wisdom'].includes(id) && !day ? 110 : 160) : 105))
+  bare = open
+  const lx = id === 'character' ? 985 : x0 + width * (narrow ? .84 : ['achievements', 'wisdom'].includes(id) && !day ? (narrow ? .9 : .87) : .8), ly = id === 'character' ? (narrow ? y0 + 175 : y0 + (width >= 1100 ? 108 : 100)) : y0 + (tall ? (narrow ? (open ? 250 : 180) : 130) : (narrow ? (['achievements', 'wisdom'].includes(id) && !day ? 110 : 160) : 105))
   const stop = (o, color, a = 1) => `<stop offset="${o}" stop-color="${color}" stop-opacity="${a}"/>`
   const grad = (name, stops, attrs = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${uid}-${name}" ${attrs}>${stops}</linearGradient>`
   const defs = `<defs>${grad('sky', stop(0, p.sky[0]) + stop(.42, p.sky[1]) + stop(1, p.sky[2]), `gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="390"`)}
-    ${grad('fade', stop(0, p.page, 0) + stop(1, p.page))}${grad('water', stop(0, p.water2) + stop(1, p.water))}${grad('gap', stop(0, p.gap) + stop(1, day ? '#24463d' : '#020b0c'))}
+    ${grad('fade', stop(0, p.page, 0) + stop(1, p.page))}${grad('outfade', stop(0, '#fff') + stop(1, '#000'), 'gradientUnits="userSpaceOnUse" x1="0" y1="452" x2="0" y2="518"')}${grad('water', stop(0, p.water2) + stop(1, p.water))}${grad('gap', stop(0, p.gap) + stop(1, day ? '#24463d' : '#020b0c'))}
     <radialGradient id="${uid}-glow">${stop(0, p.light, .85)}${stop(.45, p.light, .28)}${stop(1, p.light, 0)}</radialGradient>
     <radialGradient id="${uid}-mist">${stop(0, p.mist, day ? .85 : .42)}${stop(.6, p.mist, day ? .45 : .2)}${stop(1, p.mist, 0)}</radialGradient></defs>`
 
@@ -308,9 +312,12 @@ export function scene(id, world, width, height) {
     const m = narrow ? 19 : 27
     sky += glow(c, lx, ly, m * 4, .55) + circle(lx, ly, m, p.light) + circle(lx - m * .3, ly - m * .2, m * .2, '#e6d98f') + circle(lx + m * .25, ly + m * .3, m * .28, '#e6d98f') + circle(lx + m * .35, ly - m * .35, m * .11, '#e6d98f')
   }
-  const body = sky + land(c.far, v, p.far) + mist(c, x0 + width * .3, 372, width * .45 + 120, 28, day ? .9 : .7) + mist(c, x0 + width * .85, 356, 300, 24, day ? .8 : .6) +
-    land(c.mid, v, p.mid) + mist(c, x0 + width * .62, 424, width * .4 + 120, 26, day ? .7 : .5) + (place.noNear ? '' : land(c.near, v, p.near)) + place.draw(c) +
+  let body = sky + land(c.far, v, p.far) + mist(c, x0 + width * .3, 372, width * .45 + 120, 28, day ? .9 : .7) + mist(c, x0 + width * .85, 356, 300, 24, day ? .8 : .6) +
+    land(c.mid, v, p.mid) + mist(c, x0 + width * .62, 424, width * .4 + 120, 26, day ? .7 : .5) + (place.noNear ? '' : land(c.near, v, p.near)) + (open ? `<mask id="${uid}-out" maskUnits="userSpaceOnUse" x="${x0}" y="${y0}" width="${width}" height="${height}"><rect x="${x0}" y="${y0}" width="${width}" height="${height}" fill="url(#${uid}-outfade)"/></mask><g mask="url(#${uid}-out)">${place.draw(c)}</g>` : place.draw(c)) +
     (day ? '' : fireflies(c, s + 7, 12, x0 + 20, 300, width - 40, 170)) +
-    `<rect x="${x0}" y="494" width="${width}" height="27" fill="url(#${uid}-fade)"/>`
+    (open ? '' : `<rect x="${x0}" y="494" width="${width}" height="27" fill="url(#${uid}-fade)"/>`)
+  if (open && id === 'recap') body = body.replace(new RegExp(`<path [^>]*fill="${p.water}"[^>]*/>`, 'g'), '')
+  if (open) body = body.replace(new RegExp(`<path [^>]*(fill="${p.trail}"|stroke-dasharray="1 16")[^>]*/>`, 'g'), '')
+  bare = false
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${width} ${height}" preserveAspectRatio="xMidYMax slice" focusable="false">${defs}${body}</svg>`
 }
