@@ -790,6 +790,15 @@ def folder_names():
                 shutil.rmtree(f"{Y}/share")
             except share.Refused as e:
                 assert "a project name" in [h["what"] for h in e.hits] and "word" not in json.dumps(e.hits), e.hits
+    # Whoever worked in this skill's own folder has a project of its name: the titles the page proposes still pass.
+    project(["year-with-ai", "Year With AI", "yearwithai"])
+    assert not any("year" in n.casefold() for n in share.names()), share.names()
+    proposed = [t for f in ("words.js", "words.vi.js") for t in re.findall(r"my(?:Year|Road): '([^']+)'", open(os.path.join(HERE, "..", "assets", "report", f), encoding="utf-8").read())]
+    assert len(proposed) == 4
+    for title in proposed:
+        shutil.rmtree(f"{Y}/share", ignore_errors=True); save("story.json", FALLS)
+        share.share(2026, dict(ASK, title=title))
+    project(FOLDERS)
     # the check says which word to change
     save("story.json", dict(FALLS, lang="vi", headline="Trang blog cá nhân đã mở."))
     found = share.review(2026)[0]

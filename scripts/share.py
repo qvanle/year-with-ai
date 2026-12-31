@@ -716,8 +716,9 @@ def names():
         found.update(r for m in code.get("months", {}).values() for r, _ in m.get("top_repos", []))
         found.update(c.get("repo") for c in code.get("biggest_changes", []))
         found.update(code.get("first_commit_of_repo", {}))
-    # "home" is the name given to a chat with no project folder; RotexAI may be named.
-    return sorted(n for n in found if isinstance(n, str) and fold(n) not in ("", "home", "rotexai"))
+    # "home" is the name given to a chat with no project folder; RotexAI may be named, and so may this skill: whoever
+    # worked in its folder has a project of its name, and the cover's own title is "My year with AI".
+    return sorted(n for n in found if isinstance(n, str) and "".join(tokens(n)).casefold() not in ("", "home", "rotexai", "yearwithai"))
 
 def git_setting(key):
     try:
