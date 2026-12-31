@@ -240,7 +240,7 @@ svg text.goalname{font-size:16px;font-weight:700}
 #tip{padding:10px 14px;max-width:min(320px,calc(100vw - 16px));width:max-content}#tip p{margin:0}#tip .tip-title{font-size:13px;opacity:.85}
 #tip .tip-row{display:grid;grid-template-columns:3.2em auto;align-items:baseline;gap:8px;white-space:nowrap}#tip .tip-row b{font-size:21px;text-align:right}#tip .tip-row span{font-size:14px}
 #tip .tip-row b:empty{display:none}#tip .tip-row b:empty+span{grid-column:1/-1;font-size:16px}
-#tip::after{content:'';position:absolute;left:var(--at,50%);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg)}#tip.below::after{bottom:auto;top:-5px}
+#tip::after{content:'';position:absolute;left:var(--at,50%);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg)}#tip.below::after{bottom:auto;top:-5px}#tip.far::after{display:none}
 .hit.held{filter:drop-shadow(0 0 1.5px var(--focus)) drop-shadow(0 0 1.5px var(--focus))}
 
 /* ---- the world behind the whole page (road.js) ---- */

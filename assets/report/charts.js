@@ -26,9 +26,16 @@ function show(e, what) {
   const r = mark.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, middle = r.x + r.width / 2
   const x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, middle - w / 2))
   const names = [...(mark.ownerSVGElement?.querySelectorAll('text.axis') || [])].map(t => t.getBoundingClientRect())
-  const above = r.top - h - 10, covers = above < 4 || names.some(n => n.bottom > above && n.top < above + h && n.right > x && n.left < x + w)
-  const below = covers && r.bottom + h + 10 < innerHeight
-  tip.classList.toggle('below', below); tip.style.left = x + 'px'; tip.style.top = (below ? r.bottom + 10 : Math.max(4, above)) + 'px'
+  const over = top => names.filter(n => n.bottom > top && n.top < top + h && n.right > x && n.left < x + w)
+  let top = r.top - h - 10, below = false, far = false
+  if (top < 4 || over(top).length) {
+    const under = r.bottom + 10, lifted = Math.min(...over(top).map(n => n.top)) - h - 6
+    if (under + h < innerHeight && !over(under).length) { top = under; below = true }
+    // Month names on both sides: it goes above them, and the ring alone says which mark it is.
+    else if (lifted >= 4 && Number.isFinite(lifted)) { top = lifted; far = true }
+    else if (under + h < innerHeight) { top = under; below = true }
+  }
+  tip.classList.toggle('below', below); tip.classList.toggle('far', far); tip.style.left = x + 'px'; tip.style.top = Math.max(4, top) + 'px'
   tip.style.setProperty('--at', Math.max(12, Math.min(w - 12, middle - x)) + 'px')
 }
 export function hide() { tip.hidden = true; held?.classList.remove('held'); held = null }
