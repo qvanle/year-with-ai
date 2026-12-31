@@ -1,5 +1,5 @@
 // Opens every tab in a headless browser, with the three kinds of history in both worlds. Usage: node tests/test_page.mjs
-// Fails on console errors, sideways scroll at 360 px, or an empty tab. CHROME=/path/to/chrome picks the browser.
+// In both languages. Fails on console errors, sideways scroll, cut or overlapping words, English on the Vietnamese page, or an empty tab. CHROME=/path/to/chrome picks the browser.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -18,12 +18,41 @@ async function until(what, f) { for (let i = 0; i < 100; i++) { try { const v = 
 
 // The words a person sees on the page: no explanations, numbers, month names, warnings or screen-reader text.
 function visible() {
-  const months = /^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/
+  const months = /^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Th\d+|CN)$/
   const out = [], walk = document.createTreeWalker(document.getElementById('panel'), NodeFilter.SHOW_TEXT)
   for (let n; (n = walk.nextNode());) {
     const e = n.parentElement
     if (e.closest('.sr, .explain, .kept, .how, .warning, .tale, .day-only, .night-only, defs') || !e.getClientRects().length) continue
-    out.push(...n.textContent.split(/\s+/).filter(w => /[A-Za-z]{2}/.test(w) && !months.test(w)))
+    out.push(...n.textContent.split(/\s+/).filter(w => /\p{L}{2}/u.test(w) && !months.test(w)))
+  }
+  return out
+}
+// Everything a person reads or hears on the Vietnamese page that is not Vietnamese. A syllable without its marks has one
+// start, up to three vowels and one of a few endings, which English words mostly do not.
+function foreign() {
+  const syllable = /^(ngh|ng|nh|ch|gh|gi|kh|ph|th|tr|qu|[bcdghklmnpqrstvx])?[aeiouy]{1,3}(ng|nh|ch|[cmnpt])?$/
+  const out = [document.title], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let n; (n = walk.nextNode());) if (!n.parentElement.closest('script, style, #lang, .code, b')) out.push(n.textContent)
+  for (const e of document.querySelectorAll('[aria-label]:not(#lang), [title]')) out.push(e.getAttribute('aria-label') || e.getAttribute('title'))
+  const fine = /^(RotexAI|Rotex|AI|journey|py|git|k|[MPCFWHRB]{4}|T|Th|CN)$/
+  return [...new Set(out.flatMap(t => t.match(/\p{L}+/gu) || []).filter(w => !fine.test(w) && !syllable.test(w.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd'))))]
+}
+// Words that stick out of their box or their drawing, or lie on one another. A text's box is higher than its letters,
+// so lines that are stacked may share a little of it.
+function crowded() {
+  const out = [], box = e => e.getBoundingClientRect()
+  for (const e of document.querySelectorAll('header *, #panel *')) {
+    if (e.closest('svg, .sr, .trail') || !e.getClientRects().length || !e.clientWidth || !e.textContent.trim()) continue
+    if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut: ' + e.textContent.slice(0, 40))
+    const r = box(e); if (e.children.length === 0 && (r.right > innerWidth + 1 || r.left < -1)) out.push('off the page: ' + e.textContent.slice(0, 40))
+  }
+  for (const svg of document.querySelectorAll('#body svg')) {
+    const s = box(svg), texts = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && t.getClientRects().length)
+    texts.forEach((t, i) => {
+      const a = box(t)
+      if (a.left < s.left - 2 || a.right > s.right + 2) out.push(`out of its drawing: ${t.textContent} by ${Math.round(Math.max(s.left - a.left, a.right - s.right))}px in ${svg.closest('[data-chart]')?.dataset.chart || svg.getAttribute('class')}`)
+      for (const u of texts.slice(i + 1)) { const b = box(u); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > .45 * Math.min(a.height, b.height)) out.push(`overlap: ${t.textContent} / ${u.textContent}`) }
+    })
   }
   return out
 }
@@ -50,7 +79,8 @@ try {
   const send = (method, params = {}) => new Promise(r => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })) })
   const run = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value
   await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable')
-  await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true })
+  const size = width => send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 700 })
+  await size(360)
 
   const tabs = ['recap', 'journey', 'achievements', 'glimmers', 'stumbles', 'wisdom', 'character']
   for (const kind of ['full', 'short', 'nocode']) {
@@ -58,28 +88,38 @@ try {
     execFileSync('python3', [`${root}/tests/make_sample.py`, data, kind])
     execFileSync('python3', [`${root}/scripts/journey.py`, '--year', '2026'], { env: { ...process.env, ...env } })
     mkdirSync(`${data}/2026`, { recursive: true }); copyFileSync(`${root}/tests/sample_story.json`, `${data}/2026/story.json`)
+    // One history has an English story only: no switch, and Vietnamese is never half shown.
+    if (kind !== 'nocode') copyFileSync(`${root}/tests/sample_story.vi.json`, `${data}/2026/story.vi.json`)
     const port = await freePort()
     await start('python3', [`${root}/scripts/serve.py`, '--year', '2026', '--port', String(port)], env, /localhost/)
     await until('the server', async () => (await fetch(`http://localhost:${port}/data.json`)).ok)
-    for (const world of ['day', 'night']) for (const tab of tabs) {
-      const where = `${kind}, ${world}, ${tab}`
+    for (const lang of kind === 'nocode' ? ['en'] : ['en', 'vi']) for (const world of ['day', 'night']) for (const tab of tabs) {
+      const where = `${kind}, ${lang}, ${world}, ${tab}`, long = lang === 'vi' ? 1.7 : 1
       await send('Page.navigate', { url: 'about:blank' })
-      await send('Page.navigate', { url: `http://localhost:${port}/?world=${world}#${tab}` })
+      await send('Page.navigate', { url: `http://localhost:${port}/?world=${world}&lang=${lang}#${tab}` })
       await until(where, () => run(`!!document.querySelector('#body > *')`)); await wait(150)
       assert.ok(await run(`document.getElementById('body').innerText.trim().length`) > 40, `empty tab: ${where}`)
       assert.equal(await run(`[...document.querySelectorAll('.fluid')].filter(e => !e.querySelector('svg')).length`), 0, `a picture is missing: ${where}`)
       assert.doesNotMatch(await run(`document.getElementById('body').textContent`), /\[object|undefined|NaN/, where)
       assert.ok(await run('document.documentElement.scrollWidth') <= 360, `sideways scroll: ${where}`)
       assert.deepEqual(errors, [], where)
+      assert.equal(await run('document.documentElement.lang'), lang, where)
+      assert.equal(await run(`!!document.getElementById('lang')`), kind !== 'nocode', `the switch, ${where}`)
+      if (lang === 'vi') assert.deepEqual(await run(`(${foreign})()`), [], `not Vietnamese: ${where}`)
+      if (world === 'day') for (const width of [1440, 1217, 768, 390, 360]) {
+        await size(width); await wait(250)
+        assert.ok(await run('document.documentElement.scrollWidth') <= width, `sideways scroll at ${width}: ${where}`)
+        assert.deepEqual(await run(`(${crowded})()`), [], `crowded at ${width}: ${where}`)
+      }
       // Every chart has both lines, nothing opens or closes, and the words stay few.
       const charts = await run(`[...document.querySelectorAll('[data-chart]')].map(p => [p.dataset.chart, p.querySelector('.say')?.textContent || '', p.querySelector('.read')?.textContent || ''])`)
       charts.forEach(([chart, say, read]) => {
-        assert.ok(say && say.split(/\s+/).length <= 12, `${chart} says too much or nothing: ${say}, ${where}`)
-        assert.ok(read && read.split(/\s+/).length <= 10, `${chart} has no short way to read it: ${read}, ${where}`)
+        assert.ok(say && say.split(/\s+/).length <= 12 * long, `${chart} says too much or nothing: ${say}, ${where}`)
+        assert.ok(read && read.split(/\s+/).length <= 10 * long, `${chart} has no short way to read it: ${read}, ${where}`)
       })
       assert.equal(await run(`document.querySelectorAll('[aria-expanded], details').length`), 0, `something opens: ${where}`)
       const seen = await run(`(${visible})()`)
-      const most = tab === 'recap' ? 60 : 90
+      const most = Math.round((tab === 'recap' ? 60 : 90) * long)
       assert.ok(seen.length <= most, `${seen.length} visible words, at most ${most}, ${where}: ${seen.join(' ')}`)
       if (tab === 'recap') assert.ok(charts.length >= 8, where)
       // No tap changes the height of a section. Marks are drawn again by some taps, so they are found by number.
@@ -91,6 +131,23 @@ try {
       }
       assert.deepEqual(errors, [], where)
     }
+    // Through the gates from the first tab to the last: each one opens at its top. Then the switch changes the language.
+    await size(1217); await send('Page.navigate', { url: `http://localhost:${port}/?world=day#recap` })
+    for (const next of tabs.slice(1)) {
+      await until(`a gate to ${next}, ${kind}`, () => run(`document.querySelector('.gate')?.hash === '#${next}'`))
+      await run(`document.querySelector('.gate').scrollIntoView(); document.querySelector('.gate').click()`); await wait(400)
+      assert.equal(await run('location.hash'), '#' + next, kind)
+      assert.ok(await run('scrollY') < 5, `the gate opens ${next} away from its top, ${kind}`)
+    }
+    if (kind !== 'nocode') {
+      const was = await run('document.documentElement.lang')
+      await run(`document.getElementById('lang').click()`); await wait(500)
+      await until('the other language', () => run(`document.documentElement.lang !== '${was}' && !!document.querySelector('#body > *')`))
+      await send('Page.navigate', { url: `http://localhost:${port}/#recap` }); await wait(500)
+      assert.notEqual(await run('document.documentElement.lang'), was, 'the choice is remembered')
+      await run(`localStorage.clear()`)
+    }
+    await size(360)
   }
   console.log('page: all checks passed')
 } finally {

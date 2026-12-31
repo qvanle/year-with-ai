@@ -1,0 +1,380 @@
+{
+ "lang": "vi",
+ "headline": "Qua 186 ngày, người lữ hành học cách đòi bằng chứng.",
+ "conclusion": {
+  "good": {
+   "title": "Đòi bằng chứng",
+   "text": "Yêu cầu chạy thử tăng từ 6 lên 17 trên 100 tin nhắn.",
+   "chart": {
+    "kind": "change",
+    "from": 6,
+    "to": 17,
+    "unit": "trên 100 tin nhắn"
+   }
+  },
+  "gap": {
+   "title": "Chưa rõ đích",
+   "text": "71 trên 100 yêu cầu không nói thế nào là xong.",
+   "chart": {
+    "kind": "share",
+    "value": 71,
+    "of": 100,
+    "unit": "trên 100 yêu cầu"
+   },
+   "explain": "Chấm đặc là những yêu cầu chưa nói rõ đích."
+  },
+  "next": {
+   "title": "Nói rõ kết quả",
+   "text": "Nêu kết quả trong 45 trên 100 yêu cầu, hơn mức 29.",
+   "chart": {
+    "kind": "change",
+    "from": 29,
+    "to": 45,
+    "unit": "trên 100 yêu cầu"
+   }
+  }
+ },
+ "findings": {
+  "glimmers": "Trong 48 cuộc, người lữ hành đòi chạy thử rồi mới đi tiếp.",
+  "stumbles": "71 trên 100 yêu cầu không nói thế nào là xong.",
+  "wisdom": "Hãy nói thế nào là xong: chỉ 29 trên 100 yêu cầu làm vậy."
+ },
+ "private_warning": null,
+ "turns": [
+  {
+   "id": "t1",
+   "date": "2026-03-04",
+   "week": "2026-03-02",
+   "title": "Lần xây lại dài",
+   "text": "40 trên 100 thay đổi của tháng 3 là gỡ mã cũ. Tôi hiểu là bản đầu đã khó sửa."
+  },
+  {
+   "id": "t2",
+   "date": "2026-05-18",
+   "week": "2026-05-18",
+   "title": "Cổng đầu tiên mở",
+   "text": "Trang đặt chỗ lên mạng sau 96 lần lưu trong tháng đó."
+  },
+  {
+   "id": "t3",
+   "date": "2026-07-09",
+   "week": "2026-07-06",
+   "title": "Tính trước khi xây",
+   "text": "Từ tháng 7, 12 trên 100 tin nhắn xin kế hoạch, trước là 4. Tôi hiểu là lần xây lại khiến đoán mò thành đắt."
+  },
+  {
+   "id": "t4",
+   "date": "2026-09-21",
+   "week": "2026-09-21",
+   "title": "Bằng chứng ở cửa",
+   "text": "Yêu cầu chạy thử tăng từ 6 lên 17 trên 100 tin nhắn."
+  },
+  {
+   "id": "t5",
+   "date": "2026-11-10",
+   "week": "2026-11-09",
+   "title": "Mùa sửa chữa",
+   "text": "34 trên 100 thay đổi của tháng 11 là sửa lỗi."
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-01",
+   "text": "Trang đầu của một trang đặt chỗ nhỏ, 6 lần lưu trong 4 ngày."
+  },
+  {
+   "month": "2026-02",
+   "text": "Làm xong đăng ký và đăng nhập, kèm 18 bài kiểm thử."
+  },
+  {
+   "month": "2026-03",
+   "text": "Bắt đầu xây lại lớn, 40 trên 100 thay đổi là gỡ mã cũ."
+  },
+  {
+   "month": "2026-04",
+   "text": "Thêm trả tiền trên mạng, kèm 27 bài kiểm thử."
+  },
+  {
+   "month": "2026-05",
+   "text": "Trang đặt chỗ lên mạng sau 96 lần lưu."
+  },
+  {
+   "month": "2026-06",
+   "text": "Tháng vắng, 7 ngày trên đường với vài chỗ sửa nhỏ."
+  },
+  {
+   "month": "2026-07",
+   "text": "Làm trang quản trị trong 12 cuộc trò chuyện."
+  },
+  {
+   "month": "2026-08",
+   "text": "Nghỉ và đọc: 5 ngày, phần nhiều là hỏi."
+  },
+  {
+   "month": "2026-09",
+   "text": "Thêm thư nhắc hẹn, kèm 15 bài kiểm thử."
+  },
+  {
+   "month": "2026-10",
+   "text": "Một trang nhỏ thứ hai làm từ đầu đến xong trong 19 ngày."
+  },
+  {
+   "month": "2026-11",
+   "text": "Phần lớn là sửa: 34 trên 100 thay đổi chữa một lỗi."
+  },
+  {
+   "month": "2026-12",
+   "text": "Viết ghi chú cho năm sau, và bỏ 3 phần cũ."
+  }
+ ],
+ "glimmers": [
+  {
+   "id": "g1",
+   "title": "Đòi bằng chứng",
+   "text": "Trong 48 cuộc, người lữ hành đòi chạy thử rồi mới đi tiếp.",
+   "chart": {
+    "kind": "count",
+    "value": 48,
+    "unit": "cuộc trò chuyện"
+   }
+  },
+  {
+   "id": "g2",
+   "title": "Chặn một lối rẽ sai",
+   "text": "Người lữ hành đã dừng AI 31 lần khi nó đi lạc.",
+   "chart": {
+    "kind": "count",
+    "value": 31,
+    "unit": "lần dừng"
+   }
+  },
+  {
+   "id": "g3",
+   "title": "Hỏi vì sao",
+   "text": "18 trên 100 tin nhắn hỏi một thứ chạy thế nào.",
+   "chart": {
+    "kind": "share",
+    "value": 18,
+    "of": 100,
+    "unit": "trên 100 tin nhắn"
+   }
+  },
+  {
+   "id": "g4",
+   "title": "Biết nghỉ",
+   "text": "Quãng nghỉ dài nhất 9 ngày, sau đó việc vẫn trôi chảy.",
+   "chart": {
+    "kind": "count",
+    "value": 9,
+    "unit": "ngày"
+   }
+  }
+ ],
+ "stumbles": [
+  {
+   "id": "s1",
+   "title": "Cây cầu gãy ấy",
+   "text": "7 cuộc trò chuyện quay lại đúng lỗi trả tiền ấy.",
+   "lesson": "Hỏi nguyên nhân trước khi sửa.",
+   "chart": {
+    "kind": "count",
+    "value": 7,
+    "unit": "cuộc trò chuyện"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Lời giao cụt",
+   "text": "71 trên 100 yêu cầu không nói thế nào là xong.",
+   "lesson": "Cuối mỗi yêu cầu, nêu kết quả cần có.",
+   "chart": {
+    "kind": "share",
+    "value": 71,
+    "of": 100,
+    "unit": "trên 100 yêu cầu"
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Đi khuya",
+   "text": "28 trên 100 tin nhắn của tháng 5 đến sau nửa đêm.",
+   "lesson": "Để lần soát cuối cho buổi sáng.",
+   "chart": {
+    "kind": "share",
+    "value": 28,
+    "of": 100,
+    "unit": "trên 100 tin nhắn"
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Ôm đồm một lúc",
+   "text": "12 cuộc đòi ba việc trở lên trong một tin.",
+   "lesson": "Mỗi lần giao một việc.",
+   "chart": {
+    "kind": "count",
+    "value": 12,
+    "unit": "cuộc trò chuyện"
+   }
+  }
+ ],
+ "lessons": [
+  {
+   "id": "l1",
+   "text": "Nói thế nào là xong. 29 trên 100 yêu cầu đã làm vậy, trước là 18.",
+   "chart": {
+    "kind": "change",
+    "from": 18,
+    "to": 29,
+    "unit": "trên 100 yêu cầu"
+   }
+  },
+  {
+   "id": "l2",
+   "text": "Đòi bằng chứng. Sau tháng 10, lỗi quay lại trong 3 cuộc, trước là 11.",
+   "chart": {
+    "kind": "change",
+    "from": 11,
+    "to": 3,
+    "unit": "cuộc trò chuyện"
+   }
+  },
+  {
+   "id": "l3",
+   "text": "Giữ ngày nghỉ. Sau 5 ngày của tháng 8 là tháng có 15 bài kiểm thử mới."
+  },
+  {
+   "id": "l4",
+   "text": "Việc lớn thì tính trước. Từ tháng 7, 12 trên 100 tin nhắn xin kế hoạch, trước là 4.",
+   "chart": {
+    "kind": "change",
+    "from": 4,
+    "to": 12,
+    "unit": "trên 100 tin nhắn"
+   }
+  }
+ ],
+ "questions": [
+  "Lần gần nhất bạn chắc chắn mà không kiểm tra là chuyện gì?",
+  "Lỗi nào đã quay lại, và lần đầu bạn quên hỏi điều gì?",
+  "Việc gì bạn muốn hiểu, chứ chưa chỉ làm cho xong?"
+ ],
+ "goals": [
+  {
+   "id": "o1",
+   "title": "Nói đích",
+   "from": "29 trên 100 yêu cầu",
+   "to": "40 trên 100 yêu cầu"
+  },
+  {
+   "id": "o2",
+   "title": "Tính trước",
+   "from": "12 trên 100 tin nhắn",
+   "to": "15 trên 100 tin nhắn"
+  },
+  {
+   "id": "o3",
+   "title": "Đòi bằng chứng",
+   "from": "17 trên 100 tin nhắn",
+   "to": "25 trên 100 tin nhắn"
+  }
+ ],
+ "carry": [
+  "Xong là khi tôi làm được việc này: ... Đừng đổi gì khác.",
+  "Cho tôi thấy vì sao biết nó chạy: đã chạy gì, ra gì."
+ ],
+ "character": {
+  "strengths": [
+   {
+    "id": "k1",
+    "title": "Nói rõ điều cần",
+    "text": "Tin nhắn có nêu kết quả hay giới hạn tăng từ 30 lên 55 trên 100.",
+    "chart": {
+     "kind": "change",
+     "from": 30,
+     "to": 55,
+     "unit": "trên 100 tin nhắn"
+    }
+   },
+   {
+    "id": "k2",
+    "title": "Đi đến cùng",
+    "text": "60 trên 90 cuộc trò chuyện đã xong.",
+    "chart": {
+     "kind": "count",
+     "value": 60,
+     "unit": "cuộc trò chuyện"
+    }
+   },
+   {
+    "id": "k3",
+    "title": "Bước đều",
+    "text": "Có làm việc trong 285 trên 365 ngày.",
+    "chart": {
+     "kind": "count",
+     "value": 285,
+     "unit": "ngày"
+    }
+   }
+  ],
+  "weaknesses": [
+   {
+    "id": "w1",
+    "title": "Chưa rõ đích",
+    "text": "71 trên 100 yêu cầu không nói thế nào là xong.",
+    "chart": {
+     "kind": "share",
+     "value": 71,
+     "of": 100,
+     "unit": "trên 100 yêu cầu"
+    },
+    "about": [
+     "s2"
+    ]
+   },
+   {
+    "id": "w2",
+    "title": "Việc bỏ lửng",
+    "text": "12 trên 90 cuộc còn đợi câu trả lời.",
+    "chart": {
+     "kind": "count",
+     "value": 12,
+     "unit": "cuộc trò chuyện"
+    }
+   },
+   {
+    "id": "w3",
+    "title": "Một lỗi hai lần",
+    "text": "7 cuộc trò chuyện quay lại đúng lỗi trả tiền ấy.",
+    "chart": {
+     "kind": "count",
+     "value": 7,
+     "unit": "cuộc trò chuyện"
+    },
+    "about": [
+     "s1"
+    ]
+   }
+  ],
+  "advice": [
+   {
+    "id": "a1",
+    "title": "Gọi tên kết quả",
+    "text": "Ở cuộc tới, hãy viết điều bạn mong thấy rồi mới gửi.",
+    "for": "w1"
+   },
+   {
+    "id": "a2",
+    "title": "Khép một cuộc đã",
+    "text": "Trước khi mở cuộc mới, hãy đáp một cuộc đang đợi.",
+    "for": "w2"
+   },
+   {
+    "id": "a3",
+    "title": "Nguyên nhân trước",
+    "text": "Khi một thứ hỏng lại, hãy hỏi vì sao rồi mới xin sửa.",
+    "for": "w3"
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 // "Prepare to share": a dialog on the private page, and the cover picture. serve.py makes the shared folder with
 // share.py; nothing here goes to the internet. All text goes in as text, never as HTML.
-import { TABS, TYPES, SKY, FIRST_STEPS, short } from './words.js'
+import { TABS, TYPES, SKY, FIRST_STEPS, short, num, SHARE as T } from './words.js'
 import * as world from './world.js'
 
 const el = (tag, props = {}, ...kids) => {
@@ -13,7 +13,7 @@ const el = (tag, props = {}, ...kids) => {
 // ---- the cover picture ----
 
 export const SIZES = { wide: [1200, 630], square: [1080, 1080] }
-const FACTS = { days_on: 'days on the road', longest_walk: 'days longest walk', longest_rest: 'days longest rest', chats: 'chats', messages: 'messages', talk_hours: 'hours of talk', features: 'features added', commits: 'saved changes' }
+const FACTS = T.facts
 const INK = { day: { text: '#0e1a24', soft: '#3b4754', page: '#ffffff', accent: '#2445e8' }, night: { text: '#eaf4ee', soft: '#c4d8d1', page: '#071a1c', accent: '#a9b8ff' } }
 const SANS = '"Plus Jakarta Sans", system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace'
 const drawings = new Map()
@@ -23,7 +23,7 @@ function picture(svg, w, h) {
   return new Promise((done, failed) => {
     const url = URL.createObjectURL(new Blob([svg.replace('<svg ', `<svg width="${w}" height="${h}" `)], { type: 'image/svg+xml' })), img = new Image()
     img.onload = () => { URL.revokeObjectURL(url); done(img) }
-    img.onerror = () => { URL.revokeObjectURL(url); failed(new Error('The picture could not be drawn.')) }
+    img.onerror = () => { URL.revokeObjectURL(url); failed(new Error(T.drawFailed)) }
     img.src = url
   })
 }
@@ -117,12 +117,12 @@ export async function drawCover(canvas, { size, sky, cover, type }) {
   const base = wide ? H - M - 24 : top + 72
   cover.facts.forEach(({ key, value }, i) => {
     const x = M + i * col
-    ctx.fillStyle = ink.text; ctx.font = `800 ${big}px ${SANS}`; ctx.fillText(value.toLocaleString('en-US'), x, base)
+    ctx.fillStyle = ink.text; ctx.font = `800 ${big}px ${SANS}`; ctx.fillText(num(value), x, base)
     ctx.fillStyle = ink.soft; ctx.font = `600 ${small}px ${SANS}`; ctx.fillText(FACTS[key], x, base + small + 14, col - 16)
   })
   const by = wide ? base + small + 14 : H - M + 10
   ctx.font = `700 ${wide ? 22 : 26}px ${SANS}`
-  const made = 'Made with RotexAI', at = W - M - ctx.measureText(made).width
+  const made = T.made, at = W - M - ctx.measureText(made).width
   ctx.fillStyle = ink.text; ctx.fillText(made, at, by)
   mark(ctx, at - 40, by - 23, 1.15, ink.text)
   return canvas
@@ -131,25 +131,22 @@ export async function drawCover(canvas, { size, sky, cover, type }) {
 // ---- the dialog ----
 
 const value = (d, key) => key === 'features' || key === 'commits' ? d.months.reduce((n, m) => n + m[key], 0) : key.startsWith('longest') ? d.road[key].days : key === 'days_on' ? d.road.days_on : d[key]
-const NAMED = { turns: 'Turning point', glimmers: 'Glimmer', stumbles: 'Stumble', lessons: 'Lesson', goals: 'Goal', questions: 'Question', carry: 'Sentence to copy', strengths: 'Strength', weaknesses: 'Weakness', advice: 'Advice' }
-const CONCLUSIONS = { good: 'Better', gap: 'Weaker', next: 'Next' }
-const MONTHS = 'January February March April May June July August September October November December'.split(' ')
+const NAMED = T.named
 
 // A path of share.py ("goals o1 title") as a name a person knows, with the id that can be left out, if it has one.
 function item(path, story) {
   const [a, b, c] = path.split(' ')
   const nth = (list, id) => { const i = (list || []).findIndex(x => x.id === id); return i < 0 ? '' : ' ' + (i + 1) }
   const of = (key, name, id) => ({ key, name, id })
-  if (a === 'title') return of(a, 'Your cover title')
-  if (a === 'headline') return of(a, 'The headline')
-  if (a === 'conclusion' || a === 'findings') return of(`${a} ${b}`, a === 'conclusion' ? `Recap, ${CONCLUSIONS[b]}` : `The finding about ${b}`)
-  if (a === 'months') return of(`${a} ${b}`, `The month ${MONTHS[+String(b).slice(5) - 1] || ''}`.trim())
+  if (a === 'title') return of(a, T.coverTitle)
+  if (a === 'headline') return of(a, T.headline)
+  if (a === 'conclusion' || a === 'findings') return of(`${a} ${b}`, a === 'conclusion' ? T.verdict(b) : T.finding(TABS.find(t => t.id === b)?.name || b))
+  if (a === 'months') return of(`${a} ${b}`, T.month(+String(b).slice(5) - 1))
   if (a === 'questions' || a === 'carry') return of(`${a} ${b}`, `${NAMED[a]} ${b}`)
-  if (a === 'character') return NAMED[b] ? of(`${b} ${c}`, NAMED[b] + nth(story.character?.[b], c), c === '?' ? null : c) : of(`${a} ${b}`, b === 'story' ? 'Your story' : 'Your summary')
+  if (a === 'character') return NAMED[b] ? of(`${b} ${c}`, NAMED[b] + nth(story.character?.[b], c), c === '?' ? null : c) : of(`${a} ${b}`, b === 'story' ? T.ownStory : T.ownSummary)
   if (NAMED[a]) return of(`${a} ${b}`, NAMED[a] + nth(story[a], b), b === '?' ? null : b)
-  return of(path, 'A part of your story')
+  return of(path, T.somePart)
 }
-const HOLDS = what => what === 'words that are too long' ? 'is too long' : what.startsWith('it repeats') ? 'repeats something you are not showing' : `holds ${what}`
 
 // The sentence with the shared numbers and words marked.
 function marked(text, why) {
@@ -165,36 +162,36 @@ export function offer(data, story) {
 }
 
 function build(data, story) {
-  const opener = el('button', { id: 'share', type: 'button', 'aria-haspopup': 'dialog' }, 'Share')
+  const opener = el('button', { id: 'share', type: 'button', 'aria-haspopup': 'dialog' }, T.open)
   document.getElementById('world').before(opener)
   const body = el('div', { class: 'share-body' }), foot = el('div', { class: 'share-foot' })
   const dialog = el('dialog', { class: 'share', 'aria-labelledby': 'share-title' },
-    el('div', { class: 'share-head' }, el('p', { id: 'share-title' }, 'Prepare to share'), el('button', { type: 'button', class: 'share-close', 'aria-label': 'Close', onclick: () => dialog.close() }, '\u00d7')),
+    el('div', { class: 'share-head' }, el('p', { id: 'share-title' }, T.heading), el('button', { type: 'button', class: 'share-close', 'aria-label': T.close, onclick: () => dialog.close() }, '\u00d7')),
     body, foot)
   document.body.append(dialog)
   dialog.addEventListener('close', () => opener.focus())
-  const state = { stumbles: null, out: new Set(), title: short(data.covered.months) ? 'My road with AI' : 'My year with AI', facts: ['days_on', 'longest_walk', 'chats'], extra: new Set(), kept: new Set(), answer: null }
+  const state = { stumbles: null, out: new Set(), title: short(data.covered.months) ? T.myRoad : T.myYear, facts: ['days_on', 'longest_walk', 'chats'], extra: new Set(), kept: new Set(), answer: null }
   const sky = () => document.documentElement.dataset.world
 
   const button = (label, onclick, primary) => el('button', { type: 'button', class: primary ? 'go' : 'soft', onclick }, label)
   function show(heading, parts, back, next) {
     const h = el('h2', { tabindex: -1 }, heading)
     body.replaceChildren(h, ...parts.filter(Boolean))
-    foot.replaceChildren(back ? button('Back', back) : el('span'), next || el('span'))
+    foot.replaceChildren(back ? button(T.back, back) : el('span'), next || el('span'))
     body.scrollTop = 0; h.focus()
   }
 
   // 1. What others see.
   function see() {
-    show('What others will see', [
+    show(T.others, [
       el('ul', { class: 'share-tabs' }, TABS.map(t => el('li', {}, t.name))),
-      el('p', {}, 'Your messages, project names and keys are never on it.'),
-    ], null, button('Next', stumbles, true))
+      el('p', {}, T.private),
+    ], null, button(T.next, stumbles, true))
   }
 
   // 2. Stumbles: an answer is needed, and none is filled in.
   function stumbles() {
-    const next = button('Next', cover, true); next.disabled = state.stumbles == null
+    const next = button(T.next, cover, true); next.disabled = state.stumbles == null
     const list = el('ul', { class: 'share-ticks' }, (story.stumbles || []).map(s => {
       const box = el('input', { type: 'checkbox', value: s.id, onchange: () => box.checked ? state.out.delete(s.id) : state.out.add(s.id) })
       box.checked = !state.out.has(s.id)
@@ -202,17 +199,17 @@ function build(data, story) {
     }))
     list.hidden = state.stumbles !== true
     const answer = (label, v) => {
-      const radio = el('input', { type: 'radio', name: 'share-stumbles', value: label.toLowerCase(), onchange: () => { state.stumbles = v; list.hidden = !v; next.disabled = false } })
+      const radio = el('input', { type: 'radio', name: 'share-stumbles', value: v ? 'yes' : 'no', onchange: () => { state.stumbles = v; list.hidden = !v; next.disabled = false } })
       radio.checked = state.stumbles === v
       return el('label', { class: 'share-pick' }, radio, label)
     }
-    show('Show your stumbles to others?', [el('div', { class: 'share-row', role: 'radiogroup', 'aria-label': 'Show your stumbles to others?' }, answer('Yes', true), answer('No', false)), list], see, next)
+    show(T.stumbles, [el('div', { class: 'share-row', role: 'radiogroup', 'aria-label': T.stumbles }, answer(T.yes, true), answer(T.no, false)), list], see, next)
   }
 
   // 3. The cover, drawn as it is chosen.
   function cover() {
-    const next = button('Prepare', prepare, true)
-    const canvas = el('canvas', { class: 'share-cover', role: 'img', 'aria-label': 'Your cover picture' })
+    const next = button(T.prepare, prepare, true)
+    const canvas = el('canvas', { class: 'share-cover', role: 'img', 'aria-label': T.coverPicture })
     let drawn = Promise.resolve()
     const paint = () => {
       next.disabled = state.facts.length !== 3
@@ -225,19 +222,19 @@ function build(data, story) {
         const i = state.facts.indexOf(key)
         if (i >= 0) state.facts.splice(i, 1); else if (state.facts.length < 3) state.facts.push(key)
         press(); paint()
-      } }, el('b', {}, value(data, key).toLocaleString('en-US')), ' ' + FACTS[key])
+      } }, el('b', {}, num(value(data, key))), ' ' + FACTS[key])
       return chip
     })
     const press = () => chips.forEach(c => { const on = state.facts.includes(c.dataset.fact); c.setAttribute('aria-pressed', on); c.classList.toggle('full', !on && state.facts.length === 3) })
     press()
     const title = el('input', { type: 'text', maxlength: 80, value: state.title, id: 'share-name', oninput: () => { state.title = title.value.trim(); paint() } })
-    show('Your cover', [canvas, el('label', { for: 'share-name' }, 'Title'), title, el('p', { class: 'share-label' }, 'Pick three numbers'), el('div', { class: 'share-chips' }, chips)], stumbles, next)
+    show(T.cover, [canvas, el('label', { for: 'share-name' }, T.titleField), title, el('p', { class: 'share-label' }, T.pick), el('div', { class: 'share-chips' }, chips)], stumbles, next)
     paint()
   }
 
   // 4. share.py checks the words and makes the folder.
   async function prepare() {
-    show('Checking your words', [el('p', { role: 'status' }, 'One moment.')])
+    show(T.checking, [el('p', { role: 'status' }, T.moment)])
     const leave_out = [...state.out, ...state.extra].filter(id => state.stumbles || !(story.stumbles || []).some(s => s.id === id))
     let answer
     try {
@@ -245,20 +242,20 @@ function build(data, story) {
       const r = await fetch('share', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Share-Token': token },
         body: JSON.stringify({ stumbles: state.stumbles, leave_out, title: state.title, facts: state.facts }) })
       answer = await r.json()
-    } catch { answer = { ok: false, error: 'The report program does not answer. Start it again.', hits: [] } }
+    } catch { answer = { ok: false, error: T.silent, hits: [], own: true } }
     if (!dialog.open) return
     state.answer = answer
     if (!answer.ok) return refused(answer)
     compare(answer)
   }
 
-  function refused({ error, hits }) {
+  function refused({ error, hits, own }) {
     const lines = [...new Set((hits || []).map(h => {
       const it = item(h.item, story)
-      return `${it.name} ${HOLDS(h.what)}. ${it.key === 'title' ? 'Change the title.' : 'Ask your AI to change it.'}`
+      return T.hit(it.name, h.what, it.key === 'title')
     }))]
-    show('Nothing was made', [lines.length ? el('ul', { class: 'share-hits', role: 'alert' }, lines.map(l => el('li', {}, l))) : el('p', { role: 'alert' }, error)],
-      cover, button('Try again', prepare, true))
+    show(T.nothing, [lines.length ? el('ul', { class: 'share-hits', role: 'alert' }, lines.map(l => el('li', {}, l))) : el('p', { role: 'alert' }, own ? error : T.failed(error))],
+      cover, button(T.again, prepare, true))
   }
 
   // Sentences that may still tell a stumble, and names that may be private. One answer for each part.
@@ -280,7 +277,7 @@ function build(data, story) {
     const names = answer.look.filter(n => !state.kept.has('name|' + n))
     if (!parts.size && !names.length) return ready(answer)
 
-    const choice = new Map(), next = button('Continue', () => {
+    const choice = new Map(), next = button(T.go, () => {
       for (const [key, p] of parts) if (choice.get(key) === 'out') state.extra.add(p.id); else p.marks.forEach(m => state.kept.add(m))
       names.forEach(n => state.kept.add('name|' + n))
       return [...choice.values()].includes('out') ? prepare() : ready(answer)
@@ -289,23 +286,23 @@ function build(data, story) {
     const check = () => {
       const left = parts.size - choice.size, change = [...choice.values()].includes('change')
       next.disabled = left > 0 || change
-      note.textContent = change ? 'Ask your AI to change it, then prepare again.' : left ? `${left} to answer` : ''
+      note.textContent = change ? T.changeFirst : left ? T.left(left) : ''
     }
     const rows = [...parts].map(([key, p], n) => {
       const radio = (label, v) => el('label', { class: 'share-pick' }, el('input', { type: 'radio', name: 'share-part-' + n, value: v, onchange: () => { choice.set(key, v); check() } }), label)
       return el('li', {}, el('fieldset', {}, el('legend', {}, p.name), p.texts.map(t => el('p', {}, marked(t, p.why))),
-        el('div', { class: 'share-row' }, p.id ? radio('Leave out', 'out') : radio('Change it', 'change'), radio('Keep', 'keep'))))
+        el('div', { class: 'share-row' }, p.id ? radio(T.out, 'out') : radio(T.change, 'change'), radio(T.keep, 'keep'))))
     })
-    const rest = parts.size > 3 && button('Keep all the others', () => {
+    const rest = parts.size > 3 && button(T.keepRest, () => {
       body.querySelectorAll('.share-parts li').forEach((li, i) => { const key = [...parts.keys()][i]; if (!choice.has(key)) { li.querySelector('[value=keep]').checked = true; choice.set(key, 'keep') } })
       check()
     })
-    show(parts.size ? 'Does this still tell a stumble?' : 'Are these names private?', [
+    show(parts.size ? T.stillTells : T.names, [
       parts.size && el('ul', { class: 'share-parts' }, rows), rest,
-      answer.more > 0 && el('p', {}, `${answer.more} more ${answer.more === 1 ? 'part shares' : 'parts share'} a word or number. Look for ${answer.more === 1 ? 'it' : 'them'} in the preview.`),
-      names.length && parts.size && el('h3', {}, 'Are these names private?'),
+      answer.more > 0 && el('p', {}, T.more(answer.more)),
+      names.length && parts.size && el('h3', {}, T.names),
       names.length && el('ul', { class: 'share-tabs' }, names.map(n => el('li', {}, n))),
-      names.length && el('p', {}, 'If one is private, ask your AI to take it out. Continue if none is.'),
+      names.length && el('p', {}, T.namesHow),
       note,
     ], cover, next)
     check()
@@ -314,15 +311,15 @@ function build(data, story) {
   // 5. Ready: the page as others get it, the picture and the file.
   function ready(answer) {
     let look = sky()
-    const frame = el('iframe', { class: 'share-frame', title: 'The shared page' })
+    const frame = el('iframe', { class: 'share-frame', title: T.sharedPage })
     const facts = answer.see.data.cover, type = answer.see.data.type
-    const canvases = Object.keys(SIZES).map(size => [size, el('canvas', { class: 'share-cover ' + size, role: 'img', 'aria-label': `The ${size} cover picture` })])
+    const canvases = Object.keys(SIZES).map(size => [size, el('canvas', { class: 'share-cover ' + size, role: 'img', 'aria-label': T.sizeCover(size) })])
     let drawn = Promise.resolve()
-    const worlds = ['day', 'night'].map(w => el('button', { type: 'button', class: 'share-chip', 'data-world-pick': w, onclick: () => see(w) }, w === 'day' ? 'Day' : 'Night'))
+    const worlds = ['day', 'night'].map(w => el('button', { type: 'button', class: 'share-chip', 'data-world-pick': w, onclick: () => see(w) }, w === 'day' ? T.day : T.night))
     function see(w) {
       look = w
       worlds.forEach(b => b.setAttribute('aria-pressed', b.dataset.worldPick === w))
-      frame.src = `share/?world=${w}`
+      frame.src = `share/?world=${w}&lang=${document.documentElement.lang}`
       canvases.forEach(([size, c]) => { drawn = drawn.then(() => drawCover(c, { size, sky: w, cover: facts, type })).catch(e => console.warn(e)) })
     }
     const save = size => () => canvases.find(c => c[0] === size)[1].toBlob(blob => {
@@ -330,15 +327,15 @@ function build(data, story) {
       el('a', { href: url, download: `my-year-with-ai-${data.year}-${size}-${look}.png` }).click()
       setTimeout(() => URL.revokeObjectURL(url), 10000)
     }, 'image/png')
-    show('Ready', [
-      el('div', { class: 'share-row', role: 'group', 'aria-label': 'World' }, worlds), frame,
-      el('h3', {}, 'Save the cover picture'),
-      el('div', { class: 'share-covers' }, canvases.map(([size, c]) => el('figure', {}, c, button(size === 'wide' ? 'Wide' : 'Square', save(size))))),
-      el('a', { class: 'soft share-zip', href: 'share.zip', download: `my-year-with-ai-${data.year}.zip` }, 'Save the page as one file'),
-      el('p', { class: 'share-note' }, 'Nothing is on the internet yet.'),
+    show(T.ready, [
+      el('div', { class: 'share-row', role: 'group', 'aria-label': T.world }, worlds), frame,
+      el('h3', {}, T.save),
+      el('div', { class: 'share-covers' }, canvases.map(([size, c]) => el('figure', {}, c, button(size === 'wide' ? T.wide : T.square, save(size))))),
+      el('a', { class: 'soft share-zip', href: 'share.zip', download: `my-year-with-ai-${data.year}.zip` }, T.zip),
+      el('p', { class: 'share-note' }, T.notYet),
       // The step that publishes the page goes here.
       el('div', { class: 'share-publish' }),
-    ], cover, button('Done', () => dialog.close(), true))
+    ], cover, button(T.done, () => dialog.close(), true))
     see(look)
   }
 

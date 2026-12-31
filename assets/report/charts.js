@@ -217,7 +217,8 @@ function drawn(k, c, W) {
     if (k !== 'next') return out(path(`M8 140H${V - 8}`, 'base'), path(`M${x0} ${y(c.from)}H${x1}`, 'dash'),
       path(`M${x0} ${y(c.from)}L${x1} ${y(c.to)}`, 'slope'), dot(x0, y(c.from), 7, 'ring'), dot(x1, y(c.to), 9, 'f1'),
       big(x0, y(c.from) - 18, c.from, { class: 'huge soft-ink' }), big(x1, y(c.to) - 18, c.to), beside(x1 + 14, y(c.to) + 22, 'middle'))
-    const mid = (x0 + x1) / 2, far = x1 - 4
+    // The pole leaves room at its right for "of 100", which is longer in some languages.
+    const mid = (x0 + x1) / 2, far = x1 - (hundred ? 16 : 4)
     const man = S('g', { class: 'man' }); man.innerHTML = world.traveller(x0, 112, 1.5, 'currentColor')
     return out(path(`M8 140H${V - 8}`, 'base'), path(`M${x0 - 20} 116C${x0 + 30} 110 ${mid - 30} 138 ${mid} 120S${far - 40} 92 ${far} 96`, 'trailway'), man,
       path(`M${far} 97V46`, 's1'), path(`M${far} 46h30l-8 10l8 10h-30Z`, 'f1'), big(x0 + 4, 52, c.from, { class: 'huge soft-ink' }), big(far - 8, 32, c.to), beside(far + 4, 84, 'start'))
@@ -371,7 +372,9 @@ function calendar(d) {
     for (let t = start; t <= end; t += 864e5) {
       const i = Math.round((t - start) / 864e5), week = Math.floor(i / 7), x = left + (week % span + .5) * cell, y = Math.floor(week / span) * tall + 24 + (i % 7 + .5) * cell, day = iso(t)
       if (t < from) continue
-      if (day.endsWith('-01')) names.push(text(x - cell / 2, Math.floor(week / span) * tall + 14, MONTHS_SHORT[monthOf(day)], { class: 'axis', 'text-anchor': 'start' }))
+      // A month that begins at the right edge has its name end there.
+      const late = x - cell / 2 > W - 32
+      if (day.endsWith('-01')) names.push(text(late ? W : x - cell / 2, Math.floor(week / span) * tall + 14, MONTHS_SHORT[monthOf(day)], { class: 'axis', 'text-anchor': late ? 'end' : 'start' }))
       if (!by[day]) { names.push(dot(x, y, 1, 'fq')); continue }
       const [, m, c] = by[day], l = level(by[day])
       nodes.push(tap(S('g', {}, S('rect', { x: x - cell / 2, y: y - cell / 2, width: cell, height: cell, fill: 'transparent' }), square(x, y, cell, Math.min(4, l))),
@@ -542,9 +545,9 @@ const endKey = q => $('div', { class: 'legend' }, [['done', q.done], ['mostly', 
 // Four small lines, only the first and the last value written.
 function craft(all) {
   const names = ['per_active_day', 'with_tests_pct', 'fix_pct', 'undo_pct']
-  const said = (k, v) => v == null ? SENTENCES.notMeasured : k === 'per_active_day' ? String(v) : `${Math.round(v)}`
+  const said = (k, v) => v == null ? SENTENCES.notMeasured : k === 'per_active_day' ? num(v) : `${Math.round(v)}`
   return $('div', { class: 'four' }, names.map(k => {
-    const have = all.map(c => [c.period, c[k]]).filter(h => h[1] != null), top = Math.max(1, ...have.map(h => h[1]))
+    const have = all.map(c => [T.period(c.period), c[k]]).filter(h => h[1] != null), top = Math.max(1, ...have.map(h => h[1]))
     const told = T.craft(L[k], k !== 'per_active_day', have.map(([p, v]) => [p, said(k, v)]))
     return $('div', {}, $('h3', {}, L[k]), fluid(W => {
       const w = Math.min(W, 260), x = i => 6 + (have.length > 1 ? i / (have.length - 1) : .5) * (w - 12), y = v => 76 - v / top * 46

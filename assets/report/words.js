@@ -224,6 +224,7 @@ export const TEXT = {
   linkCopied: 'Link copied',
   makeYours: 'Make your own journey',
   inMirror: name => `In the mirror: ${name}`,
+  period: p => p,
   openTab: id => `Open ${TABS.find(t => t.id === id).name}`,
   dayWord: n => unit(n, LABELS.days),
   dayCounts: counts,

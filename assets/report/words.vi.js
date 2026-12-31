@@ -214,6 +214,7 @@ export const TEXT = {
   linkCopied: 'Đã chép liên kết',
   makeYours: 'Làm hành trình của bạn',
   inMirror: name => `Trong gương: ${name}`,
+  period: p => p.replace(/^Q/, 'Quý '),
   openTab: id => `Mở mục ${TABS.find(t => t.id === id).name}`,
   dayWord: () => LABELS.days,
   dayCounts: counts,

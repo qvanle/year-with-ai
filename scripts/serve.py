@@ -52,6 +52,9 @@ def make_server(year, port):
                 self.send_error(403); return None
             if self.path.split("?")[0] == "/token.json":   # only our own page can read this answer
                 self.answer(200, {"token": token}, body=self.command != "HEAD"); return None
+            if self.path.split("?")[0] == "/langs.json":   # the stories there are: asking for a missing one logs an error
+                there = [n for n in ("story.json", "story.en.json", "story.vi.json") if os.path.isfile(files[f"/{n}"])]
+                self.answer(200, {"files": there}, body=self.command != "HEAD"); return None
             if self.path.split("?")[0] == "/share.zip":
                 return self.zipped()
             return super().send_head()

@@ -1,5 +1,5 @@
 // The trail of tabs, the two worlds and the headings. All text goes in as text, never as HTML.
-import { TABS, opening } from './words.js'
+import { TABS, opening, PAGE } from './words.js'
 import { lay } from './road.js'
 import { $, clear, hide, PAGES } from './charts.js'
 import { offer } from './share.js'
@@ -14,6 +14,14 @@ const tabs = TABS.map((t, i) => $('button', { type: 'button', role: 'tab', id: '
   if (k == null) return
   e.preventDefault(); byArrows = true; const n = (k + TABS.length) % TABS.length; go(TABS[n].id); tabs[n].focus()
 } }, $('i'), t.name))
+// The words of the frame, which index.html holds in English until here.
+document.title = PAGE.title
+document.querySelector('.skip').textContent = PAGE.skip
+document.querySelector('.brand').setAttribute('aria-label', PAGE.brand)
+list.setAttribute('aria-label', PAGE.trail)
+// Both stories exist: a small switch beside the sun and moon.
+if (window.lang.both) button.before($('button', { id: 'lang', type: 'button', 'aria-label': PAGE.other, onclick: window.lang.change },
+  $(root.lang === 'vi' ? 'b' : 'span', {}, 'VI'), ' / ', $(root.lang === 'en' ? 'b' : 'span', {}, 'EN')))
 list.append(...tabs)
 
 function go(id) { if (id !== at) location.hash = id }
@@ -44,7 +52,7 @@ function words() {
 
 function sync(fade) {
   root.dataset.world = world
-  const other = world === 'day' ? 'night' : 'day', label = `Show the ${other} world`
+  const label = PAGE[world === 'day' ? 'night' : 'day']
   button.setAttribute('aria-label', label); button.title = label
   button.innerHTML = world === 'day'
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="currentColor"/></svg>'
@@ -97,5 +105,5 @@ new ResizeObserver(walk).observe(document.body)
 open(); sync(false); everyMinute(); requestAnimationFrame(() => root.classList.add('ready'))
 
 const read = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject(new Error(url)))
-Promise.all([read('data.json'), read('story.json').catch(() => ({}))]).then(([d, t]) => { data = d; story = t; document.title = `My year with AI ${d.year}`; words(); fill(); draw(); offer(d, t) },
-  () => content.replaceChildren($('p', { class: 'loading' }, 'No report data for this year. Run journey.py first.')))
+Promise.all([read('data.json'), read(window.lang.story).catch(() => ({}))]).then(([d, t]) => { data = d; story = t; document.title = `${PAGE.title} ${d.year}`; words(); fill(); draw(); offer(d, t) },
+  () => content.replaceChildren($('p', { class: 'loading' }, PAGE.loading)))
