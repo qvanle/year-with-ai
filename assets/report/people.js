@@ -37,6 +37,64 @@ const glow = (c, x, y, r, o = .55) => c.day ? '' : `<radialGradient id="${c.id}-
 
 // ---- Roadmakers: plan and deliver
 const PEOPLE = {
+  // ---- Wanderers: start and wonder
+  // The Riddle Solver: at the stone door, seen half from the side, one arm reaching high to chalk on it.
+  PCWR: {
+    place: c => shape('M-4 146Q60 130 110 140T204 132V204H-4Z', c.mid) + shape('M96 172V58Q96 12 146 12T196 58V172Z', c.stone2) + shape('M108 172V62Q108 26 146 26T184 62V172Z', c.stone) + line('M146 28V170', c.stone2, 2.5) + line('M160 58q14 -2 10 12q-3 9 -14 6q-8 -4 -2 -11', c.snow, 2.5) + line('M158 96h16M160 108l12 12', c.snow, 2.5) + shape('M-4 170Q100 160 204 172V204H-4Z', c.near),
+    person: c => line('M70 146L58 178M86 146L100 176', c.boot, 11) + line('M58 179h-10M100 177h11', c.boot, 8) +
+      // a short patched tunic and a satchel
+      shape('M64 92Q82 80 98 90L104 154Q78 164 54 152Z', c.ochre) + `<rect x="62" y="122" width="14" height="13" rx="2" fill="${c.plum}" transform="rotate(8 69 128)"/>` + line('M62 92L106 138', c.wood, 4) + `<rect x="92" y="130" width="28" height="24" rx="6" fill="${c.wood}"/>` +
+      // the chalk arm, high
+      line('M92 96Q122 84 134 50', c.ochre, 11) + mitt(c, 135, 48, 7, 20) + line('M139 44L150 30', c.snow, 7) + circle(155, 24, 2, c.snow) + circle(160, 34, 1.5, c.snow) +
+      line('M68 98Q46 110 52 130', c.ochre, 11) + mitt(c, 54, 132, 7, 20) +
+      face(c, 82, 68, 13.5, 3) + shape('M66 82Q82 96 98 80L102 92Q84 106 64 92Z', c.teal) + shape('M64 88Q40 90 30 108Q48 100 66 100Z', c.teal) +
+      // a shock of spiky hair
+      shape('M66 66L56 48L71 52L68 32L82 45L90 26L93 46L108 34L101 54L114 56L97 64Q92 52 80 53Q70 54 66 66Z', c.wood),
+  },
+  // The Herbalist: in the wet fields, bent over, a great basket of leaves on the back.
+  PCWB: {
+    place: c => shape('M-4 118Q50 100 110 114T204 104V204H-4Z', c.mid) + shape('M-4 146Q100 132 204 148V204H-4Z', c.near) + [[30, 156, 30], [160, 160, 34], [100, 188, 46]].map(([x, y, w]) => oval(x, y, w, 7, c.water, 'opacity=".75"')).join('') + [[14, 140], [44, 134], [170, 138], [188, 150], [150, 186], [30, 182]].map(([x, y]) => line(`M${x} ${y}q-3 -10 -9 -14M${x} ${y}v-18M${x} ${y}q3 -10 9 -13`, c.leaf, 2.5) + circle(x, y - 20, 3, c.wall)).join(''),
+    person: c => line('M100 138L90 178M118 136L134 176', c.boot, 11) + line('M90 179h-11M134 177h10', c.boot, 8) +
+      // the basket on the back, spilling leaves
+      [[122, 44, -30], [142, 34, 0], [162, 42, 30], [134, 50, -60], [170, 58, 60], [152, 52, 10]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})">${oval(x, y, 8, 18, c.green)}${line(`M${x} ${y - 12}v26`, c.leaf, 1.5)}</g>`).join('') +
+      shape('M114 58H178L166 120Q146 128 124 120Z', c.sand2) + line('M118 74H175M121 90H172M123 106H169M132 60L138 122M160 60L154 122', c.wood, 2.5) + line('M113 59H179', c.wood, 7) +
+      // the back bent low
+      shape('M62 102Q92 72 128 92Q142 116 128 144Q108 152 92 140Q82 122 64 122Z', c.green) + line('M110 86Q102 110 112 142', c.wood, 6) +
+      line('M78 112Q52 132 46 158', c.green, 11) + mitt(c, 45, 161, 7.5, 20) + line('M44 168q-2 10 -10 14M46 168q2 10 8 13', c.leaf, 3) + oval(34, 182, 5, 9, c.green, 'transform="rotate(40 34 182)"') +
+      face(c, 58, 90, 13, -3) + shape('M66 102Q76 112 88 102L86 116Q74 122 62 110Z', c.ochre) +
+      // a soft wide hat with a drooping brim and a sprig
+      shape('M32 86Q36 58 62 62Q86 66 86 92Q72 80 58 80Q44 78 32 86Z', c.sand) + line('M38 76Q60 66 82 82', c.ochre, 4) + line('M76 68q8 -14 18 -14', c.leaf, 2.5) + oval(94, 52, 7, 4, c.green, 'transform="rotate(-25 94 52)"'),
+  },
+  // The Deep Diver: sitting on the jetty at the green lake, legs hanging, a pearl held up and a breathing reed in the other hand.
+  PFWR: {
+    place: c => shape('M-4 96Q40 66 90 90T204 80V204H-4Z', c.mid) + shape('M-4 112H204V204H-4Z', c.day ? '#57b59c' : '#1f5f58') + line('M16 132h30M150 128h36M22 190h34M128 186h24', c.snow, 2, 'opacity=".55"') + [[10, 112], [20, 116], [182, 108], [192, 114]].map(([x, y]) => line(`M${x} ${y}v-30`, c.leaf, 3) + oval(x, y - 34, 3.5, 9, c.wood)).join(''),
+    shadow: false,
+    person: c => // the jetty
+      `<rect x="70" y="140" width="138" height="13" rx="3" fill="${c.wood}"/>` + line('M130 152v44M176 152v44', c.wood, 9) +
+      line('M108 136Q76 134 74 158L72 180M122 138Q94 140 92 162L94 184', c.slate, 12) + oval(69, 186, 8, 5, c.boot) + oval(94, 190, 8, 5, c.boot) +
+      shape('M100 82Q118 74 132 84Q140 112 136 140Q118 148 100 140Q94 112 100 82Z', c.teal) + line('M99 122Q118 130 138 122', c.boot, 6) + line('M116 84v34', c.paper, 2) +
+      // the pearl, raised and shining
+      line('M104 92Q74 90 62 66', c.teal, 11) + mitt(c, 61, 68, 7.5, 40) + glow(c, 58, 46, 40, .9) + (c.day ? circle(58, 46, 22, c.lit, 'opacity=".55"') : '') + circle(58, 46, 14, c.snow) + circle(53, 41, 4.5, '#ffffff') +
+      // the reed
+      line('M128 94Q152 108 156 126', c.teal, 11) + line('M160 140L170 46', c.green, 7) + line('M165 96h6M168 70h6', c.leaf, 3) + mitt(c, 156, 128, 7.5, -90) +
+      face(c, 116, 62, 13.5, -2) + shape('M100 76Q116 90 132 76L134 86Q116 98 98 86Z', c.blue) +
+      // wet hair slicked back, round goggles pushed up
+      shape('M101 60Q98 40 118 40Q138 42 134 64Q138 74 148 78Q132 82 128 58Q116 48 101 60Z', c.boot) + line('M101 52Q117 44 133 52', c.metal, 4) + circle(108, 49, 6.5, c.water, `stroke="${c.metal}" stroke-width="2.5"`) + circle(125, 49, 6.5, c.water, `stroke="${c.metal}" stroke-width="2.5"`),
+  },
+  // The Cloud Chaser: running through the barley in the wind, the red kite high on its string.
+  PFWB: {
+    place: c => [[40, 40, 22], [62, 36, 15], [122, 88, 18]].map(([x, y, r]) => oval(x, y, r, r * .55, c.day ? '#ffffff' : '#2d5d5c', 'opacity=".85"')).join('') + shape('M-4 138Q50 120 110 134T204 122V204H-4Z', c.sand2) + shape('M-4 164Q100 146 204 166V204H-4Z', c.sand) + Array.from({ length: 24 }, (_, i) => { const x = 4 + i * 8.6, y = 168 + (i * 7) % 26; return line(`M${x} ${y + 20}q2 -16 12 -28`, c.ochre, 2) + oval(x + 14, y - 11, 2.5, 7, c.ochre, `transform="rotate(38 ${x + 14} ${y - 11})"`) }).join(''),
+    shadow: false,
+    person: c => // the kite and its string
+      line('M106 66Q134 80 156 56', c.paper, 1.8) + shape('M164 6L192 34L160 66L140 30Z', c.red) + line('M164 6L160 66M140 30L192 34', c.paper, 2.5) + line('M160 66q-6 14 6 22t-2 24', c.red, 2) + [[165, 82, 30], [166, 100, -30]].map(([x, y, a]) => shape(`M${x - 7} ${y - 4}L${x} ${y}L${x + 7} ${y - 4}V${y + 4}L${x} ${y}L${x - 7} ${y + 4}Z`, c.ochre, `transform="rotate(${a} ${x} ${y})"`)).join('') +
+      // running: one leg out in front, one kicked up behind
+      line('M84 136L112 150L114 176M76 136L54 154L30 144', c.boot, 11) + line('M114 177h11M30 144l-5 -9', c.boot, 8) +
+      shape('M70 90Q86 80 98 92L96 138Q80 146 66 136Z', c.blue) + shape('M68 116L40 136L68 134Z', c.blue) +
+      line('M92 94Q114 92 106 68', c.blue, 10) + mitt(c, 106, 66, 7, -30) + line('M74 98Q54 112 40 104', c.blue, 10) + mitt(c, 38, 103, 6.5, 90) +
+      face(c, 86, 66, 13, 3) + shape('M72 78Q86 90 100 78L102 88Q86 100 70 88Z', c.ochre) + shape('M74 82Q46 76 20 90Q40 90 46 98Q58 86 78 92Z', c.ochre) +
+      // long hair streaming
+      shape('M99 58Q94 42 78 46Q52 46 26 62Q48 58 52 66Q38 72 36 80Q58 68 72 72Q72 56 86 54Q94 54 99 58Z', c.plum),
+  },
   // ---- Skywatchers: plan and wonder
   // The Lorekeeper: at the ruined abbey by the marsh, on one knee, a lantern held up over the road unrolled on the ground.
   MCWR: {
