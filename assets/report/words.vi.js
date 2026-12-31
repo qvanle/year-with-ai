@@ -18,10 +18,10 @@ export function opening(id, world, months = 12) {
 }
 
 export const FAMILIES = {
-  skywatchers: { name: 'Hội Ngắm Trời', about: 'tính trước và tò mò' },
-  roadmakers: { name: 'Hội Đắp Đường', about: 'tính trước và làm cho xong' },
-  wanderers: { name: 'Hội Rong Chơi', about: 'đi trước và tò mò' },
-  riders: { name: 'Hội Phi Ngựa', about: 'đi trước và làm cho xong' },
+  skywatchers: { name: 'Hội Ngắm Trời', about: 'tính đường trước và hay hỏi vì sao' },
+  roadmakers: { name: 'Hội Đắp Đường', about: 'tính đường trước, rồi làm cho đến cùng' },
+  wanderers: { name: 'Hội Rong Chơi', about: 'bắt tay làm ngay và hay hỏi vì sao' },
+  riders: { name: 'Hội Phi Ngựa', about: 'bắt tay làm ngay, rồi làm cho đến cùng' },
 }
 
 const type = (family, name, line, gift, shadow) => ({ family, name, line, gift, shadow })
@@ -49,33 +49,47 @@ const OTHER = { M: 'P', P: 'M', C: 'F', F: 'C', W: 'H', H: 'W' }
 export const companion = code => [...code.slice(0, 3)].map(l => OTHER[l]).join('') + code[3]
 
 export const SIDES = {
-  begin: { question: 'Bạn bắt đầu thế nào?', measure: 'Tin nhắn bàn kế hoạch trước khi làm', line: 'Bản đồ từ 8%', ask: 'Trước khi làm, bạn vạch đường trước hay cứ đi đã?',
-    ways: { M: { name: 'Bản đồ', means: 'Tính đường trước' }, P: { name: 'Bước chân', means: 'Cứ đi đã' } } },
-  lead: { question: 'Bạn dẫn dắt thế nào?', measure: 'Số bước AI làm sau mỗi tin, tính ở cuộc nằm giữa', line: 'Buông tay từ 8', ask: 'Bạn chỉ lối cho AI sau vài bước, hay để nó đi xa?',
-    ways: { C: { name: 'Kề bên', means: 'Đi sát từng đoạn' }, F: { name: 'Buông tay', means: 'Để AI đi xa' } } },
-  look: { question: 'Bạn tìm điều gì?', measure: 'Tin nhắn hỏi cho hiểu', line: 'Tò mò từ 20%', ask: 'Bạn hay hỏi vì sao, làm thế nào, hay đi thẳng đến kết quả?',
-    ways: { W: { name: 'Tò mò', means: 'Hỏi vì sao, làm thế nào' }, H: { name: 'Hái quả', means: 'Nhắm vào kết quả' } } },
-  move: { question: 'Bạn đi theo nhịp nào?', measure: 'Số dự án mỗi ngày', line: 'Dòng sông đến 2', ask: 'Ngày thường, bạn làm một dự án hay nhiều?',
-    ways: { R: { name: 'Dòng sông', means: 'Mỗi lúc một việc' }, B: { name: 'Làn gió', means: 'Nhiều việc cùng lúc' } } },
+  begin: { question: 'Bạn bắt đầu một việc thế nào?', measure: 'Số tin nhắn bàn kế hoạch trước khi làm', line: 'Là Bản đồ khi từ 8 trong 100 tin nhắn', ask: 'Trước khi làm, bạn tính đường trước hay bắt tay làm ngay?',
+    ways: { M: { name: 'Bản đồ', means: 'Tính đường trước khi làm' }, P: { name: 'Bước chân', means: 'Bắt tay làm ngay' } } },
+  lead: { question: 'Bạn giao việc cho AI thế nào?', measure: 'Số bước AI tự làm sau mỗi tin nhắn', line: 'Là Buông tay khi từ 8 bước', ask: 'Bạn chỉ cho AI từng bước, hay để nó làm một mạch?',
+    ways: { C: { name: 'Kề bên', means: 'Đi cùng AI từng bước' }, F: { name: 'Buông tay', means: 'Giao cho AI làm một mạch' } } },
+  look: { question: 'Bạn muốn gì khi làm với AI?', measure: 'Số tin nhắn hỏi cho hiểu', line: 'Là Tò mò khi từ 20 trong 100 tin nhắn', ask: 'Bạn hay hỏi vì sao và làm thế nào, hay cần kết quả là đủ?',
+    ways: { W: { name: 'Tò mò', means: 'Hỏi vì sao trong lúc làm' }, H: { name: 'Hái quả', means: 'Làm sao cho ra kết quả' } } },
+  move: { question: 'Một ngày bạn làm mấy việc?', measure: 'Số dự án làm mỗi ngày', line: 'Là Dòng sông khi không quá 2 dự án', ask: 'Ngày thường, bạn làm một dự án hay nhiều?',
+    ways: { R: { name: 'Dòng sông', means: 'Mỗi lúc một dự án' }, B: { name: 'Làn gió', means: 'Nhiều dự án cùng lúc' } } },
 }
 
 export const SKY = {
-  sun: { name: 'Mặt trời', under: 'dưới nắng', means: 'Phần lớn tin nhắn gửi từ 6:00 đến 18:00.' },
-  moon: { name: 'Mặt trăng', under: 'dưới trăng', means: 'Ít nhất một nửa tin nhắn gửi từ 18:00 đến 6:00.' },
+  sun: { name: 'Mặt trời', under: 'dưới nắng', means: 'Làm việc nhiều nhất vào ban ngày.' },
+  moon: { name: 'Mặt trăng', under: 'dưới trăng', means: 'Làm việc nhiều vào buổi tối và ban đêm.' },
 }
 export const typeName = (code, sky) => `${TYPES[code].name}, ${SKY[sky].under}`
 
 export const FIRST_STEPS = { name: 'Bước Chân Đầu', line: 'Vừa mới rời làng.', why: 'Đi đủ 14 ngày sẽ biết kiểu người.' }
 
+const vi = v => v.toLocaleString('vi-VN')
+const habit = (name, short, question, said, advice) => ({ name, short, question, advice, said: (v, first) => `${said(vi(v))}${first == null ? '' : ` Đầu năm là ${vi(first)}.`}` })
 export const HABITS = {
-  clear: { name: 'Nói rõ điều cần', short: 'Nói rõ', question: 'Tin nhắn có nêu kết quả, giới hạn hay lý do không?' },
-  proof: { name: 'Đòi bằng chứng', short: 'Bằng chứng', question: 'Bạn có bảo AI chạy thử hay kiểm tra không?' },
-  understand: { name: 'Hỏi cho hiểu', short: 'Vì sao', question: 'Có hỏi vì sao, làm thế nào không?' },
-  plan: { name: 'Tính trước khi làm', short: 'Tính trước', question: 'Có kế hoạch trước khi bắt tay không?' },
-  wrong: { name: 'Lên tiếng khi sai', short: 'Lên tiếng', question: 'Thấy sai thì có nói không?' },
-  control: { name: 'Cầm lái', short: 'Cầm lái', question: 'Có dừng hay sửa khi AI đang làm không?' },
-  focus: { name: 'Chuyên tâm', short: 'Chuyên tâm', question: 'Một ngày làm mấy dự án?' },
+  clear: habit('Nói rõ mình muốn gì', 'Nói rõ yêu cầu', 'Tin nhắn có nói kết quả, giới hạn hay lý do không?',
+    v => `${v} trong 100 tin nhắn nói rõ kết quả, giới hạn hoặc lý do.`, 'Trong yêu cầu tiếp theo, hãy viết một câu tả kết quả bạn muốn thấy.'),
+  proof: habit('Đòi xem bằng chứng', 'Đòi bằng chứng', 'Bạn có bảo AI chạy thử hay kiểm tra không?',
+    v => `${v} trong 100 tin nhắn bảo AI chạy thử hoặc kiểm tra.`, 'Khi AI báo xong, hãy bảo nó chạy thử và dán kết quả ra.'),
+  understand: habit('Hỏi vì sao', 'Hỏi vì sao', 'Bạn có hỏi vì sao, làm thế nào không?',
+    v => `${v} trong 100 tin nhắn hỏi vì sao hoặc làm thế nào.`, 'Khi AI làm xong một việc, hãy hỏi nó vì sao chọn cách đó.'),
+  plan: habit('Lên kế hoạch trước khi làm', 'Lên kế hoạch', 'Có bàn kế hoạch trước khi bắt tay làm không?',
+    v => `${v} trong 100 tin nhắn bàn kế hoạch trước khi làm.`, 'Trước một việc lớn, hãy bảo AI viết kế hoạch ngắn và đọc nó trước.'),
+  wrong: habit('Nói ngay khi AI làm sai', 'Chỉ chỗ AI sai', 'Thấy AI làm sai, bạn có nói ra không?',
+    v => `${v} trong 100 tin nhắn báo cho AI biết nó làm sai.`, 'Thấy AI làm sai, hãy nói rõ sai ở đâu rồi mới cho làm tiếp.'),
+  control: habit('Dừng và sửa AI kịp lúc', 'Dừng AI kịp lúc', 'Khi AI đang làm, bạn có dừng hay chỉnh nó không?',
+    v => `Cứ 100 tin nhắn thì có ${v} lần người lữ hành dừng hoặc sửa AI.`, 'Trong lúc AI làm, hãy đọc từng bước và dừng nó ngay khi đi lệch.'),
+  focus: habit('Làm ít dự án một lúc', 'Ít việc một lúc', 'Một ngày bạn làm mấy dự án?',
+    v => `Mỗi ngày người lữ hành làm ${v} dự án.`, 'Hãy làm xong hoặc ghi lại việc đang dở, rồi mới mở việc mới.'),
 }
+export const LEVELS = ['Cần tập', 'Tạm được', 'Tốt', 'Rất tốt']
+export const CHANGE = { better: 'tốt hơn', same: 'như cũ', worse: 'kém đi' }
+export const MATE_ROWS = { begin: 'Khi bắt đầu việc', lead: 'Khi giao việc cho AI', look: 'Điều họ muốn' }
+export const LEARN = { M: 'Gặp một việc nhỏ, hãy cho AI làm ngay một bản thử, xem rồi mới chỉnh.', P: 'Trước một việc lớn, hãy bảo AI viết kế hoạch ngắn rồi mới cho làm.' }
+export const LINKS = { good: 'Xem thêm ở Đốm sáng', gap: 'Xem ở Vấp ngã', next: 'Xem cách làm' }
 
 export const CAPTIONS = {
   clock: 'Tin nhắn gửi vào giờ nào trong ngày.',
@@ -83,6 +97,9 @@ export const CAPTIONS = {
 
 export const SENTENCES = {
   notMeasured: 'Chỗ này chưa đo được.',
+  habitNotMeasured: 'Chưa đo được thói quen này.',
+  endsAdvice: 'Trước khi đóng một cuộc trò chuyện, hãy hỏi AI còn gì chưa xong.',
+  questionsIntro: 'Không ai chấm điểm. Trả lời thật với mình là đủ.',
   warning: 'Làm ngay hôm nay',
 }
 
@@ -91,69 +108,62 @@ const n0 = v => v.toLocaleString('vi-VN')
 // Tên đứng giữa câu: chữ hoa đầu một từ thường thì hạ xuống.
 const inside = t => /^.\p{Ll}/u.test(t) ? t[0].toLowerCase() + t.slice(1) : t
 const most = l => l.trim().split(/\s+/).length <= 20
-const THINGS = { changes: 'thay đổi', chats: 'cuộc trò chuyện', messages: 'tin nhắn' }
-const verdict = read => ({ say: n => n.text, read: n => n.explain || read[n.kind] })
+const habitsSay = n => !n.lit && !n.weak ? 'Chưa chấm được thói quen nào.' : [n.start !== false && n.grew != null ? `${n.grew} trên ${n.lit} thói quen tốt hơn đầu năm.` : '', n.weak ? `Yếu nhất: ${inside(n.weak)}.` : ''].filter(Boolean).join(' ')
+const THINGS = { changes: 'lần lưu mã', chats: 'cuộc trò chuyện', messages: 'tin nhắn' }
+const verdict = () => ({ say: n => n.text, read: () => '' })
 export const CHARTS = {
-  sun: { say: n => n.shared ? (n.short ? 'Chặng nào bận đều hiện ở đây.' : `${n.quiet} là tháng vắng nhất của con đường.`) : n.short ? `Đến nay đã đi ${n0(n.on)} trên ${n0(n.total)} ngày.` : `Đã đi ${n0(n.on)} trên ${n0(n.total)} ngày. ${n.quiet} vắng nhất.`,
-    read: () => 'Mỗi tia là một ngày. Ngày càng bận, tia càng dài.' },
-  good: verdict({ change: 'Bên trái là lúc đầu, bên phải là hiện nay. Càng cao càng nhiều.', share: 'Có một trăm chấm. Chấm đặc là những lần làm tốt.', count: 'Mỗi chấm là một lần làm tốt.' }),
-  gap: verdict({ change: 'Bên trái là trước, bên phải là hiện nay. Càng cao càng nhiều.', share: 'Trong một trăm chấm, hãy đếm những chấm đặc.', count: 'Mỗi chấm là một lần bị hụt.' }),
-  next: verdict({ change: 'Người đang đi là hôm nay, lá cờ là đích đến.', share: 'Có một trăm chấm. Chấm đặc là mức cần đạt.', count: 'Mỗi chấm là một bước để tới đích.' }),
-  hours: { say: n => n.shared ? `Tin nhắn đến nhiều nhất lúc ${n.peak}:00.` : `${n.short ? 'Đến nay, nhiều' : 'Nhiều'} tin nhất lúc ${n.peak}:00. Có ${n.night}% gửi sau nửa đêm.`,
-    read: () => 'Mỗi nan là một giờ. Nan càng dài, tin nhắn càng nhiều.' },
-  week: { say: n => n.short ? `Đến nay ${n.best} bận nhất.` : `${n.best} bận nhất, ${n.low} vắng nhất.`,
-    read: () => 'Mỗi cột là một ngày trong tuần. Cột càng cao càng bận.' },
-  months: { say: n => n.shared ? `${n.best} là tháng lớn nhất.` : n.short ? `${n.best} nhiều nhất đến nay: ${TEXT.count(n.what, n.value)}.` : `${n.best} nhiều việc nhất, với ${TEXT.count(n.what, n.value)}.`,
-    read: n => `Mỗi cột là một tháng. Cột càng cao, càng nhiều ${THINGS[n.what]}.` },
-  endings: { say: n => `${n0(n.done)} trên ${n0(n.chats)} cuộc đã xong, ${n0(n.waiting)} cuộc còn đợi.`,
-    read: () => 'Mỗi chấm là một cuộc. Hình chấm cho biết kết cục.' },
-  habits: { say: n => { if (!n.best) return 'Chưa thói quen nào thắp sáng.'; const weak = `${n.weak} còn nhiều chỗ để tiến nhất.`, both = `${n.best} đang mạnh nhất. ${weak}`; return most(both) ? both : weak },
-    read: n => n.start ? 'Càng ra ngoài càng mạnh. Nét đứt là lúc đầu.' : 'Càng ra ngoài càng mạnh.' },
-  calendar: { say: n => !n.date ? 'Làm và nghỉ, ngày qua ngày.' : n.short ? `Đến nay ${n.date} đầy việc nhất.` : `${n.date} là ngày đầy việc nhất năm.`,
-    read: () => 'Mỗi ô là một ngày. Ô càng to, càng đậm thì càng bận.' },
-  weekhours: { say: n => n.day ? `${n.day} lúc ${n.hour}:00 là giờ đông nhất${n.short ? ' đến nay' : ''}.` : 'Tin nhắn trong tuần, theo từng giờ.',
-    read: () => 'Mỗi chấm là một giờ. Chấm càng to, tin càng nhiều.' },
-  walks: { say: n => n.shared ? 'Đi và nghỉ đều có những quãng dài.' : `${n.short ? 'Đến nay, đợt' : 'Đợt'} đi liền dài nhất là ${n0(n.walk)} ngày. Đợt nghỉ dài nhất là ${n0(n.rest)} ngày.`,
-    read: () => 'Chấm nối nhau là ngày đi, chấm rỗng là ngày nghỉ.' },
-  turns: { say: n => `Có ${n0(n.count)} bước ngoặt${n.short ? ' đến nay' : ''}, bước đầu tiên vào ${n.month.toLowerCase()}.`,
-    read: () => 'Đường kẻ là tin nhắn từng tuần. Cờ đánh dấu bước ngoặt.' },
-  made: { say: n => !n.code ? `${n0(n.chats)} cuộc trò chuyện trong ${n0(n.months)} tháng${n.short ? ' đến nay' : ''}.` : n.shared ? 'Đây là những gì đã làm, từng tháng.' : `Đã thêm ${n0(n.features)} tính năng, qua ${n0(n.commits)} lần lưu.`,
-    read: n => n.code ? 'Cột càng cao, thêm càng nhiều. Chạm vào tháng để nghe chuyện.' : 'Cột càng cao, tháng càng đầy. Chạm vào tháng để nghe chuyện.' },
-  ends: { say: n => `${n.pct} trên 100 cuộc đã xong hay gần xong.`,
-    read: () => 'Cả thanh là tất cả các cuộc. Đoạn càng rộng, cuộc càng nhiều.' },
-  craft: { say: n => n.to == null ? 'Cách làm đã thay đổi thế nào.' : `Thay đổi có kiểm thử: từ ${n.from} lên ${n.to} trên 100.`,
-    read: () => 'Mỗi đường đi từ quý đầu tiên đến bây giờ.' },
-  kind: { say: n => n.family ? `Một trong 16 kiểu người. ${n.family} ${n.about}.` : n.first ? 'Đi đủ 14 ngày sẽ biết kiểu người.' : 'Chưa có kiểu người. Còn vài mặt chưa được trả lời.',
-    read: () => 'Huy hiệu và bốn chữ cái là dấu của kiểu người.' },
-  sides: { say: n => n.close ? `${4 - n.close} trong 4 mặt đã rõ. Riêng ${n.name} còn sát vạch.` : 'Cả 4 mặt đều rõ, cách xa vạch giữa.',
-    read: () => 'Chấm càng xa vạch giữa, bạn nghiêng càng rõ.' },
-  habitlines: { say: n => !n.lit ? 'Chưa thói quen nào thắp sáng.' : n.start ? `${n.grew} trên ${n.lit} thói quen đã lớn hơn lúc đầu.` : `${n.lit} trên 7 thói quen đã sáng${n.short ? ' đến nay' : ''}.`,
-    read: n => n.start ? 'Vòng tròn là lúc đầu, chấm là hiện nay. Càng sang phải càng mạnh.' : 'Càng sang phải càng mạnh.' },
-  mate: { say: n => n.say, read: () => 'Chỉ cho vui, không đo gì cả.' },
-  strengths: { say: n => !n.own ? `${n.count} điểm mạnh này đi cùng kiểu người.` : n.value == null ? `${n.title} đứng đầu trong ${n.count} điểm.` : `${n.title} đứng đầu, đạt ${n.value}${n.of ? ` trong ${n.of}` : ` ${n.unit}`}.`,
-    read: n => n.own ? 'Mỗi hình được vẽ từ chính con số của nó.' : 'Những điều này đi theo kiểu người, không đếm từ năm nay.' },
-  shadows: { say: n => n.own ? `Có ${n0(n.count)} chỗ làm tốt hơn được, mỗi chỗ có một bước.` : `${n0(n.count)} bóng râm của kiểu người, kèm lời khuyên.`,
-    read: () => 'Mỗi đường nối một điểm yếu với lời khuyên cho nó.' },
-  lights: { say: n => `Có ${n0(n.count)} khoảnh khắc đẹp. Sáng nhất: ${inside(n.title)}.`,
-    read: () => 'Đốm càng to càng đáng kể. Đếm tia quanh đốm là ra số lần.' },
-  stones: { say: n => `Có ${n0(n.count)} chỗ khó. Khó nhất: ${inside(n.title)}.`,
-    read: () => 'Đá càng to càng đáng kể. Đếm sỏi bên dưới là ra số lần.' },
-  lessons: { say: n => `${n0(n.count)} bài học rút ra từ ${n.short ? 'chặng đường' : 'năm'} này.`,
-    read: () => 'Màu xám là trước, màu xanh là hiện nay. Chạm vào để đọc.' },
-  goals: { say: n => `${n0(n.count)} đích đến, đều tính từ con số hôm nay.`,
-    read: () => 'Chấm tròn là hôm nay, lá cờ là đích đến.' },
-  type: { say: n => n.ways ? `${n.name} đi theo lối ${n.ways.slice(0, 3).join(', ')} và ${n.ways[3]}.` : n.first ? 'Đi đủ 14 ngày sẽ biết kiểu người.' : 'Chưa có kiểu người. Còn vài mặt chưa được trả lời.',
-    read: n => n.ways ? 'Bốn chữ, bốn lối làm việc. Không lối nào hơn.' : 'Kiểu người cho biết cách làm việc với AI.' },
+  sun: { say: n => n.shared ? (n.short ? 'Hình cho thấy lúc nào người lữ hành làm nhiều, lúc nào ít.' : `${n.quiet} là tháng người lữ hành làm việc với AI ít nhất.`) : n.short ? `Đến nay, trong ${n0(n.total)} ngày, người lữ hành làm việc với AI ${n0(n.on)} ngày.` : `Trong ${n0(n.total)} ngày, người lữ hành làm việc với AI ${n0(n.on)} ngày. ${n.quiet} làm ít nhất.`,
+    read: () => 'Mỗi tia là một ngày. Tia dài là ngày nhiều tin nhắn và lần lưu.' },
+  good: verdict(), gap: verdict(), next: verdict(),
+  hours: { say: n => n.shared ? `Người lữ hành nhắn cho AI nhiều nhất lúc ${n.peak}:00.` : `${n.short ? 'Đến nay, người' : 'Người'} lữ hành nhắn cho AI nhiều nhất lúc ${n.peak}:00. Cứ 100 tin thì ${n.night} tin gửi sau nửa đêm.`,
+    read: () => 'Mỗi nan là một giờ. Nan càng dài, giờ đó càng nhiều tin nhắn.' },
+  week: { say: n => n.short ? `Đến nay, người lữ hành làm nhiều việc nhất vào ${n.best}.` : `Người lữ hành làm nhiều việc nhất vào ${n.best}, ít nhất vào ${n.low}.`,
+    read: () => 'Cột càng cao, ngày đó trong tuần càng nhiều việc.' },
+  months: { say: n => n.shared ? `${n.best} là tháng người lữ hành làm được nhiều nhất.` : `${n.short ? 'Đến nay, tháng' : 'Tháng'} nhiều việc nhất là ${n.best.toLowerCase()}, với ${TEXT.count(n.what, n.value)}.`,
+    read: n => `Mỗi cột là một tháng. Cột càng cao, tháng đó càng nhiều ${THINGS[n.what]}.` },
+  endings: { say: n => `Trong ${n0(n.chats)} cuộc trò chuyện với AI, ${n0(n.done)} cuộc đã làm xong. Còn ${n0(n.waiting)} cuộc đang đợi trả lời.`,
+    read: () => 'Mỗi chấm là một cuộc. Hình của chấm cho biết cuộc đó kết thúc ra sao.' },
+  habits: { say: habitsSay,
+    read: n => n.start ? 'Điểm càng xa tâm càng tốt. Nét đứt là lúc đầu.' : 'Điểm càng xa tâm, thói quen càng tốt.' },
+  calendar: { say: n => !n.date ? 'Hình cho thấy ngày nào người lữ hành làm, ngày nào nghỉ.' : `${n.short ? 'Đến nay, ngày' : 'Ngày'} người lữ hành làm nhiều việc nhất là ${n.date}.`,
+    read: () => 'Mỗi ô là một ngày. Ô càng to và đậm, ngày đó càng nhiều việc.' },
+  weekhours: { say: n => n.day ? `${n.short ? 'Đến nay, người' : 'Người'} lữ hành nhắn cho AI nhiều nhất lúc ${n.hour}:00 ${n.day}.` : 'Hình cho thấy trong tuần, giờ nào người lữ hành hay nhắn cho AI.',
+    read: () => 'Mỗi chấm là một giờ trong tuần. Chấm càng to, càng nhiều tin nhắn.' },
+  walks: { say: n => n.shared ? 'Có những đợt dài làm liền, và cả những đợt nghỉ dài.' : `${n.short ? 'Đến nay, đợt' : 'Đợt'} làm liền dài nhất là ${n0(n.walk)} ngày. Đợt nghỉ dài nhất là ${n0(n.rest)} ngày.`,
+    read: () => 'Chấm đặc là ngày có làm, chấm rỗng là ngày nghỉ.' },
+  turns: { say: n => `${n.short ? `Đến nay, có ${n0(n.count)} lần cách làm việc đổi rõ` : `Có ${n0(n.count)} lần cách làm việc đổi rõ trong năm`}, lần đầu vào ${n.month.toLowerCase()}.`,
+    read: () => 'Đường kẻ là số tin nhắn mỗi tuần. Số trên cờ khớp với danh sách bên dưới.' },
+  made: { say: n => !n.code ? `Người lữ hành đã mở ${n0(n.chats)} cuộc trò chuyện với AI trong ${n0(n.months)} tháng.` : n.shared ? 'Hình cho thấy mỗi tháng người lữ hành làm được bao nhiêu.' : `Người lữ hành đã thêm ${n0(n.features)} tính năng, qua ${n0(n.commits)} lần lưu mã.`,
+    read: n => n.code ? 'Cột cao là thêm nhiều, chưa chắc đã giá trị hơn. Chạm vào tháng.' : 'Cột càng cao, tháng đó càng nhiều. Chạm vào tháng để xem chuyện.' },
+  ends: { say: n => `Trong 100 cuộc trò chuyện với AI, ${n.pct} cuộc làm xong hoặc gần xong.`,
+    read: () => 'Cả thanh là mọi cuộc. Đoạn càng dài, loại đó càng nhiều cuộc.' },
+  craft: { say: n => n.to == null ? 'Hình cho thấy cách làm mã thay đổi qua từng quý.' : `Trong 100 thay đổi mã, số có kèm bài kiểm tra ${n.to < n.from ? 'giảm' : 'tăng'} từ ${n.from} ${n.to < n.from ? 'xuống' : 'lên'} ${n.to}.`,
+    read: () => 'Mỗi đường đi từ quý đầu đến quý gần nhất.' },
+  kind: { say: n => n.family ? `${n.name || 'Đây'} là một trong 16 kiểu. Kiểu này ${n.about}.` : n.first ? 'Làm đủ 14 ngày thì sẽ biết kiểu người.' : 'Chưa biết kiểu người, vì còn vài câu hỏi chưa trả lời.',
+    read: () => '' },
+  sides: { say: n => n.close ? `Trong 4 nét làm việc, ${4 - n.close} nét đã rõ. Nét ${n.name} còn gần ranh giới.` : 'Cả 4 nét làm việc của người lữ hành đều rõ ràng.',
+    read: () => 'Chấm càng xa vạch giữa, người lữ hành càng nghiêng về phía đó.' },
+  habitlines: { say: habitsSay,
+    read: n => n.start ? 'Vòng tròn là lúc đầu, chấm đặc là bây giờ. Càng sang phải càng tốt.' : 'Càng sang phải, thói quen càng tốt.' },
+  mate: { say: n => n.say, read: () => '' },
+  strengths: { say: () => '', read: () => '' },
+  shadows: { say: () => '', read: () => '' },
+  lights: { say: n => `Có ${n0(n.count)} việc người lữ hành làm tốt. Đáng kể nhất là ${inside(n.title)}.`,
+    read: () => 'Vòng càng to, việc đó càng đáng kể.' },
+  stones: { say: n => `Người lữ hành hay vấp ở ${n0(n.count)} chỗ. Đáng sửa nhất là ${inside(n.title)}.`,
+    read: () => 'Hòn đá càng to, chỗ đó càng đáng sửa.' },
+  lessons: { say: n => `Có ${n0(n.count)} bài học. Mỗi bài chỉ cách sửa một chỗ hay vấp.`,
+    read: () => '' },
+  goals: { say: n => `Có ${n0(n.count)} con số nên đạt, tính từ mức của hôm nay.`,
+    read: () => 'Chấm tròn là hôm nay, lá cờ là mức muốn đạt.' },
+  type: { say: n => n.ways ? `${n.name} là một trong 16 kiểu: ${inside(meaning(n.ways[0]))} và ${inside(meaning(n.ways[3]))}.` : n.first ? 'Làm đủ 14 ngày thì sẽ biết kiểu người.' : 'Chưa biết kiểu người, vì còn vài câu hỏi chưa trả lời.',
+    read: n => n.ways ? 'Không kiểu nào hơn kiểu nào.' : 'Kiểu người cho biết cách bạn làm việc với AI.' },
 }
-export const fits = (mate, name) => mate[0] === 'P' ? `Người này bắt tay làm ngay, khi ${name} còn đang tính đường.` : `Người này tính đường cẩn thận, khi ${name} đã cất bước.`
+const meaning = name => Object.values(SIDES).flatMap(s => Object.values(s.ways)).find(w => w.name === name)?.means || name
+export const fits = (mate, name) => `Kiểu này mạnh ở chỗ ${name} còn yếu. Làm chung hoặc học theo họ đều có ích.`
 
 export const ENDS = {
-  recap: () => 'Ngày bận là ngày có nhiều tin nhắn và nhiều lần lưu. Đây không phải bài thi.',
-  journey: () => 'Lý do thay đổi chỉ là suy đoán, chưa chắc đúng. Nghỉ cũng là đi đường.',
-  achievements: n => n.code ? 'Nhiều mã hơn chưa chắc đã giá trị hơn. Còn thời gian tiết kiệm được thì không đo được.' : 'Tháng bận chưa chắc đã là tháng hay hơn.',
-  glimmers: () => 'Đây là cách người lữ hành làm việc, không phải những thứ họ đã làm ra.',
-  stumbles: () => 'Vấp ngã nói về cách làm, không bao giờ nói về giá trị con người.',
-  wisdom: () => 'Lý do thay đổi chỉ là suy đoán, chưa chắc đúng.',
+  recap: () => '', journey: () => '', achievements: () => '', glimmers: () => '', stumbles: () => '', wisdom: () => '',
   character: n => n.guess ? 'Đây mới là đoán, vì chưa đủ 200 tin nhắn. Trang này không phải trắc nghiệm tính cách.' : n.unlit ? 'Đây không phải trắc nghiệm tính cách. Bản đọc đầy đủ sẽ thắp sáng các thói quen còn lại.'
     : 'Đây không phải trắc nghiệm tính cách. Mức chia của từng thói quen do bản nhìn lại này tự đặt.',
 }
@@ -175,12 +185,65 @@ export const EMPTY = {
   goals: 'Chưa có đích đến. Hãy cùng AI của bạn đặt vài đích.',
 }
 
-export const CONCLUSION = { good: 'Làm tốt', gap: 'Còn yếu', next: 'Việc tiếp theo' }
+export const CONCLUSION = { good: 'Làm tốt nhất', gap: 'Còn yếu nhất', next: 'Nên làm gì tiếp' }
 
+// Kết luận trang tự viết khi câu chuyện chưa có `findings`. `strong`: hai thói quen {id} mạnh nhất; `grew`: {id, from, to} hoặc null; `weak`: {id, value}.
+const habitName = h => inside(HABITS[h.id].name)
 export const FINDINGS = {
-  journey: n => `Người lữ hành đã đi ${n0(n.on)} trên ${n0(n.total)} ngày.`,
-  changes: n => `Người lữ hành đã lưu ${n0(n.changes)} thay đổi và thêm ${n0(n.features)} tính năng.`,
-  chats: n => `Người lữ hành đã đi qua ${n0(n.chats)} cuộc trò chuyện.`,
+  habits: ({ strong, grew, weak }) => ({
+    title: `Mạnh ở việc ${strong.map(habitName).join(' và ')}`,
+    text: [`Người lữ hành làm tốt nhất ở hai việc: ${strong.map(habitName).join(' và ')}.`,
+      grew ? `Tiến bộ nhiều nhất là việc ${habitName(grew)}. ${HABITS[grew.id].said(grew.to, grew.from)}` : '',
+      `Việc cần tập thêm là ${habitName(weak)}.`].filter(Boolean).join(' '),
+    advice: HABITS[weak.id].advice,
+  }),
+  journey: n => ({
+    title: `Làm việc với AI ${n0(n.on)} trong ${n0(n.total)} ngày`,
+    text: n.walk ? `Đợt làm liền dài nhất là ${n0(n.walk)} ngày. Đợt nghỉ dài nhất là ${n0(n.rest)} ngày.` : 'Có những đợt làm dài, và cả những đợt nghỉ.',
+    advice: 'Sau một đợt làm dài, hãy chừa sẵn một ngày để nghỉ.',
+  }),
+  achievements: n => n.code ? {
+    advice: 'Khi nhờ AI thêm tính năng, hãy bảo nó viết kèm bài kiểm tra.',
+    title: `Thêm được ${n0(n.features)} tính năng`,
+    text: `Người lữ hành đã lưu mã ${n0(n.commits)} lần.${n.from == null ? '' : ` Trong 100 thay đổi mã, số có bài kiểm tra đầu năm là ${n.from}, bây giờ là ${n.to}.`}`,
+  } : {
+    advice: 'Trước khi đóng một cuộc trò chuyện, hãy ghi lại nó đã làm được gì.',
+    title: `Đã mở ${n0(n.chats)} cuộc trò chuyện với AI`,
+    text: `Các cuộc trò chuyện trải ra trong ${n0(n.months)} tháng.`,
+  },
+}
+
+// Kết luận dưới mỗi hình khi câu chuyện chưa viết: hình ấy nói gì về cách làm. Không lặp lại con số trên hình.
+const few = 'Chưa đủ ngày để kết luận.'
+const known = (...v) => v.every(x => x != null && !Number.isNaN(x))
+export const READS = {
+  sun: ({ on, total }) => !known(on, total) || total < 14 ? few : on >= total * .7 ? 'Với người lữ hành, làm cùng AI đã thành việc gần như ngày nào cũng làm.'
+    : on >= total * .4 ? 'Người lữ hành dùng AI khá thường xuyên, xen giữa là những ngày làm việc khác hoặc nghỉ.' : 'Người lữ hành chỉ tìm đến AI khi có việc cần, chưa thành nếp hằng ngày.',
+  hours: ({ peak, night }) => !known(peak) ? few : night > 15 ? 'Nhiều việc được làm lúc khuya. Việc khó sửa nên để dành cho lúc khác.'
+    : peak >= 18 ? 'Buổi tối là lúc người lữ hành làm việc nhiều nhất. Việc khó nên để dành cho giờ này.' : 'Người lữ hành làm chủ yếu vào ban ngày. Việc khó nên đặt vào giờ quen làm nhất.',
+  week: ({ bestValue, lowValue }) => !known(bestValue, lowValue) || !bestValue ? few : bestValue >= 2 * lowValue ? 'Tuần của người lữ hành có ngày dồn, ngày thưa. Việc lớn nên bắt đầu vào ngày dồn.'
+    : 'Người lữ hành giữ nhịp khá đều giữa các ngày, nên việc ít khi bị nguội.',
+  months: ({ value, total, months }) => !known(value, total, months) || months < 2 ? few : value >= 2 * total / months ? 'Người lữ hành làm theo đợt: có lúc dồn sức hẳn, rồi chậm lại.'
+    : 'Người lữ hành làm đều qua các tháng, ít khi dồn hết vào một lúc.',
+  endings: ({ waiting, chats }) => !known(waiting, chats) || !chats ? few : waiting > chats / 10 ? 'Người lữ hành mở việc nhanh hơn khép việc, nên còn nhiều chỗ bỏ lửng.'
+    : waiting ? 'Phần lớn việc đã mở đều được khép lại, chỉ còn ít chỗ chờ.' : 'Người lữ hành đã mở việc nào thì khép việc đó.',
+  calendar: ({ on, total }) => !known(on, total) || total < 14 ? few : on >= total * .7 ? 'Ngày nghỉ thưa thớt. Nghỉ có chủ ý sẽ giúp đầu óc trở lại với việc cũ rõ hơn.'
+    : on >= total * .4 ? 'Người lữ hành làm từng đợt và có khoảng nghỉ xen giữa.' : 'Những ngày làm còn rải rác, nên mỗi lần quay lại phải nhớ lại việc.',
+  weekhours: ({ weekend }) => !known(weekend) ? few : weekend < 15 ? 'Người lữ hành để cuối tuần gần như trống việc với AI.'
+    : weekend > 35 ? 'Cuối tuần cũng là lúc làm việc chính của người lữ hành.' : 'Việc chính nằm ở ngày thường, cuối tuần chỉ làm thêm một ít.',
+  walks: ({ walk, rest }) => !known(walk, rest) ? few : walk >= 30 ? 'Người lữ hành theo việc rất bền, có thể đi một mạch dài. Nên chủ động chen ngày nghỉ vào.'
+    : rest >= 7 ? 'Người lữ hành làm theo đợt, và dám nghỉ hẳn giữa hai đợt.' : 'Người lữ hành làm và nghỉ xen nhau trong những quãng ngắn.',
+  turns: ({ count }) => !known(count) ? few : count >= 4 ? 'Người lữ hành hay thử cách mới, và chịu đổi khi cách cũ không còn hợp.'
+    : count >= 1 ? 'Người lữ hành giữ cách làm quen, chỉ đổi khi có lý do rõ.' : 'Cách làm gần như không đổi. Thử đổi một thói quen nhỏ xem sao.',
+  made: ({ code, features, commits, chats, months }) => !code ? known(chats, months) && months ? 'Người lữ hành dùng AI để hỏi và bàn việc nhiều hơn là để viết mã.' : few
+    : !known(features, commits) || !features ? few : commits >= 3 * features ? 'Người lữ hành đi từng bước nhỏ, lưu lại nhiều lần trước khi xong một tính năng.' : 'Người lữ hành gói việc thành từng khối lớn. Chia nhỏ hơn thì dễ quay lại khi hỏng.',
+  ends: ({ pct }) => !known(pct) ? few : pct >= 80 ? 'Đã bắt tay vào việc gì, người lữ hành thường theo đến khi ra kết quả.'
+    : pct >= 50 ? 'Hơn nửa số việc đi được đến cuối. Giao việc nhỏ và rõ hơn sẽ khép được nhiều hơn.' : 'Nhiều việc dừng giữa đường. Mỗi lần chỉ nên mở một việc.',
+  craft: ({ from, to }) => !known(from, to) ? few : to - from >= 10 ? 'Người lữ hành ngày càng bắt công việc phải tự chứng minh là nó chạy.'
+    : from - to >= 10 ? 'Gần đây việc làm nhanh hơn kiểm. Nên đưa bài kiểm tra trở lại.' : 'Cách kiểm tra mã gần như giữ nguyên suốt chặng.',
+  sides: ({ close }) => !known(close) ? few : close ? 'Người lữ hành có cách làm riêng, nhưng vẫn đổi qua lại được khi việc cần.' : 'Người lữ hành có một lối làm rất rõ. Gặp việc lạ, thử lối ngược lại một lần.',
+  habitlines: ({ grew, lit }) => !known(grew, lit) || !lit ? few : grew > lit / 2 ? 'Người lữ hành học được từ chính việc mình làm, phần lớn thói quen đang đi lên.'
+    : grew ? 'Vài thói quen đã tiến, phần còn lại vẫn như cũ. Nên tập mỗi lần một cái.' : 'Các thói quen chưa đổi nhiều. Chọn một cái và tập trong một tháng.',
 }
 
 // Số, ngày và mọi câu mà trang tự ghép.
@@ -228,14 +291,19 @@ export const TEXT = {
   flag: (i, title, date, text) => `${i}. ${title}, ${date}. ${text}`,
   change: (from, to, what) => `Từ ${from} đến ${to} ${what}.`,
   value: (v, of, what) => `${v} ${of && !OF100.test(what) ? `trong ${of} ` : ''}${what}.`,
-  hundred: n => `${num(n)} trong 100`,
+  hundred: (n, what) => what ? `${num(n)} ${what}` : `${num(n)} trong 100`,
   outOf: (n, max) => `${n} trên ${max}`,
   hourSpan: h => `${h}:00 đến ${h + 1}:00`,
   hourRange: h => `${h}:00 đến ${h + 1}:00`,
   weekHour: (day, h) => `${day}, ${h}:00 đến ${h + 1}:00`,
   clockLabel: night => `${CAPTIONS.clock} ${night}% từ 0:00 đến 6:00.`,
   stretch: (name, days, when) => `${name}: ${days} ngày${when ? `, ${when}` : ''}.`,
-  aWeek: n => `${n} tin nhắn một tuần`,
+  aWeek: n => `Tuần bận nhất: ${num(n)} tin nhắn`,
+  startAt: (v, what) => `Đầu năm: ${num(v)} ${what}`,
+  nowAt: (v, what) => `Bây giờ: ${num(v)} ${what}`,
+  todayAt: (v, what) => `Hôm nay: ${num(v)} ${what}`,
+  targetAt: (v, what) => `Mục tiêu: ${num(v)} ${what}`,
+  part: (v, words) => `${num(v)} ${words}`,
   ended: (kind, n) => `${count('chats', n)}: ${OUTCOMES[kind].toLowerCase()}.`,
   waiting: n => `${num(n)} ${OUTCOMES.waiting.toLowerCase()}`,
   stillWaiting: n => `${count('chats', n)} đang đợi bạn.`,
@@ -244,7 +312,11 @@ export const TEXT = {
   habit: (name, id, first, value, points, max) => `${name}: ${first == null ? value : `từ ${first} đến ${value}`} ${UNITS[id]}. ${points} trên ${max} điểm.`,
   habitNow: (id, first, value) => first == null ? `${value} ${UNITS[id]}` : `lúc đầu ${first}, nay ${value} ${UNITS[id]}`,
   habitRow: (name, points, said) => `${name}: ${points ? `${points}. ` : ''}${said}.`,
-  side: (measure, v, percent) => `${measure}: ${num(v)}${percent ? '%' : ''}`,
+  side: (measure, v, percent) => `${measure}: ${num(v)}${percent ? ' trong 100 tin nhắn' : ''}`,
+  letter: (code, way) => `${code}, ${way.name}: ${inside(way.means)}`,
+  todayIs: m => `Hôm nay: ${num(m.today)} trong ${num(m.of)} ${m.what}`,
+  oneThing: (title, step) => `Nếu chỉ làm một việc: ${inside(title)}. ${step}`,
+  goalIs: m => `Tốt hơn khi: ${num(m.goal)} trong ${num(m.of)}`,
   sideSaid: (question, way, value, line, close) => `${question} ${way}. ${value}. ${line}.${close ? ' Sát vạch.' : ''}`,
   goal: (title, today, goal) => `${title}: hôm nay ${today}, đích ${goal}.`,
 }
@@ -253,20 +325,23 @@ export const TEXT = {
 export const ONE = {}
 export const unit = (n, label) => label
 
+// Số "trong 100" trên hình Tay nghề là trong 100 cái gì.
+export const CRAFT_UNITS = { per_active_day: 'lần lưu mỗi ngày', with_tests_pct: 'trong 100 thay đổi mã', fix_pct: 'trong 100 thay đổi', undo_pct: 'trong 100 thay đổi' }
+
 export const LABELS = {
-  of100: 'trong 100', walked: 'ngày trên đường', messages: 'tin nhắn', changes: 'thay đổi đã lưu', chats: 'cuộc trò chuyện',
-  turn: 'Bước ngoặt', busyDay: 'một ngày bận', quietDay: 'một ngày vắng', busyWeekday: 'ngày bận hơn', quietWeekday: 'ngày vắng hơn', waiting: 'đang đợi bạn', more: 'Mở', to: 'đến', points: 'điểm',
-  sun: 'Mỗi ngày một tia.', week: 'Các ngày trong tuần:', saved: 'Thay đổi', chatsName: 'Trò chuyện', habits: 'Thói quen', type: 'Kiểu người',
-  calendar: 'Từng ngày', rest: 'nghỉ', quiet: 'vắng hơn', busy: 'bận hơn',
-  busyHours: 'Giờ bận nhất', walkRest: 'Đi và nghỉ', aWeek: 'tin nhắn một tuần',
-  clock: 'Giờ giấc', night: 'đêm', atNight: 'từ 0:00 đến 6:00',
-  walks: 'Đi liền lâu nhất', rests: 'Nghỉ lâu nhất', days: 'ngày', day: 'ngày', turns: 'Bước ngoặt', previous: 'Trước', next: 'Sau',
-  months: 'Những gì đã làm', year: 'Cả năm', hours: 'Giờ', weekName: 'Tuần', who: 'Người ấy là ai', code: 'Mã', features: 'Tính năng', lines: 'dòng đã thêm', added: 'tính năng đã thêm',
-  outcomes: 'Các cuộc kết thúc ra sao', done: 'Xong', mostly: 'Gần xong', notDone: 'Chưa xong', talk: 'Chỉ trò chuyện',
-  craft: 'Tay nghề', per_active_day: 'Thay đổi mỗi ngày', with_tests_pct: 'Có kiểm thử', fix_pct: 'Sửa lỗi', undo_pct: 'Gỡ lại',
-  sides: 'Bốn mặt', closeCall: 'Sát vạch', told: 'Bạn kể', line: 'Vạch', companion: 'Bạn đồng hành', gift: 'Món quà', shadow: 'Bóng râm',
-  you: 'Bạn, trên con đường này', then: 'Bảy thói quen', proof: 'Bằng chứng', lights: 'Khoảnh khắc sáng', stones: 'Chỗ khó', wasThen: 'trước', strengths: 'Điểm mạnh', shadows: 'Điểm yếu và lời khuyên', strength: 'Điểm mạnh', weakness: 'Điểm yếu', advice: 'Lời khuyên', weak: 'yếu', strong: 'mạnh', before: 'lúc đầu', now: 'nay', start: 'đầu', unlit: 'chưa sáng', of: 'trên', questions: 'Ba câu hỏi', ask: 'Trả lời mấy câu này để biết kiểu người',
-  lesson: 'Bài học', lessons: 'Bài học', goals: 'Đích đến', today: 'Hôm nay', goal: 'Đích', carry: 'Mang theo', copy: 'Chép', copied: 'Đã chép', byHand: 'Bôi đen rồi tự chép',
+  of100: 'trong 100', walked: 'ngày trên đường', messages: 'tin nhắn', changes: 'lần lưu mã', chats: 'cuộc trò chuyện',
+  turn: 'Lần đổi cách làm', busyDay: 'một ngày nhiều việc', quietDay: 'một ngày ít việc', busyWeekday: 'ngày bận hơn', quietWeekday: 'ngày vắng hơn', waiting: 'đang đợi bạn', more: 'Mở', to: 'đến', points: 'điểm',
+  sun: 'Mỗi ngày một tia.', week: 'Các ngày trong tuần:', saved: 'Số lần lưu thay đổi', chatsName: 'Số cuộc trò chuyện', habits: 'Bảy thói quen khi làm việc với AI', type: 'Kiểu người lữ hành',
+  calendar: 'Ngày làm và ngày nghỉ', rest: 'nghỉ', quiet: 'ít việc hơn', busy: 'nhiều việc hơn',
+  busyHours: 'Giờ hay làm trong tuần', walkRest: 'Đợt làm và đợt nghỉ', aWeek: 'tin nhắn một tuần',
+  clock: 'Giờ làm trong ngày', night: 'đêm', atNight: 'từ 0:00 đến 6:00',
+  walks: 'Đợt làm liền dài nhất', rests: 'Đợt nghỉ dài nhất', days: 'ngày', day: 'ngày', turns: 'Những lần đổi cách làm', previous: 'Trước', next: 'Sau',
+  months: 'Những gì làm được mỗi tháng', year: 'Những ngày đã làm', hours: 'Tin nhắn theo giờ', weekName: 'Việc theo ngày trong tuần', who: 'Kiểu người lữ hành', code: 'Mã đã viết', features: 'Tính năng mới', lines: 'dòng mã đã thêm', added: 'tính năng đã thêm',
+  outcomes: 'Kết quả các cuộc trò chuyện', done: 'Xong', mostly: 'Gần xong', notDone: 'Chưa xong', talk: 'Chỉ trò chuyện',
+  craft: 'Cách làm mã thay đổi', per_active_day: 'Số lần lưu mỗi ngày', with_tests_pct: 'Thay đổi có bài kiểm tra', fix_pct: 'Thay đổi để sửa lỗi', undo_pct: 'Thay đổi bị gỡ lại',
+  sides: 'Bốn nét làm việc', closeCall: 'Gần ranh giới', told: 'Bạn tự trả lời', line: 'Mức chia', companion: 'Kiểu người bù cho bạn', gift: 'Điểm hay của kiểu này', shadow: 'Chỗ kiểu này dễ vấp',
+  you: 'Cách làm việc năm nay', then: 'Bảy thói quen khi làm việc với AI', proof: 'Số liệu đằng sau kết quả', lights: 'Việc làm tốt đáng nhớ', stones: 'Những chỗ hay vấp', wasThen: 'đầu năm', strengths: 'Điểm mạnh', shadows: 'Chỗ nên sửa và cách sửa', strength: 'Điểm mạnh', weakness: 'Điểm yếu', advice: 'Lời khuyên', weak: 'yếu', strong: 'mạnh', before: 'đầu năm', now: 'bây giờ', start: 'đầu năm', unlit: 'chưa sáng', of: 'trên', questions: 'Ba câu hỏi để tự nghĩ', ask: 'Trả lời mấy câu này để biết kiểu người',
+  lesson: 'Bài học', happened: 'Chuyện đã xảy ra', why: 'Vì sao nên sửa', steps: 'Cách sửa', instead: 'Thay vì viết', write: 'Hãy viết', paste: 'Chép câu này, dán vào cuối yêu cầu tiếp theo', better: 'Khi đã tốt hơn', check: 'Xem lại sau', doing: 'Đang làm tốt', practise: 'Nên tập thêm', todo: 'Nên làm gì', maybe: 'Có thể vì', learn: 'Học được gì ở họ', conclusion: 'Kết luận', allInAll: 'Tóm lại', lessons: 'Ba bài học và cách sửa', goals: 'Con số muốn đạt', today: 'Hôm nay', goal: 'Khi đã tốt hơn', carry: 'Câu chép lại để dùng', copy: 'Chép', copied: 'Đã chép', byHand: 'Bôi đen rồi tự chép',
 }
 export const UNITS = { clear: 'trong 100 tin nhắn', proof: 'trong 100 tin nhắn', understand: 'trong 100 tin nhắn', plan: 'trong 100 tin nhắn', wrong: 'trong 100 tin nhắn', control: 'lần dừng hay sửa trong 100 tin nhắn', focus: 'dự án một ngày' }
 

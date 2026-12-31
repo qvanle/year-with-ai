@@ -1,14 +1,46 @@
 {
- "headline": "In 186 days the traveller learned to ask for proof.",
+ "headline": "In 278 days the traveller began to ask for proof.",
  "conclusion": {
-  "good": {"title": "Asking for proof", "text": "Requests for a test rose from 6 to 17 of 100 messages.", "chart": {"kind": "change", "from": 6, "to": 17, "unit": "of 100 messages"}},
-  "gap": {"title": "No clear finish", "text": "71 of 100 requests did not say what done means.", "chart": {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}, "explain": "Filled dots are requests that gave no clear finish."},
-  "next": {"title": "Say the result", "text": "Say the result in 45 of 100 requests, up from 29.", "chart": {"kind": "change", "from": 29, "to": 45, "unit": "of 100 requests"}}
- },
- "findings": {
-  "glimmers": "In 48 chats the traveller asked for a test before moving on.",
-  "stumbles": "71 of 100 requests did not say what done means.",
-  "wisdom": "Say what done means: only 29 of 100 requests did."
+  "good": {
+   "title": "Asking the AI to test before trusting it",
+   "text": "Of 100 messages, those asking for a test rose from 6 to 12. Bugs showed sooner.",
+   "chart": {
+    "kind": "change",
+    "from": 6,
+    "to": 12,
+    "unit": "of 100 messages"
+   }
+  },
+  "gap": {
+   "title": "The result you want is not said",
+   "text": "71 of 100 requests did not say the wanted result. The AI had to guess.",
+   "chart": {
+    "kind": "share",
+    "value": 71,
+    "of": 100,
+    "unit": "of 100 requests",
+    "parts": [
+     "did not say",
+     "said it"
+    ]
+   },
+   "about": [
+    "s2"
+   ]
+  },
+  "next": {
+   "title": "Say the result in every request",
+   "text": "Today 29 of 100 requests do this. Aim for 40.",
+   "chart": {
+    "kind": "change",
+    "from": 29,
+    "to": 40,
+    "unit": "of 100 requests"
+   },
+   "about": [
+    "s2"
+   ]
+  }
  },
  "private_warning": null,
  "turns": [
@@ -16,42 +48,52 @@
    "id": "t1",
    "date": "2026-03-04",
    "week": "2026-03-02",
-   "title": "The long rebuild",
-   "text": "40 of 100 changes in March removed old code. My reading: the first version had become hard to change."
+   "title": "A big part was rebuilt",
+   "text": "40 of 100 changes in March removed old code.",
+   "reason": "the first version had become too hard to change.",
+   "advice": "Before a rebuild, ask the AI what can stay."
   },
   {
    "id": "t2",
    "date": "2026-05-18",
    "week": "2026-05-18",
-   "title": "The first gate opens",
-   "text": "The booking site went live after 96 saved changes that month."
+   "title": "The booking site went live",
+   "text": "It opened to guests after 102 saved changes in May.",
+   "reason": "the main parts were finished and tested.",
+   "advice": "Keep shipping in small steps and check each one."
   },
   {
    "id": "t3",
    "date": "2026-07-09",
    "week": "2026-07-06",
-   "title": "Plans before building",
-   "text": "From July, 12 of 100 messages asked for a plan, up from 4. My reading: the rebuild made guessing costly."
+   "title": "Plans came before the work",
+   "text": "From July, messages about a plan rose from 4 to 12 of 100.",
+   "reason": "the rebuild showed that guessing costs a lot.",
+   "advice": "Keep asking for a short plan before big jobs."
   },
   {
    "id": "t4",
    "date": "2026-09-21",
    "week": "2026-09-21",
-   "title": "Proof at the door",
-   "text": "Requests for a test rose from 6 to 17 of 100 messages."
+   "title": "Asking for proof began",
+   "text": "Messages asking the AI to test rose from 6 to 12 of 100.",
+   "reason": "bugs kept coming back after the AI said done.",
+   "advice": "Keep it up, and open the result yourself too."
   },
   {
    "id": "t5",
    "date": "2026-11-10",
    "week": "2026-11-09",
-   "title": "Repair season",
-   "text": "34 of 100 changes in November fixed something."
+   "title": "A month of fixing",
+   "text": "34 of 100 changes in November fixed something.",
+   "reason": "new parts went live and their bugs showed.",
+   "advice": "When a bug comes, ask for the cause first."
   }
  ],
  "months": [
   {
    "month": "2026-01",
-   "text": "The first page of a small booking site, with 6 saved changes in 4 days."
+   "text": "The first page of a small booking site, with 132 saved changes in 26 days."
   },
   {
    "month": "2026-02",
@@ -67,11 +109,11 @@
   },
   {
    "month": "2026-05",
-   "text": "The booking site went live after 96 saved changes."
+   "text": "The booking site went live after 102 saved changes."
   },
   {
    "month": "2026-06",
-   "text": "A quiet month with 7 days on the road and small fixes."
+   "text": "A quieter month with 45 saved changes and small fixes."
   },
   {
    "month": "2026-07",
@@ -79,11 +121,11 @@
   },
   {
    "month": "2026-08",
-   "text": "Rest and reading: 5 days, mostly questions."
+   "text": "Rest and reading: 13 days on the road, mostly questions."
   },
   {
    "month": "2026-09",
-   "text": "Email reminders were added, with 15 tests."
+   "text": "Email reminders were added in 23 days."
   },
   {
    "month": "2026-10",
@@ -101,115 +143,199 @@
  "glimmers": [
   {
    "id": "g1",
-   "title": "Asked for proof",
-   "text": "In 48 chats the traveller asked for a test before moving on.",
-   "chart": {"kind": "count", "value": 48, "unit": "chats"}
+   "title": "Asked for a test",
+   "text": "In 48 chats the traveller asked for a test before going on.",
+   "chart": {
+    "kind": "count",
+    "value": 48,
+    "unit": "chats"
+   }
   },
   {
    "id": "g2",
-   "title": "Stopped a wrong turn",
+   "title": "Stopped the AI in time",
    "text": "The traveller stopped the AI 31 times when it went the wrong way.",
-   "chart": {"kind": "count", "value": 31, "unit": "stops"}
+   "chart": {
+    "kind": "count",
+    "value": 31,
+    "unit": "stops"
+   }
   },
   {
    "id": "g3",
-   "title": "Asked why",
-   "text": "18 of 100 messages asked how something works.",
-   "chart": {"kind": "share", "value": 18, "of": 100, "unit": "of 100 messages"}
+   "title": "Asked how things work",
+   "text": "Of 100 messages, 18 asked how something works.",
+   "chart": {
+    "kind": "share",
+    "value": 18,
+    "of": 100,
+    "unit": "of 100 messages"
+   }
   },
   {
    "id": "g4",
-   "title": "Rested",
-   "text": "The longest rest was 9 days, and work went on well after it.",
-   "chart": {"kind": "count", "value": 9, "unit": "days"}
+   "title": "Took real rest",
+   "text": "The longest rest was 10 days, and the work went on well after it.",
+   "chart": {
+    "kind": "count",
+    "value": 10,
+    "unit": "days of rest"
+   }
   }
  ],
  "stumbles": [
   {
    "id": "s1",
-   "title": "The same broken bridge",
-   "text": "7 chats came back to the same payment problem.",
-   "lesson": "Ask for the cause before the fix.",
-   "chart": {"kind": "count", "value": 7, "unit": "chats"}
+   "title": "The payment bug came back",
+   "text": "The same payment bug came back in 7 chats.",
+   "lesson": "Ask for the cause before asking for a fix.",
+   "chart": {
+    "kind": "count",
+    "value": 7,
+    "unit": "chats"
+   }
   },
   {
    "id": "s2",
-   "title": "Short orders",
-   "text": "71 of 100 requests did not say what done means.",
-   "lesson": "End each request with the result.",
-   "chart": {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}
+   "title": "Requests with no finish",
+   "text": "Of 100 requests, 71 did not say what done means.",
+   "lesson": "End each request with the result you want.",
+   "chart": {
+    "kind": "share",
+    "value": 71,
+    "of": 100,
+    "unit": "of 100 requests"
+   }
   },
   {
    "id": "s3",
-   "title": "Late on the road",
-   "text": "28 of 100 messages came after midnight in May.",
-   "lesson": "Leave the last check for morning.",
-   "chart": {"kind": "share", "value": 28, "of": 100, "unit": "of 100 messages"}
+   "title": "Agreed without checking",
+   "text": "9 chats ended before the answer was checked.",
+   "lesson": "Run the result yourself before you say yes.",
+   "chart": {
+    "kind": "count",
+    "value": 9,
+    "unit": "chats"
+   }
   },
   {
    "id": "s4",
-   "title": "Too much at once",
-   "text": "12 chats asked for three or more things in one message.",
-   "lesson": "Ask for one thing at a time.",
-   "chart": {"kind": "count", "value": 12, "unit": "chats"}
+   "title": "Too much in one message",
+   "text": "12 chats asked for three or more jobs in one message.",
+   "lesson": "Give the AI one job in each message.",
+   "chart": {
+    "kind": "count",
+    "value": 12,
+    "unit": "chats"
+   }
   }
  ],
  "lessons": [
   {
    "id": "l1",
-   "text": "Say what done means. 29 of 100 requests did, up from 18.",
-   "chart": {"kind": "change", "from": 18, "to": 29, "unit": "of 100 requests"}
+   "title": "Say what done means",
+   "about": [
+    "s2"
+   ],
+   "happened": "Of 100 requests to the AI, 71 did not say what done means. The AI had to guess the aim.",
+   "why": "The AI can miss what you meant, and you spend another round putting it right.",
+   "steps": [
+    "Before sending, write one sentence about what you want to see when it is done.",
+    "Add one thing that must not change, such as a part that works well.",
+    "When the AI says done, compare the result with your sentence before you agree."
+   ],
+   "weak": "Fix the booking page for me.",
+   "better": "Fix the booking page so a guest can pick a date and gets a confirmation mail. Do not change the payment part.",
+   "say": "This is done when I can open it, try it and see what I described; show me how to try it.",
+   "measure": {
+    "what": "requests that say the result you want",
+    "today": 29,
+    "goal": 40,
+    "of": 100,
+    "unit": "requests"
+   },
+   "check": "one month"
   },
   {
    "id": "l2",
-   "text": "Ask for proof. Problems came back in 3 chats after October, down from 11 before.",
-   "chart": {"kind": "change", "from": 11, "to": 3, "unit": "chats"}
+   "title": "Find the cause before fixing",
+   "about": [
+    "s1"
+   ],
+   "happened": "The same payment bug came back in 7 chats.",
+   "why": "Each return meant another chat for work that looked finished.",
+   "steps": [
+    "When you see a bug, paste the whole error and say what you clicked.",
+    "Ask the AI for the cause and its proof before it changes anything.",
+    "After the fix, ask the AI to add a test that catches that bug."
+   ],
+   "weak": "The payment bug again, fix it.",
+   "better": "The page shows an error when I press pay. Find the cause, show me why you are sure, then fix it.",
+   "say": "Before you fix anything, tell me the root cause and how you know it, then wait for my yes.",
+   "measure": {
+    "what": "chats that met an old bug again",
+    "today": 7,
+    "goal": 2,
+    "of": 90,
+    "unit": "chats"
+   },
+   "check": "one month"
   },
   {
    "id": "l3",
-   "text": "Keep rest days. The 5 days of August were followed by the month with 15 new tests."
-  },
-  {
-   "id": "l4",
-   "text": "Plan the large pieces. 12 of 100 messages asked for a plan from July, up from 4.",
-   "chart": {"kind": "change", "from": 4, "to": 12, "unit": "of 100 messages"}
+   "title": "See the proof before you agree",
+   "about": [
+    "s3"
+   ],
+   "happened": "9 chats ended before the answer was checked.",
+   "why": "A bug that slips through shows up later, when it is harder to find.",
+   "steps": [
+    "When you give the task, say what proof you want to see at the end.",
+    "When the AI says done, ask it to run a test and paste the real output.",
+    "Open the result yourself, try one case that could fail, then agree."
+   ],
+   "weak": "Looks fine, carry on.",
+   "better": "Try signing up with a wrong email address and paste what happens, then we carry on.",
+   "say": "Before you say it is done, run it and paste exactly what the computer printed.",
+   "measure": {
+    "what": "messages that ask for a test or a check",
+    "today": 12,
+    "goal": 20,
+    "of": 100,
+    "unit": "messages"
+   },
+   "check": "one month"
   }
  ],
  "questions": [
-  "What was the last thing you were sure about and did not check?",
-  "Which problem came back, and what did you not ask the first time?",
-  "What would you like to understand, not only finish?"
- ],
- "goals": [
   {
-   "id": "o1",
-   "title": "Say done",
-   "from": "29 of 100 requests",
-   "to": "40 of 100 requests"
+   "ask": "What was the last thing you were sure about and did not check?",
+   "why": "Asked because 9 chats ended before the result was checked.",
+   "about": [
+    "s3"
+   ]
   },
   {
-   "id": "o2",
-   "title": "Plan first",
-   "from": "12 of 100 messages",
-   "to": "15 of 100 messages"
+   "ask": "Which bug came back, and what did you not ask the first time?",
+   "why": "Asked because one payment bug came back in 7 chats.",
+   "about": [
+    "s1"
+   ]
   },
   {
-   "id": "o3",
-   "title": "Ask for proof",
-   "from": "17 of 100 messages",
-   "to": "25 of 100 messages"
+   "ask": "Before you send a request, can you picture the finished result?",
+   "why": "Asked because 71 of 100 requests did not say what done means.",
+   "about": [
+    "s2"
+   ]
   }
- ],
- "carry": [
-  "It is done when I can do this: ... Do not change anything else.",
-  "Show me how you know it works: what you ran and what came out."
  ],
  "character": {
   "strengths": [
    {
     "id": "k1",
-    "title": "Clear requests",
-    "text": "Messages with a result or a limit rose from 30 to 55 of 100.",
+    "title": "Saying clearly what is needed",
+    "text": "Of 100 messages, those with a result, limit or reason rose from 30 to 55. The AI had less to guess.",
     "chart": {
      "kind": "change",
      "from": 30,
@@ -219,30 +345,32 @@
    },
    {
     "id": "k2",
-    "title": "Finishing the road",
-    "text": "60 of 90 chats ended done.",
+    "title": "Asking to see proof",
+    "text": "Of 100 messages, those asking for a test rose from 6 to 12. Bugs showed early, while easy to fix.",
     "chart": {
-     "kind": "count",
-     "value": 60,
-     "unit": "chats"
+     "kind": "change",
+     "from": 6,
+     "to": 12,
+     "unit": "of 100 messages"
     }
    },
    {
     "id": "k3",
-    "title": "Steady walking",
-    "text": "Work happened on 285 of 365 days.",
+    "title": "Planning before the work",
+    "text": "Of 100 messages, those talking about a plan rose from 4 to 12. Big jobs needed less redoing.",
     "chart": {
-     "kind": "count",
-     "value": 285,
-     "unit": "days"
+     "kind": "change",
+     "from": 4,
+     "to": 12,
+     "unit": "of 100 messages"
     }
    }
   ],
   "weaknesses": [
    {
     "id": "w1",
-    "title": "No clear finish",
-    "text": "71 of 100 requests did not say what done means.",
+    "title": "The finish is not said",
+    "text": "Of 100 requests, 71 did not say what done means. A wrong guess means doing it again.",
     "chart": {
      "kind": "share",
      "value": 71,
@@ -255,18 +383,8 @@
    },
    {
     "id": "w2",
-    "title": "Loose ends",
-    "text": "12 of 90 chats still wait for an answer.",
-    "chart": {
-     "kind": "count",
-     "value": 12,
-     "unit": "chats"
-    }
-   },
-   {
-    "id": "w3",
-    "title": "One problem twice",
-    "text": "7 chats came back to the same payment problem.",
+    "title": "Fixing before knowing why",
+    "text": "The same payment bug came back in 7 chats. Each time cost another round of work.",
     "chart": {
      "kind": "count",
      "value": 7,
@@ -275,27 +393,83 @@
     "about": [
      "s1"
     ]
+   },
+   {
+    "id": "w3",
+    "title": "Agreeing without checking",
+    "text": "9 chats ended before the answer was checked. A bug may still sit there unseen.",
+    "chart": {
+     "kind": "count",
+     "value": 9,
+     "unit": "chats"
+    },
+    "about": [
+     "s3"
+    ]
    }
   ],
   "advice": [
    {
     "id": "a1",
-    "title": "Name the result",
-    "text": "In the next chat, write what you expect to see before you send.",
+    "title": "Write the result first",
+    "text": "In your next request, describe the result you want, as in “Say what done means”.",
     "for": "w1"
    },
    {
     "id": "a2",
-    "title": "Close one first",
-    "text": "Before a new chat, answer one that is still waiting.",
+    "title": "Ask why first",
+    "text": "Next time something breaks, ask for the cause first, as in “Find the cause before fixing”.",
     "for": "w2"
    },
    {
     "id": "a3",
-    "title": "Cause, then fix",
-    "text": "When something breaks again, ask why before asking for a fix.",
+    "title": "Test, then agree",
+    "text": "When the AI says done, have it run a test, as in “See the proof before you agree”.",
     "for": "w3"
    }
   ]
+ },
+ "findings": {
+  "habits": {
+   "title": "Focused and clear about the aim, but rarely asks why",
+   "text": "At the start of the year the traveller worked on 3 projects a day, and now on 1, so there is less to explain again. Messages that say clearly what is needed rose from 30 to 55 of 100. Only 18 of 100 ask why, so it is hard to see why a bug keeps coming back.",
+   "advice": "When the AI has fixed a bug, ask it why the bug happened."
+  },
+  "journey": {
+   "title": "Works steadily, and also knows how to stop",
+   "text": "The traveller worked with AI on 278 of 365 days. The longest run of work was 20 days and the longest rest 10 days. August slowed right down, with only 47 messages.",
+   "advice": "After a long stretch, keep a day free to rest and note what is still open."
+  },
+  "achievements": {
+   "title": "Many features added, and the work grew more solid",
+   "text": "The traveller added 278 features in 1,131 saved changes of code. Of 100 code changes, those with tests rose from 22 to 61, and those fixing bugs fell from 31 to 15.",
+   "advice": "When you add a new feature, ask the AI for its tests from the start."
+  },
+  "glimmers": {
+   "title": "At their best when they stop and look",
+   "text": "When things go well, the traveller has the AI run a test before going on, in 48 chats. When the AI heads the wrong way, they stop it at once, 31 times in all.",
+   "advice": "Keep asking the AI to run a test before you say yes."
+  },
+  "stumbles": {
+   "title": "Tends to move on while things are still unclear",
+   "text": "The falls share one root: going on before the aim is clear or the result is checked. 71 of 100 requests did not say what done means. 9 chats ended before the answer was checked.",
+   "advice": "Before you send a request, write one sentence about the result you want."
+  }
+ },
+ "reads": {
+  "sun": "Working with AI has become an everyday thing for the traveller, so the skill stays fresh.",
+  "hours": "The traveller works by daylight and rarely stays up late for it. Their usual hours suit the hard jobs.",
+  "week": "The traveller keeps a working week and lets the weekend stay much lighter.",
+  "months": "The traveller slowed right down in the middle of the year, then found their pace again and ended strongly.",
+  "endings": "Most work is followed to the end, though some chats are still left without an answer.",
+  "calendar": "The traveller works steadily without cramming, and when they rest, they rest for a clear stretch.",
+  "weekhours": "Work with AI sits mostly in office hours, so important jobs can be placed there.",
+  "walks": "The traveller walks in stretches they can manage, and once stopped fully to get their breath back.",
+  "turns": "The way of working kept changing in one direction: more planning first and more asking for proof.",
+  "made": "The traveller builds from many small steps, so a broken part is easy to trace back.",
+  "ends": "When the traveller opens a job, they usually bring it to a result that can be used.",
+  "craft": "The traveller increasingly lets tests keep watch, instead of trusting a report that it is done.",
+  "sides": "The traveller likes to know the way first, stays close to the AI and finishes one thing.",
+  "habitlines": "The traveller learns while working: above all, to ask more precisely and to keep hold of the wheel."
  }
 }
