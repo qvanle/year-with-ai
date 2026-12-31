@@ -236,6 +236,37 @@ def review():
     assert not errors, errors[:2]
     share.CONFIG["author"] = ""
 
+def character():
+    """R-22a, R-22b: the end of the tale."""
+    def part(i, title, text, **more):
+        return dict(id=i, title=title, text=text, **more)
+    who = dict(summary="A traveller who plans first.", story="The traveller drew a map and walked it to the end.",
+        strengths=[part("g9", "Asks proof", "Proof was asked in 48 chats.", chart=dict(kind="count", value=48, unit="chats"))],
+        weaknesses=[part("w1", "Vague orders", "The goal was often left unsaid.", about=["s2"]), part("w2", "Late nights", "Checks were rushed at night.")],
+        advice=[part("a1", "Name it", "Write the result first.", **{"for": "w1"}), part("a2", "Sleep", "Check in the morning.", **{"for": "w2"})])
+    base = dict(FALLS, character=who)
+    def got(ask, story=base):
+        out = made(story, ask); c = json.loads(shared("story.json"))["character"]; shutil.rmtree(f"{Y}/share")
+        return out, c, [[x["id"] for x in c[n]] for n in ("strengths", "weaknesses", "advice")]
+    out, c, ids = got(ASK)
+    assert ids == [["g9"], ["w1", "w2"], ["a1", "a2"]] and c["advice"][0]["for"] == "w1" and c["story"] and '"about"' not in json.dumps(c)
+    out, c, ids = got(dict(ASK, stumbles=False))
+    assert ids == [["g9"], [], []] and c["summary"] == who["summary"] and "unsaid" not in json.dumps(out["see"])
+    assert {"weaknesses w1", "weaknesses w2", "advice a1", "advice a2"} <= {x["item"] for x in out["left_out"]}
+    assert ("strengths g9 text", "Proof was asked in 48 chats.") in {(x["item"].replace("character ", ""), x["text"]) for x in out["ask"]}, out["ask"]
+    copied = dict(who, summary="Checks were rushed at night.", story="Once more: the goal was often left unsaid. So it went.")
+    out, c, ids = got(dict(ASK, stumbles=False), dict(FALLS, character=copied))
+    assert "summary" not in c and "story" not in c
+    assert got(dict(ASK, leave_out=["w2"]))[2] == [["g9"], ["w1"], ["a1"]]          # the advice goes with it
+    assert got(dict(ASK, leave_out=["a1", "g9"]))[2] == [[], ["w1", "w2"], ["a2"]]
+    assert got(dict(ASK, leave_out=["s2"]))[2] == [["g9"], ["w2"], ["a2"]]          # w1 is about s2
+    for bad, what in ((dict(who, story="word " * 91), "words that are too long"), (dict(who, summary="Ask Quillby."), "your own name"),
+                      (dict(who, strengths=[part("g9", "Key", KEY)]), "a login key")):
+        e = refused(dict(FALLS, character=bad)); assert what in [h["what"] for h in e.hits], e.hits
+    for bad in (dict(who, advice=[part("a1", "x", "y", **{"for": "w9"})]), dict(who, strengths=who["strengths"] * 2),
+                dict(who, weaknesses=[part("s1", "x", "y")], advice=[]), dict(who, weaknesses=[part("w1", "x", "y", about=["s9"])], advice=[])):
+        refused(dict(FALLS, character=bad))
+
 def page(sample):
     """The files of the page are those its own files load."""
     site, real = DATA + "-site", share.SITE
@@ -285,7 +316,7 @@ def main():
         sample = json.load(f)
     for answer in (True, False):                          # the story of the repo passes as it is
         made(sample, dict(ASK, stumbles=answer)); shutil.rmtree(f"{Y}/share")
-    links(); own_name(); page(sample)
+    links(); character(); own_name(); page(sample)
     change = words(sample)
 
     # R-32: no answer about stumbles, nothing is made

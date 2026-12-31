@@ -174,8 +174,9 @@ PARTS = dict(turns=(("title", "text"), 10), months=(("text",), 12), glimmers=(("
              stumbles=(("title", "text", "lesson"), 8), lessons=(("text",), 8), goals=(("title", "from", "to"), 6))
 CHARTED = ("glimmers", "stumbles", "lessons", "goals")
 LIMITS = dict(headline=200, title=80, text=300, lesson=200, unit=40, questions=200, carry=200, findings=300,
-              conclusion=300, explain=120, **{"from": 60, "to": 60})
-EXPLAIN_WORDS = 12
+              conclusion=300, explain=120, summary=220, story=700, **{"from": 60, "to": 60})
+MOST_WORDS = dict(explain=12, story=90)
+CHARACTER = ("strengths", "weaknesses", "advice")         # three of each
 
 def story_need(ok, item):
     if not ok:
@@ -254,13 +255,36 @@ def allowed_story(s, year):
     for name, most in (("questions", 3), ("carry", 2)):
         v = s.get(name) or []; story_need(isinstance(v, list) and len(v) <= most, name)
         out[name] = [word(x, name) for x in v]
+    if s.get("character") is not None:
+        out["character"] = allowed_character(s["character"], seen)
     falls = {x["id"] for x in out["stumbles"]}
     story_need(all(i in falls for x in linked(out) for i in x["about"]), "about: it names no stumble of this story")
+    return out
+
+def allowed_character(c, seen):
+    story_need(isinstance(c, dict), "character")
+    out = {k: word(c[k], f"character {k}") for k in ("summary", "story") if k in c}
+    for name in CHARACTER:
+        v = c.get(name) or []; story_need(isinstance(v, list) and len(v) <= 3, f"character {name}")
+        out[name] = []
+        for x in v:
+            story_need(isinstance(x, dict) and isinstance(x.get("id"), str) and ID.fullmatch(x["id"]) and x["id"] not in seen, name + " (id)")
+            seen.add(x["id"])
+            row = dict({"id": x["id"]}, **{f: word(x[f], name) for f in ("title", "text") if f in x})
+            if name != "advice" and x.get("chart") is not None:
+                row["chart"] = chart(x["chart"], name)
+            if name == "weaknesses" and "about" in x:
+                row["about"] = about(x["about"], name)
+            if name == "advice":
+                story_need(x.get("for") in [w["id"] for w in out["weaknesses"]], "advice (for names no weakness)")
+                row["for"] = x["for"]
+            out[name].append(row)
     return out
 
 def linked(story):
     """Every part that says which stumbles it came from."""
     found = [x for part in ("conclusion", "findings") for x in story[part].values()] + [x for n in ("turns", "lessons", "goals") for x in story[n]]
+    found += story.get("character", {}).get("weaknesses", [])
     return [x for x in found if isinstance(x, dict) and "about" in x]
 
 # ---- what stays at home ----
@@ -309,7 +333,7 @@ def texts(x):
     """Every string of a part of the story, except ids, dates and the kind of a chart."""
     if isinstance(x, str):
         return [x]
-    return [s for k, v in x.items() if k not in ("id", "month", "date", "week", "kind", "about", "unit") for s in texts(v)] if isinstance(x, dict) else []
+    return [s for k, v in x.items() if k not in ("id", "month", "date", "week", "kind", "about", "unit", "for") for s in texts(v)] if isinstance(x, dict) else []
 
 def holds(a, b, either=True):
     """One says the other word for word. With either=False, only: all of `b` is inside `a`."""
@@ -324,7 +348,9 @@ def said(text):
 def choose(story, show, leave_out, warning="", title=""):
     """Takes out what the person does not want to show, what came from it, and what repeats it.
     Returns what was dropped and why, and the lessons and goals for the person to compare."""
+    character = story.get("character", {})
     known = {x["id"] for name in PARTS for x in story[name] if "id" in x}
+    known |= {x["id"] for name in CHARACTER for x in character.get(name, [])}
     if any(i not in known for i in leave_out):
         raise Refused("leave_out names an id that is not in the story.")
     unshown = {x["id"] for x in story["stumbles"] if not show or x["id"] in leave_out}
@@ -358,6 +384,24 @@ def choose(story, show, leave_out, warning="", title=""):
                 del story[part][k]
     for name in ("turns", "lessons", "goals"):
         story[name] = [x for x in story[name] if not came_from(f"{name} {x['id']}", x)]
+
+    # Weaknesses are falls too: none are shown with stumbles off, and advice goes where its weakness goes.
+    weak = {}
+    for name in CHARACTER if character else ():
+        keep = []
+        for x in character[name]:
+            item = f"{name} {x['id']}"
+            if name == "weaknesses" and not show:
+                gone(item, "stumbles are off"); hidden.extend(texts(x))
+            elif x["id"] in leave_out:
+                gone(item, "you left it out"); hidden.extend(texts(x))
+            elif name == "advice" and x["for"] not in weak:
+                gone(item, "its weakness is not shown"); hidden.extend(texts(x))
+            elif not came_from(item, x):
+                keep.append(x)
+        character[name] = keep
+        if name == "weaknesses":
+            weak = {x["id"]: x for x in keep}
 
     secret = runs(warning)                                  # the private warning is never shared, in other fields too
 
@@ -394,6 +438,20 @@ def choose(story, show, leave_out, warning="", title=""):
         story[name] = [x for x in story[name] if keeps(f"{name} {x.get('id') or x.get('month')}", x, name in ("lessons", "goals"))]
     for name in ("questions", "carry"):
         story[name] = [x for i, x in enumerate(story[name], 1) if keeps(f"{name} {i}", x, False)]
+    if character:
+        for k in ("summary", "story"):
+            if k in character and not keeps(f"character {k}", character[k], False):
+                del character[k]
+        character["strengths"] = [x for x in character["strengths"] if keeps(f"strengths {x['id']}", x, False)]
+        character["weaknesses"] = [x for x in character["weaknesses"] if keeps(f"weaknesses {x['id']}", x, True)]
+        weak = {x["id"]: x for x in character["weaknesses"]}
+        advice = []
+        for x in character["advice"]:
+            if x["for"] not in weak:
+                gone(f"advice {x['id']}", "its weakness is not shown")
+            elif keeps(f"advice {x['id']}", x, "about" not in weak[x["for"]]):
+                advice.append(x)
+        character["advice"] = advice
     for x in linked(story):                                 # the links stay at home
         del x["about"]
     if "wisdom" in story["findings"] and isinstance(story["findings"]["wisdom"], dict):
@@ -403,7 +461,7 @@ def choose(story, show, leave_out, warning="", title=""):
     if not show:
         words_of_falls = set().union(*(said(h) for h in hidden)) if hidden else set()
         for path, text in every_word(dict(story, title=title)):
-            if path[-1] in ("id", "unit"):
+            if path[-1] in ("id", "unit", "for"):
                 continue
             for sentence in re.split(r"(?<=[.?!])\s+", text):
                 if re.search(r"\d", sentence) or said(sentence) & words_of_falls:
@@ -576,7 +634,7 @@ def check(words, raw):
     for path, text in every_word(words):
         limit = 20 if path[-1] == "id" else LIMITS.get(path[-1]) or LIMITS.get(path[0]) or 300
         found = faults(text, limit, projects, own)
-        if path[-1] == "explain" and len(text.split()) > EXPLAIN_WORDS:
+        if len(text.split()) > MOST_WORDS.get(path[-1], len(text)):
             found.append("words that are too long")
         short += [n for n, rx in look if n not in short and (rx.search(fold(text)) or rx.search(split_camel(text)))]
         if not found:
