@@ -86,6 +86,8 @@ The page puts a heading on each (going best, weakest point, what to do next), so
 - `glimmers`: what they do well when it goes well. `stumbles`: the pattern behind the falls.
 - `advice`: one sentence to do.
 
+**Say which part of the year was read.** When the readable chats cover only a part of the year, the `text` of `findings.glimmers` and of `findings.stumbles` ends with one plain sentence that says which part, for example "These moments are all from December, because the tools had deleted the older chats." ("Các khoảnh khắc này đều từ tháng 12, vì công cụ đã xóa những cuộc cũ hơn."). Without it a reader thinks the rest of the year held nothing better. Give the cause only if you know it. Also tell the person to run capture once a month (`python3 -I scripts/capture.py`), so that next year's story has the whole year.
+
 ## Reads: what one picture tells
 Under each chart the page shows the fact, then your conclusion. **Cover the picture and the fact: does your sentence still tell something about how this person works? If not, write it again.** Never repeat the fact. Charts that show nearly the same (`hours` and `weekhours`, `months` and `made`, `endings` and `ends`) must say different things. A key you leave out gets a plain sentence from the page. On a shared page `sun`, `hours`, `walks` and `calendar` are always the page's own.
 
