@@ -1,0 +1,216 @@
+"""Sharing (T-9 to T-12), on invented data. Usage: python3 test_share.py"""
+import copy, glob, http.client, json, os, re, shutil, sys, tempfile, threading
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.environ["YEAR_WITH_AI_DATA"] = tempfile.mkdtemp()
+sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "scripts")]
+sys.dont_write_bytecode = True
+from make_sample import KEY, MARKERS, make
+import journey, serve, share
+
+Y = f"{DATA}/2026"
+ASK = dict(stumbles=True, leave_out=[], title="My road", facts=["days_on", "longest_walk", "chats"])
+
+def save(name, value):
+    with open(f"{Y}/{name}", "w", encoding="utf-8") as f:
+        json.dump(value, f, indent=1)
+
+def files():
+    return sorted(os.path.relpath(os.path.join(d, f), f"{Y}/share") for d, _, fs in os.walk(f"{Y}/share") for f in fs)
+
+def shared(name=None):
+    paths = [f"{Y}/share/public/{name}"] if name else [f"{Y}/share/public/{n}" for n in ("data.json", "story.json")]
+    return "".join(open(p, encoding="utf-8").read() for p in paths)
+
+def refused(story, ask=ASK):
+    save("story.json", story)
+    try:
+        share.share(2026, ask)
+    except share.Refused as e:
+        assert not os.path.exists(f"{Y}/share"), "something was written"
+        assert not glob.glob(f"{Y}/.share-*")
+        return e
+    raise AssertionError("accepted: " + json.dumps(story)[:200] + json.dumps(ask))
+
+def made(story, ask=ASK):
+    save("story.json", story)
+    out = share.share(2026, ask); assert not glob.glob(f"{Y}/.share-*")
+    return out
+
+def words(sample):
+    def change(path, value):
+        s = copy.deepcopy(sample); at = s
+        for k in path[:-1]:
+            at = at[k]
+        at[path[-1]] = value
+        return s
+    return change
+
+def main():
+    make(DATA, "full", "MCHB")      # four projects: client-zebra, garden, kite, lantern
+    facts = journey.journey(2026); save("journey.json", dict(facts, secret_extra=MARKERS[0]))
+    with open(os.path.join(HERE, "sample_story.json"), encoding="utf-8") as f:
+        sample = json.load(f)
+    change = words(sample)
+
+    # R-32: no answer about stumbles, nothing is made
+    for answer in (None, "yes", 1, 0):
+        refused(sample, dict(ASK, stumbles=answer))
+    refused(sample, {k: v for k, v in ASK.items() if k != "stumbles"})
+    for bad in (["../s1"], ["s1/.."], ["nope"], "s1", [1]):
+        refused(sample, dict(ASK, leave_out=bad))
+    for bad in (None, ["days_on"], ["days_on"] * 3, ["days_on", "chats", "tools"], [[1], 2, 3]):
+        refused(sample, dict(ASK, facts=bad))
+
+    # attacks in the words: nothing is written, the item and line are named, the secret is not repeated
+    attacks = [
+        (["goals", 0, "title"], KEY, "a login key"),
+        (["goals", 0, "title"], "password = hunter2hunter2", "a login key"),
+        (["turns", 1, "text"], "The client-zebra site went live.", "a project name"),
+        (["turns", 1, "text"], "The C-l-i-e-n-t Z-E-B-R-A site went live.", "a project name"),
+        (["glimmers", 0, "text"], "Work on ClientZebra went well.", "a project name"),
+        (["glimmers", 0, "text"], "Work on the Lan tern went well.", "a project name"),
+        (["glimmers", 0, "title"], "G\u00e4rden", "a project name"),
+        (["headline"], "<script>alert(1)</script>", "HTML"),
+        (["headline"], "Write to " + MARKERS[1], "an e-mail address"),
+        (["lessons", 0, "text"], "See https://zebra.example/x", "a web address"),
+        (["lessons", 0, "text"], "See zebra.com today.", "a web address"),
+        (["questions", 0], "Why is /Users/zoe/work open?", "a path or file name"),
+        (["carry", 0], "Read secrets.env first.", "a path or file name"),
+        (["carry", 0], "The box is 10.0.12.7 now.", "an IP address"),
+        (["months", 0, "text"], "Call +84 912 345 678.", "a phone or other long number"),
+        (["headline"], "A\u200bB", "a control or hidden character"),
+        (["headline"], "A\nB", "a control or hidden character"),
+        (["headline"], "word " * 60, "words that are too long"),
+        (["stumbles", 0, "lesson"], KEY, "a login key"),
+        (["conclusion", "good"], dict(title="Proof", text="Good.", chart=dict(kind="count", value=3, unit="client zebra")), "a project name"),
+        (["goals", 0, "id"], "client-zebra", "a project name"),
+    ]
+    for path, value, what in attacks:
+        try:
+            e = refused(change(path, value))
+        except AssertionError:
+            raise AssertionError((path, value))
+        assert what in [h["what"] for h in e.hits], (path, value, e.hits)
+        said = str(e) + json.dumps(e.hits)
+        assert not any(m.lower() in said.lower() for m in MARKERS + ([value] if isinstance(value, str) else [])), said
+        if path[-1] != "id" and isinstance(value, str):
+            line = e.hits[0]["line"]
+            assert line and json.dumps(value) in open(f"{Y}/story.json").read().splitlines()[line - 1], (path, line)
+    e = refused(sample, dict(ASK, title="client zebra"))
+    assert e.hits == [dict(item="title", line=None, what="a project name")], e.hits
+    refused(change(["goals", 0, "chart"], dict(kind="count", value="9", unit="x")))
+
+    # T-9, R-33: only allowed parts; markers in the private files are not in the page
+    story = change(["private_warning"], "Replace the key " + KEY)
+    story["extra"] = MARKERS[0]; story["goals"][0]["note"] = MARKERS[1]
+    story["glimmers"][0]["chart"] = dict(kind="share", value=17, of=100, unit="messages", file=MARKERS[0])
+    out = made(story)
+    for m in MARKERS + ["claude-code", "codex", "secret_extra"]:
+        assert m not in shared(), m
+    d = json.loads(shared("data.json"))
+    assert d["shared"] is True and d["covered"]["tools"] == [] and set(d["road"]["busiest"]) == {"date"}
+    for part in ("days", "weeks"):
+        assert all(len(x) == 2 and type(x[1]) is int and 0 <= x[1] <= 5 for x in d[part]) and len(d[part]) == len(facts[part])
+    assert d["cover"] == dict(title="My road", facts=[dict(key="days_on", value=facts["road"]["days_on"]),
+        dict(key="longest_walk", value=facts["road"]["longest_walk"]["days"]), dict(key="chats", value=facts["chats"])])
+    assert out["see"]["story"]["private_warning"] is None and any(x["item"] == "private warning" for x in out["left_out"])
+    assert len(out["see"]["story"]["stumbles"]) == 4 and out["hits"] == []
+
+    # the folder is one that can be built
+    names = files()
+    assert "public/index.html" in names and "src/index.js" in names and "src/look.json" not in names
+    assert len(names) <= 500 and sum(os.path.getsize(f"{Y}/share/{n}") for n in names) <= 5 * 1024 * 1024
+    assert all(os.path.getsize(f"{Y}/share/{n}") for n in names)
+    assert not any("__pycache__" in n or any(p.startswith(".") for p in n.split("/")) for n in names)
+    for n in names:
+        if n.endswith((".html", ".js", ".css")):
+            text = open(f"{Y}/share/{n}", encoding="utf-8").read()
+            assert not re.search(r"""(src|href)=["'](/|https?:)|url\(\s*["']?(/|https?:)|(from|import|fetch\()\s*\(?["'](/|https?:)""", text), n
+            for target in re.findall(r"""^import .*?from\s+["']\./([^"']+)["']""", text, re.M):
+                assert "public/" + target in names, target
+
+    # a failed run leaves the page that was there
+    before = shared()
+    save("story.json", change(["headline"], KEY))
+    try:
+        share.share(2026, ASK); raise AssertionError("accepted")
+    except share.Refused:
+        assert shared() == before
+    shutil.rmtree(f"{Y}/share")
+
+    # T-11: stumbles off, or one left out, are missing from the files
+    out = made(sample, dict(ASK, stumbles=False))
+    text = shared("story.json"); s = json.loads(text)
+    for x in sample["stumbles"]:
+        for k in ("title", "text", "lesson"):
+            assert x[k].rstrip(".").lower() not in text.lower(), x[k]
+    assert s["stumbles"] == [] and "stumbles" not in s["findings"] and "gap" not in s["conclusion"]
+    assert "what done means" not in text.lower()
+    assert [g["id"] for g in s["goals"]] == ["o2", "o3"] and "l4" in [x["id"] for x in s["lessons"]]
+    gone = {x["item"] for x in out["left_out"]}
+    assert {"stumbles s1", "stumbles s4", "conclusion gap", "findings stumbles", "goals o1", "lessons l1", "conclusion next"} <= gone, gone
+    out = made(sample, dict(ASK, leave_out=["s2", "g1"]))
+    text = shared("story.json"); s = json.loads(text)
+    assert [x["id"] for x in s["stumbles"]] == ["s1", "s3", "s4"] and "what done means" not in text
+    assert "asked for a test before moving on" not in text and "glimmers" not in s["findings"]
+    out = made(sample, dict(ASK, leave_out=["t1"]))
+    assert "The long rebuild" not in shared() and len(json.loads(shared("story.json"))["stumbles"]) == 4
+
+    # T-12: who may start a share
+    shutil.rmtree(f"{Y}/share"); save("story.json", sample)
+    server = serve.make_server(2026, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_port; host = f"127.0.0.1:{port}"
+
+    def call(method, path, body=None, headers={}, length=None):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        c.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
+        h = dict({"Host": host}, **headers)
+        if body is not None:
+            h.setdefault("Content-Length", str(len(body) if length is None else length))
+        for k, v in h.items():
+            if v is not None:
+                c.putheader(k, v)
+        c.endheaders(body)
+        r = c.getresponse(); data = r.read(); c.close()
+        return r.status, data
+
+    token = json.loads(call("GET", "/token.json")[1])["token"]
+    assert call("GET", "/token.json", headers={"Host": "evil.example"})[0] == 403
+    assert call("GET", "/data.json", headers={"Host": "evil.example"})[0] == 403
+    good = {"Origin": f"http://{host}", "Content-Type": "application/json", "X-Share-Token": token}
+    body = json.dumps(ASK).encode()
+    for change_, status in ((dict(Host="evil.example"), 403), (dict(Host=None), 403), (dict(Origin="http://evil.example"), 403),
+                            (dict(Origin="null"), 403), (dict(Origin=None), 403), (dict(Origin=f"http://localhost:{port}"), 403),
+                            ({"X-Share-Token": None}, 403), ({"X-Share-Token": "x" * 43}, 403), ({"Content-Type": "text/plain"}, 415),
+                            ({"Content-Length": "-1"}, 411)):
+        got = call("POST", "/share", body, dict(good, **change_))[0]
+        assert got == status, (change_, got)
+    assert call("POST", "/share", b"", good, length=5 * 1024 * 1024 + 1)[0] == 413
+    assert call("POST", "/share", b"[" * 100000, good)[0] in (400, 422)
+    assert call("POST", "/share", b"not json", good)[0] == 400
+    assert call("POST", "/other", body, good)[0] == 404
+    assert call("POST", "/share", json.dumps(dict(ASK, stumbles=None)).encode(), good)[0] == 422
+    assert not os.path.exists(f"{Y}/share")
+    status, data = call("POST", "/share", json.dumps(dict(ASK, folder="/tmp/elsewhere", path="../x")).encode(), good)
+    answer = json.loads(data)
+    assert status == 200 and answer["ok"] and answer["folder"] == f"{Y}/share" and set(answer["see"]) == {"data", "story"}, data[:300]
+    server.shutdown(); server.server_close()
+
+    # other kinds of history; one walked day gives away no count
+    for kind in ("short", "nocode"):
+        shutil.rmtree(DATA); make(DATA, kind); save("journey.json", journey.journey(2026)); made(sample)
+    one = journey.journey(2026); one["road"]["days_on"] = 1
+    for m in one["months"]:
+        m["active_days"] = 1
+    d = share.shared_facts(one)
+    assert d["messages"] == d["chats"] == 0 and not any(d["hours"]) and not any(m["messages"] for m in d["months"])
+    one["week_hours"] = [[7] * 24] * 7
+    assert share.shared_facts(one)["week_hours"] == [[5] * 24] * 7
+    print("share: all checks passed")
+
+if __name__ == "__main__":
+    try:
+        main()
+    finally:
+        shutil.rmtree(DATA, ignore_errors=True)
