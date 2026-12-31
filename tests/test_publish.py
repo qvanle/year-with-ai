@@ -1,5 +1,5 @@
 """Publishing, against a pretend RotexAI on loopback, on invented data. Usage: python3 test_publish.py"""
-import base64, contextlib, glob, http.client, io, json, os, shutil, sys, tempfile, threading, time, urllib.error, urllib.request
+import base64, contextlib, glob, http.client, io, json, os, shutil, signal, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ["YEAR_WITH_AI_DATA"] = tempfile.mkdtemp()
@@ -46,9 +46,16 @@ def call(method, path, body=None, headers={}, host=None):
     SAID.append(data)
     return r.status, data
 
+RUN = [""]                                  # what the page keeps from its press
+
 def post(path, value=None):
-    status, data = call("POST", "/publish/" + path, json.dumps(value or {}).encode(), GOOD)
-    return status, json.loads(data)
+    if path == "start" and value and "mark" not in value:           # as the page sends what it got from "Prepare"
+        value = dict(value, mark=serve.mark_of(serve.one_file(f"{Y}/share/public"))) if os.path.isdir(f"{Y}/share") else value
+    status, data = call("POST", "/publish/" + path, json.dumps(dict({"run": RUN[0]}, **(value or {}))).encode(), GOOD)
+    answer = json.loads(data)
+    if answer.get("run"):
+        RUN[0] = answer["run"]
+    return status, answer
 
 def until(test, what="", seconds=20):
     end = time.time() + seconds
@@ -59,7 +66,7 @@ def until(test, what="", seconds=20):
         time.sleep(0.02)
     raise AssertionError(f"timed out: {what}: {view}")
 
-def run(yes=("project", "access", "publish", "cover"), project=None, start=START):
+def run(yes=("account", "project", "shared", "access", "publish", "cover"), project=None, start=START):
     """Press the button, answer the questions, and give the last view with the questions asked."""
     status, view = post("start", start)
     assert status == 200 and view["ok"], view
@@ -69,9 +76,19 @@ def run(yes=("project", "access", "publish", "cover"), project=None, start=START
         if view["state"] != "running":
             worker.thread.join(10)
             return view, asked
-        q = view["question"]; asked.append(q)
-        yes_ = q["kind"] in yes
+        q = view["question"]; asked += [q] if q["kind"] != "account" else []
+        yes_ = q["kind"] in yes or q["kind"] == "account"
         post("answer", dict(id=q["id"], yes=yes_, project=project))
+
+def asked_of(kind=None):
+    """The next question after the account one, which is answered yes."""
+    while True:
+        q = until(lambda v: "question" in v, kind or "a question")["question"]
+        if q["kind"] != "account":
+            assert kind in (None, q["kind"]), q
+            return q
+        post("answer", dict(id=q["id"], yes=True))
+        until(lambda v: v.get("question", {}).get("id") != q["id"])
 
 def fresh(**mode):
     rotexai.reset(mode)
@@ -105,10 +122,10 @@ def first_and_second():
                                  kind="year-with-ai", image_base64=PNG, image_type="image/png")
     assert rotexai.calls == ["catalog_list_projects", "catalog_create_project", "catalog_create_object", "runtime_workspace_open",
         "runtime_workspace_write", "runtime_git_commit", "runtime_git_tag", "catalog_set_access", "catalog_publish_app",
-        "catalog_set_app_cover"], rotexai.calls
+        "catalog_set_app_cover", "catalog_list_members"], rotexai.calls
     assert [a["action"] for a in rotexai.answers] == ["accept", "accept"] and len(rotexai.revoked) == 1
     assert kept() == dict(rotexai=rotexai.address, client_id=kept()["client_id"], project_id=rotexai.projects[0]["project_id"],
-                          object_id=app["id"], url=view["url"], tag="v1.0.0", approved=True,
+                          object_id=app["id"], url=view["url"], tag="v1.0.0", approved=True, name="My road", account=kept()["account"],
                           cover=publish.cover_mark(START))
     assert post("status")[1]["published"] == view["url"]
 
@@ -153,9 +170,10 @@ def first_and_second():
     fresh(open=True)                                        # stopped at that question: the page is up all the same
     post("start", START)
     for kind in ("access", "publish"):
-        q = until(lambda v: v.get("question", {}).get("kind") == kind)["question"]
+        q = asked_of(kind)
         post("answer", dict(id=q["id"], yes=True))
-    q = until(lambda v: v.get("question", {}).get("kind") == "cover")["question"]
+        until(lambda v: v.get("question", {}).get("id") != q["id"])
+    q = asked_of("cover")
     assert q["message"].startswith("Change the cover of My road?")
     post("cancel"); worker.thread.join(10)
     view = post("status")[1]
@@ -205,7 +223,7 @@ def refusals():
     assert rotexai.objects == []
     fresh(full=True, theirs=theirs)                         # a project that was not offered is not taken
     post("start", START)
-    q = until(lambda v: "question" in v)["question"]
+    q = asked_of("project")
     post("answer", dict(id=q["id"], yes=True, project="other"))
     assert post("status")[1]["question"]["id"] == q["id"]
     post("answer", dict(id=q["id"] + 7, yes=True, project="mine1"))     # nor an answer to another question
@@ -248,13 +266,15 @@ def refusals():
     worker.answer_wait = 0.5                                # we give up first, a little before RotexAI does
     fresh(patience=1)                                       # nobody answers: nothing is said for them
     post("start", START)
+    q = until(lambda v: "question" in v)["question"]
+    post("answer", dict(id=q["id"], yes=True))              # the account
     view = until(lambda v: v["state"] == "failed")
     assert view["code"] == "no_answer" and rotexai.answers == [], view
     worker.thread.join(10)
     worker.answer_wait = 3
     fresh(patience=4)
     post("start", START)
-    q = until(lambda v: "question" in v)["question"]
+    q = asked_of("access")
     post("answer", dict(id=q["id"], yes=True))
     view = until(lambda v: v["state"] == "failed")
     assert view["code"] == "pending" and view["link"] == rotexai.base + "/portal/publish/1", view
@@ -300,7 +320,7 @@ def signing_in():
 
     fresh()
     post("start", START)
-    until(lambda v: "question" in v)
+    asked_of("access")
     post("cancel"); worker.thread.join(10)
     assert post("status")[1]["code"] == "cancelled" and rotexai.objects[0]["live"] is None
     assert rotexai.answers == [{"action": "decline"}] and len(rotexai.revoked) == 1
@@ -334,7 +354,7 @@ def hostile():
         return status, value
     rotexai.token = token
     post("start", START)
-    q = until(lambda v: "question" in v)["question"]
+    q = asked_of("access")
     assert q["message"] == words.split(" TOKEN")[0] + " ...", q     # as text for the page, without the token
     post("cancel"); worker.thread.join(10)
     rotexai.token = real
@@ -353,8 +373,146 @@ def hostile():
     assert publish.portal_of("https://mcp.rotexai.com/mcp") == "https://portal.rotexai.com"
     assert publish.portal_of("https://try-mcp.rotexai.com/mcp") == "https://try-portal.rotexai.com"
     away = publish.Publisher(2026, 1, "https://evil.example/mcp")
-    away.start("page", START); away.thread.join(10)
+    away.start("page", START, "r"); away.thread.join(10)
     assert away.status()["code"] == "bad_address"
+
+def who_reads():
+    """1: what the page says of who can read comes from RotexAI's answer, or it says nothing."""
+    for mode, want in ((dict(), dict(who="me")), (dict(team=2), dict(who="members", count=3)), (dict(open=True), dict(who="signed_in")),
+                       (dict(visibility="public"), dict(who="public")), (dict(visibility=None), None), (dict(build_ends="live"), None),
+                       (dict(visibility=None, open=True), dict(who="outside"))):
+        fresh(**mode)
+        assert done()[0].get("readers") == want, (mode, worker.status())
+    words = open(os.path.join(HERE, "..", "assets", "report", "words.js"), encoding="utf-8").read()
+    assert "Only you will be able" not in words and "So far it is not open" not in words
+
+def whose_project():
+    """2: a project called Year with AI is used without asking only when it is this account's alone."""
+    for theirs in (dict(others=1), dict(kind="member"), dict(invites=1)):
+        fresh(theirs=[dict(project_id="boss", name="Year with AI", coding_agents_may_write=True, **theirs)])
+        view, asked = run(project="")
+        assert view["state"] == "done" and asked[0]["kind"] == "shared", (view, asked)
+        assert [c["id"] for c in asked[0]["choices"]] == ["boss", ""] and kept()["project_id"] != "boss"
+        fresh(theirs=rotexai.mode["theirs"])
+        failed("declined", yes=())
+        assert rotexai.objects == []
+        fresh(theirs=rotexai.mode["theirs"])
+        view, asked = run(project="boss")
+        assert kept()["project_id"] == "boss"
+        assert "shared" not in [q["kind"] for q in run()[1]]              # chosen once, for this account
+        rotexai.mode["account"] = "other@example.test"
+        assert run(yes=())[1][0]["kind"] == "shared"                      # not for another one
+    fresh(theirs=[dict(project_id="own", name="Year with AI", coding_agents_may_write=True)])
+    assert done()[1] == ["access", "publish"] and kept()["project_id"] == "own"
+
+def what_was_seen():
+    """3: what is sent is what was previewed."""
+    seen = serve.mark_of(serve.one_file(f"{Y}/share/public"))
+    ask = dict(stumbles=True, leave_out=[], title="My road", facts=["days_on", "longest_walk", "chats"])
+    share.share(2026, dict(ask, stumbles=False))            # prepared again in another tab
+    fresh()
+    assert post("start", dict(START, mark=seen))[1]["error"] == "changed"
+    assert post("start", dict(START, mark=""))[1]["error"] == "changed" and rotexai.registered == 0
+    fresh(status=503); failed("offline")
+    share.share(2026, ask)                                  # and after a failure, "try again" looks too
+    rotexai.mode.clear()
+    status, view = post("start", dict(again=True))
+    assert status == 409 and view["error"] == "changed" and rotexai.calls == [], view
+    sent = call("POST", "/share", json.dumps(ask).encode(), GOOD)[1]
+    assert json.loads(sent)["mark"] == serve.mark_of(serve.one_file(f"{Y}/share/public"))
+
+def ending():
+    """4: the sign-in ends with the program, and Stop ends an answer that never ends."""
+    for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+        if not hasattr(signal, name):
+            continue
+        fresh(nobody=False)
+        env = dict(os.environ, BROWSER="/usr/bin/true %s", PYTHONDONTWRITEBYTECODE="1")
+        p = subprocess.Popen([sys.executable, "-u", os.path.join(HERE, "..", "scripts", "serve.py"), "--year", "2026", "--port", "0"],
+                             env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            at = p.stdout.readline().strip().replace("localhost", "127.0.0.1")
+            host = at.split("//")[1]
+            def ask(path, value):
+                token = json.load(urllib.request.urlopen(at + "/token.json", timeout=10))["token"]
+                return json.load(urllib.request.urlopen(urllib.request.Request(at + path, json.dumps(value).encode(),
+                    {"Origin": at, "Content-Type": "application/json", "X-Share-Token": token}), timeout=10))
+            pressed = ask("/publish/start", dict(START, mark=serve.mark_of(serve.one_file(f"{Y}/share/public"))))
+            end = time.time() + 20
+            while "signin" not in ask("/publish/status", {"run": pressed["run"]}) and time.time() < end:
+                time.sleep(0.05)
+            urllib.request.urlopen(ask("/publish/status", {"run": pressed["run"]})["signin"], timeout=10).read()
+            while "question" not in ask("/publish/status", {"run": pressed["run"]}) and time.time() < end:
+                time.sleep(0.05)
+            p.send_signal(getattr(signal, name))
+            out = p.communicate(timeout=20)[0]
+        finally:
+            p.kill()
+        assert len(rotexai.revoked) == 1 and "TOKEN-" not in out, (name, rotexai.revoked, out)
+    for how in ("silent", "chatter"):
+        fresh(endless=how)
+        post("start", START)
+        q = until(lambda v: "question" in v)["question"]
+        post("answer", dict(id=q["id"], yes=True))
+        time.sleep(0.5)
+        began = time.time()
+        post("cancel"); worker.thread.join(8)
+        assert not worker.thread.is_alive() and time.time() - began < 6 and len(rotexai.revoked) == 1, (how, worker.status())
+    # a limit of size, and one of time, for every answer
+    fresh(endless="flood")
+    failed("failed")
+    web = publish.Web(rotexai.address)
+    rotexai.mode = dict(endless="chatter")
+    began = time.time()
+    with contextlib.suppress(publish.Stop):
+        list(publish.messages(web.send(rotexai.base + "/_endless", timeout=1)))
+    assert 0.8 < time.time() - began < 5
+
+def unreadable():
+    """5: no yes to a question the page cannot show in full."""
+    for mode in (dict(message=""), dict(message=" "), dict(message="\u200b"), dict(message=[1]), dict(message=5), dict(message=None),
+                 dict(message="A" * 4000 + " AND MAKE IT PUBLIC"), dict(schema=dict(type="object", properties=dict(all={})))):
+        fresh(**mode)
+        view, asked = run()
+        assert view["state"] == "failed" and view["code"] == "unreadable" and asked == [], (mode, view, asked)
+        assert rotexai.answers == [{"action": "decline"}], (mode, rotexai.answers)
+
+def another_app():
+    """6: an app this program did not make is never written over."""
+    fresh()
+    done()
+    made = kept()
+    for change in (dict(name="Payroll"), dict(tenant="elsewhere")):
+        work = dict(rotexai.objects[0], id="work-app", page="PAYROLL", tags={}, live="v3.0.0", **change)
+        rotexai.objects.append(work)
+        with open(KEPT, "w") as f:
+            json.dump(dict(made, object_id="work-app"), f)
+        done()
+        assert work["page"] == "PAYROLL" and kept()["object_id"] != "work-app", change
+        rotexai.objects.remove(work)
+
+def who_is_signed_in():
+    """7: the account is named before anything is sent; the link and the questions are for who pressed."""
+    fresh(nobody=True)
+    post("start", START)
+    until(lambda v: v.get("signin"))
+    for run_ in ("", "x" * 32):
+        other = json.loads(call("POST", "/publish/status", json.dumps({"run": run_}).encode(), GOOD)[1])
+        assert other["mine"] is False and "signin" not in other and "question" not in other, other
+    again = json.loads(call("POST", "/publish/start", json.dumps(dict(START, mark=serve.mark_of(serve.one_file(f"{Y}/share/public")))).encode(), GOOD)[1])
+    assert "run" not in again and "signin" not in again
+    post("cancel"); worker.thread.join(10)
+    fresh()
+    post("start", START)
+    q = until(lambda v: "question" in v)["question"]
+    assert q["kind"] == "account" and q["account"] == "pp@example.test" and rotexai.calls == []
+    call("POST", "/publish/answer", json.dumps(dict(id=q["id"], yes=True)).encode(), GOOD)       # a stranger's yes
+    assert post("status")[1]["question"]["id"] == q["id"] and rotexai.calls == []
+    post("answer", dict(id=q["id"], yes=False))
+    view = until(lambda v: v["state"] == "failed")
+    worker.thread.join(10)
+    assert view["code"] == "declined" and rotexai.calls == [] and rotexai.objects == []
+    assert "pp@example.test" not in open(KEPT).read()
 
 def main():
     global server, worker, HOST, GOOD
@@ -375,7 +533,8 @@ def main():
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-            for part in (first_and_second, refusals, signing_in, other_websites, hostile):
+            for part in (first_and_second, refusals, signing_in, other_websites, hostile, who_reads, whose_project, what_was_seen,
+                         ending, unreadable, another_app, who_is_signed_in):
                 part()
     finally:
         sys.stdout.write(out.getvalue())

@@ -1,9 +1,9 @@
 """Show the report in your browser, on this computer only. Usage: python3 serve.py --year 2027 [--port 9325]"""
-import argparse, base64, hmac, html, io, json, os, re, secrets, sys
+import argparse, base64, hashlib, hmac, html, io, json, os, re, secrets, signal, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA
-from share import LOCK, Refused, inside, share
+from share import LOCK, Refused, inside, prepare
 import publish
 
 MAX_BODY = 5 * 1024 * 1024
@@ -68,7 +68,13 @@ def cover_of(ask):
     if not picture.startswith(b"\x89PNG") or len(picture) > 2 * 1024 * 1024:
         return None
     line = lambda text, most: " ".join(text.split())[:most]
-    return dict(name=line(name, 80), facts=[line(f, 40) for f in facts], image=image, drawn=drawn, lang="vi" if ask.get("lang") == "vi" else "en")
+    mark = ask.get("mark")
+    return dict(name=line(name, 80), facts=[line(f, 40) for f in facts], image=image, drawn=drawn, lang="vi" if ask.get("lang") == "vi" else "en",
+                mark=mark if isinstance(mark, str) else "")
+
+def mark_of(page):
+    """The fingerprint of the prepared page: its words, its numbers and what the cover is drawn from are all in it."""
+    return hashlib.sha256(page).hexdigest()
 
 def make_server(year, port):
     files = {"/data.json": f"{DATA}/{year}/journey.json"}
@@ -148,34 +154,44 @@ def make_server(year, port):
                 return self.answer(400, {"ok": False, "error": "That is not JSON.", "hits": []})
             try:
                 if self.path == "/share":
-                    return self.answer(200, share(year, ask))
+                    with LOCK:                              # no other share between the page and its fingerprint
+                        out = prepare(year, ask)
+                        try:
+                            out["mark"] = mark_of(one_file(os.path.join(made, "public")))
+                        except (OSError, ValueError):
+                            out["mark"] = ""                # then publishing says the page is not ready
+                    return self.answer(200, out)
                 self.answer(*self.publishing(ask if isinstance(ask, dict) else {}))
             except Refused as e:
                 self.answer(422, {"ok": False, "error": str(e), "hits": e.hits})
             except Exception:                               # never send a trace or a path to the page
                 self.answer(500, {"ok": False, "error": "The page could not be made.", "hits": []})
         def publishing(self, ask):
-            """(status, answer) of a /publish route. The page sent is the one share.py made last."""
+            """(status, answer) of a /publish route. What is sent is exactly the page the person previewed: its
+            fingerprint comes back with the press, and the bytes are fixed here."""
+            run = ask.get("run") if isinstance(ask.get("run"), str) else ""
             if self.path == "/publish/start":
-                if ask.get("again") is True:
-                    publisher.start(None, None)
-                else:
-                    inputs = cover_of(ask)
-                    if not inputs:
-                        return 422, {"ok": False, "error": "no_cover"}
-                    try:
-                        with LOCK:
-                            if not inside(made):
-                                raise OSError(made)
-                            page = one_file(os.path.join(made, "public")).decode()
-                    except (OSError, ValueError):
-                        return 409, {"ok": False, "error": "no_page"}
-                    publisher.start(page, inputs)
+                again = ask.get("again") is True
+                inputs = None if again else cover_of(ask)
+                if not again and not inputs:
+                    return 422, {"ok": False, "error": "no_cover"}
+                try:
+                    with LOCK:
+                        if not inside(made):
+                            raise OSError(made)
+                        page = one_file(os.path.join(made, "public"))
+                except (OSError, ValueError):
+                    return 409, {"ok": False, "error": "no_page"}
+                if mark_of(page) != (publisher.last_mark() if again else inputs["mark"]):
+                    return 409, {"ok": False, "error": "changed"}
+                new = secrets.token_urlsafe(24)
+                if publisher.start(None if again else page.decode(), inputs, new):
+                    return 200, dict(publisher.status(new), ok=True, run=new)
             elif self.path == "/publish/answer":
-                publisher.answer(ask.get("id"), ask.get("yes") is True, ask.get("project"))
+                publisher.answer(ask.get("id"), ask.get("yes") is True, ask.get("project"), run)
             elif self.path == "/publish/cancel":
                 publisher.cancel()
-            return 200, dict(publisher.status(), ok=True)
+            return 200, dict(publisher.status(run), ok=True)
         def end_headers(self):
             self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff"); self.send_header("Referrer-Policy", "no-referrer")
             # Only our own page may frame the preview. blob: is for the cover picture, drawn in the page.
@@ -195,10 +211,18 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True); ap.add_argument("--port", type=int, default=9325)
     o = ap.parse_args(); server = make_server(o.year, o.port)
     print(f"http://localhost:{server.server_port}", flush=True)
+    def end(*a):
+        raise KeyboardInterrupt
+    # Closing the terminal or stopping the program must still end the sign-in it holds.
+    ways = [getattr(signal, n) for n in ("SIGINT", "SIGTERM", "SIGHUP") if hasattr(signal, n)]
+    for way in ways:
+        signal.signal(way, end)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        server.publisher.cancel()                           # ends the sign-in it holds
+        for way in ways:                                    # a second signal does not cut the ending short
+            signal.signal(way, signal.SIG_IGN)
+        server.publisher.cancel()
         if server.publisher.thread:
             server.publisher.thread.join(10)
 

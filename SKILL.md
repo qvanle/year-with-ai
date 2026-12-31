@@ -58,9 +58,9 @@ The page has a **Share** button. Only the person presses it. Never press it, or 
 4. **Look again:** sentences that may still tell a stumble, with Leave out or Keep. Names that may be private. If the person chooses "Change it", or a word is refused, change `story.json` yourself, tell the person what you changed, and ask them to prepare again.
 5. **Ready:** a preview in day or night, the cover picture, and **Publish on RotexAI** (in Vietnamese **Đăng lên RotexAI**). Nothing is on the internet before that press.
 
-**What publishing does.** A RotexAI tab opens for the person to sign in, or make a free account, and allow "Year with AI on this computer". The dialog shows each step, and RotexAI's own questions word for word, with yes and no. The finished page and its cover go to their own account. At first only they can open it. To let people who sign in read it, they press **Open RotexAI** and choose that there themselves; the link works for others only after that. Publishing again updates the same page. The sign-in is kept in memory only and ends with the publishing. When it does not work, the dialog says why and what to do; trying again goes on where it stopped.
+**What publishing does.** A RotexAI tab opens for the person to sign in, or make a free account, and allow "Year with AI on this computer". The dialog shows each step, and RotexAI's own questions word for word, with yes and no. The finished page and its cover go to their own account. Before anything is sent the dialog names the account. A new page is not open to people outside its project; who can read is said from RotexAI's own answer. To let people who sign in read it, they press **Open RotexAI** and choose that there themselves; a new page's link works for others only after that. Publishing again updates the same page. The sign-in is kept in memory only and ends with the publishing. When it does not work, the dialog says why and what to do; trying again goes on where it stopped.
 
-End with this line to the person: you can put your page online with Share, then Publish on RotexAI; at first only you can open it.
+End with this line to the person: you can put your page online with Share, then Publish on RotexAI; you choose there who can read it.
 
 ## 5. Little history, no code, or one tool
 

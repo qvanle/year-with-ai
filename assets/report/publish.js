@@ -8,10 +8,17 @@ const P = T.publish
 const STEPS = ['signin', 'place', 'sending', 'building', 'ready']
 const SAID = ['plan_limit', 'no_place', 'build_hours', 'build_failed', 'failed']    // RotexAI's own words add something
 
+// Made by the program at this page's press: without it the program tells no sign-in link and takes no answer.
+const RUN = 'year-with-ai-run'
+let run = ''
+try { run = sessionStorage.getItem(RUN) || '' } catch {}
+
 async function ask(path, body = {}) {
   const { token } = await (await fetch('token.json')).json()
-  const r = await fetch('publish/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Share-Token': token }, body: JSON.stringify(body) })
-  return r.json()
+  const r = await fetch('publish/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Share-Token': token }, body: JSON.stringify({ ...body, run }) })
+  const got = await r.json()
+  if (got.run) { run = got.run; try { sessionStorage.setItem(RUN, run) } catch {} }
+  return got
 }
 
 // `ui` is the dialog of share.js: {el, button, show, dialog, body}.
@@ -44,6 +51,7 @@ export function publishing({ el, button, show, dialog, body }) {
 
   function done(v) {
     const link = el('input', { type: 'text', readonly: true, value: v.url, id: 'share-link', onfocus: () => link.select() })
+    const who = v.readers?.who, open = who === 'signed_in' || who === 'public' || who === 'outside'     // as RotexAI told it
     const said = el('span', { role: 'status' })
     const copy = button(P.copy, async () => {
       try { await navigator.clipboard.writeText(v.url); said.textContent = P.copied } catch { link.focus(); link.select() }
@@ -52,9 +60,11 @@ export function publishing({ el, button, show, dialog, body }) {
       v.unchanged && el('p', {}, P.same),
       v.cover === false && el('p', {}, P.noCover),
       v.cover === 'kept' && el('p', {}, P.keptCover),
-      el('p', {}, updating ? P.onlyYouStill : P.onlyYou),
+      v.cover === 'unreadable' && el('p', {}, P.unshownCover),
+      who && el('p', { class: 'share-readers' }, who === 'members' ? P.readers.members(v.readers.count) : P.readers[who]),
+      !open && el('p', {}, P.letThem),
       el('p', {}, out(v.open, P.open, 'go')),
-      el('label', { for: 'share-link' }, P.link), link,
+      el('label', { for: 'share-link' }, who === 'me' ? P.linkAfter : P.link), link,
       el('div', { class: 'share-row' }, copy, said),
     ], toStart, button(T.done, () => dialog.close()))
     if (going) play('ready')                                 // once, when the steps end here
@@ -64,16 +74,17 @@ export function publishing({ el, button, show, dialog, body }) {
   function question(q) {
     let buttons, more = null
     const reply = (yes, project) => { buttons.forEach(b => b.disabled = true); send('answer', { id: q.id, yes, project }) }
-    if (q.kind === 'project') {
+    if (q.kind === 'project' || q.kind === 'shared') {
       let picked = null
       const use = button(P.useIt, () => reply(true, picked), true)
       use.disabled = true
-      more = el('div', { class: 'share-row', role: 'radiogroup', 'aria-label': P.asks.project }, q.choices.map(c =>
-        el('label', { class: 'share-pick' }, el('input', { type: 'radio', name: 'share-project', value: c.id, onchange: () => { picked = c.id; use.disabled = false } }), c.name)))
+      more = el('div', { class: 'share-row', role: 'radiogroup', 'aria-label': P.asks[q.kind] }, q.choices.map(c =>
+        el('label', { class: 'share-pick' }, el('input', { type: 'radio', name: 'share-project', value: c.id, onchange: () => { picked = c.id; use.disabled = false } }), c.id ? c.name : P.newProject)))
       buttons = [use, button(T.no, () => reply(false))]
-    } else buttons = [button(T.yes, () => reply(true), true), button(T.no, () => reply(false))]
+    } else if (q.kind === 'account') buttons = [button(P.sendIt, () => reply(true), true), button(T.no, () => reply(false))]
+    else buttons = [button(T.yes, () => reply(true), true), button(T.no, () => reply(false))]
     return el('div', { class: 'share-ask', role: 'group', tabindex: -1, 'aria-labelledby': 'share-why' },
-      el('p', { id: 'share-why', class: 'share-label' }, P.asks[q.kind]),
+      el('p', { id: 'share-why', class: 'share-label' }, q.kind === 'account' ? P.asks.account(q.account) : P.asks[q.kind]),
       q.message && el('p', { class: 'share-said' }, q.message), more, el('div', { class: 'share-row' }, buttons))
   }
 
@@ -96,7 +107,7 @@ export function publishing({ el, button, show, dialog, body }) {
       return v.state === 'done' ? done(v) : failed(v)
     }
     going = true
-    const now = [v.question?.id, v.stopping].join()
+    const now = [v.question?.id, v.stopping, v.mine].join()
     if (now !== key || !marker?.isConnected) {
       key = now
       marker = el('ol', { class: 'share-steps' }, STEPS.map(s => el('li', { 'data-step': s }, P.steps[s])))
@@ -107,6 +118,7 @@ export function publishing({ el, button, show, dialog, body }) {
         el('p', { class: 'share-now share-hidden', role: 'status' }),
         el('div', { class: 'share-signin' }, el('p', {}, P.signin), el('p', {}, el('a', { target: '_blank', rel: 'noopener noreferrer' }, P.signinOpen))),
         box,
+        !v.mine && el('p', {}, P.elsewhere),
         el('p', { class: 'share-note' }, v.stopping ? P.stopping : P.away),
       ], null, stop)
       box?.focus()

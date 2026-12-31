@@ -156,7 +156,7 @@ Publishing is optional. The skill works fully without it, and you do not have to
 1. Press **Share**, then **Publish on RotexAI**.
 2. A RotexAI tab opens. Sign in, or make a free account, and allow "Year with AI on this computer".
 3. Back on your page you see each step. RotexAI's own questions are shown word for word, in English, and you answer yes or no.
-4. At first only you can open the page. To let people who sign in read it, press **Open RotexAI** and choose that there yourself. Then copy your link.
+4. Before anything is sent you see which account it goes to. A new page is not open to people outside its project, and the page tells you who can read it when RotexAI says so. To let people who sign in read it, press **Open RotexAI** and choose that there yourself. Then copy your link.
 
 Publishing again updates the same page at the same link.
 

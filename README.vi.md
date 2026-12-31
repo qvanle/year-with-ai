@@ -156,7 +156,7 @@ Trang có nhạc nền khe khẽ trên tiếng của nơi đó (gió, chim, dế
 1. Bấm **Chia sẻ**, rồi **Đăng lên RotexAI**.
 2. Một thẻ RotexAI mở ra. Đăng nhập, hoặc lập tài khoản miễn phí, rồi cho phép "Year with AI on this computer".
 3. Quay lại trang của bạn, bạn thấy từng bước. Câu RotexAI hỏi được hiện nguyên văn bằng tiếng Anh, bạn trả lời Có hoặc Không.
-4. Lúc đầu chỉ mình bạn mở được trang. Muốn ai đăng nhập cũng đọc được, hãy bấm **Mở RotexAI** và tự chọn ở đó. Rồi sao chép đường dẫn.
+4. Trước khi gửi bất cứ gì, bạn thấy nó được gửi vào tài khoản nào. Trang mới chưa mở cho người ngoài dự án của nó, và trang cho bạn biết ai đọc được khi RotexAI nói. Muốn ai đăng nhập cũng đọc được, hãy bấm **Mở RotexAI** và tự chọn ở đó. Rồi sao chép đường dẫn.
 
 Đăng lần nữa sẽ cập nhật đúng trang đó, đường dẫn giữ nguyên.
 

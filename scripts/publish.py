@@ -3,7 +3,7 @@ It signs in (OAuth for an app on this computer, PKCE), calls RotexAI's tools ove
 questions only with what the person pressed. The sign-in is kept in memory only: never in a file, a log, an address,
 an error text or an answer to the page. What was published is kept in YYYY/published.json, which holds no secret, so
 that the next time updates the same page. YEAR_WITH_AI_ROTEXAI names another RotexAI, for tests."""
-import base64, glob, hashlib, hmac, http.client, itertools, json, os, re, secrets, sys, tempfile, threading, time
+import base64, functools, glob, hashlib, hmac, http.client, itertools, json, os, re, secrets, socket, sys, tempfile, threading, time, unicodedata
 import urllib.error, urllib.parse, urllib.request, webbrowser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA
@@ -15,8 +15,8 @@ CLIENT = "Year with AI on this computer"
 PROJECT = "Year with AI"
 LOOPBACK = ("127.0.0.1", "localhost")
 COVER_TOOL = "catalog_set_app_cover"
-MAX_ANSWER, MAX_SAID = 8 * 1024 * 1024, 4000
-KEPT = ("rotexai", "client_id", "project_id", "object_id", "url", "tag", "approved", "maybe", "cover")
+MAX_ANSWER, MAX_SAID = 8 * 1024 * 1024, 4000            # the longest answer in bytes, the longest words for the page
+KEPT = ("rotexai", "client_id", "project_id", "object_id", "url", "tag", "approved", "maybe", "cover", "name", "account")
 ID = re.compile(r"[\w.-]{1,100}")
 open_browser = webbrowser.open                              # the tests put their own here
 
@@ -51,11 +51,58 @@ class SameHost(urllib.request.HTTPRedirectHandler):
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
+def cut(sock):
+    """Ends whatever another thread is reading from or writing to this socket."""
+    try:
+        socket.socket.shutdown(sock, socket.SHUT_RDWR)
+    except OSError:
+        pass
+
+def watched(kind, web):
+    """A connection that the program can cut."""
+    class Watched(kind):
+        def connect(self):
+            super().connect()
+            web.watch(self.sock)
+    return Watched
+
+class Plain(urllib.request.HTTPHandler):
+    def __init__(self, web):
+        super().__init__(); self.web = web
+    def http_open(self, request):
+        return self.do_open(watched(http.client.HTTPConnection, self.web), request)
+
+class Sealed(urllib.request.HTTPSHandler):
+    def __init__(self, web):
+        super().__init__(); self.web = web
+    def https_open(self, request):
+        return self.do_open(watched(http.client.HTTPSConnection, self.web), request)
+
 class Web:
     def __init__(self, home):
+        self.stopped, self.socks, self.lock, self.mine = False, [], threading.Lock(), threading.local()
         # Loopback addresses are for tests, and only when RotexAI itself is named there.
         self.local = urllib.parse.urlsplit(home).hostname in LOOPBACK
-        self.opener = urllib.request.build_opener(SameHost, *([urllib.request.ProxyHandler({})] if self.local else []))
+        self.opener = urllib.request.build_opener(SameHost, Plain(self), Sealed(self),
+                                                  *([urllib.request.ProxyHandler({})] if self.local else []))
+
+    def watch(self, sock):
+        with self.lock:
+            self.socks = [s for s in self.socks if s.fileno() != -1] + [sock]
+        self.mine.sock = sock
+        limit = self.mine.limit
+        if limit.ident is None:                             # a redirect makes a second connection
+            limit.args = (sock,)
+            limit.start()
+        if self.stopped:
+            cut(sock)
+
+    def stop(self):
+        """Cuts every answer that is still coming, and lets no new one start."""
+        with self.lock:
+            self.stopped = True
+            for sock in self.socks:
+                cut(sock)
 
     def allowed(self, url):
         if not isinstance(url, str) or len(url) > 2000 or re.search(r"[\x00-\x20\\\x7f]", url):
@@ -71,25 +118,40 @@ class Web:
         return p.scheme == "https" and (host == "rotexai.com" or host.endswith(".rotexai.com"))
 
     def send(self, url, data=None, headers=None, timeout=30):
-        """The open answer, whatever its status. No answer at all is "offline"."""
+        """The open answer, whatever its status. No answer at all is "offline". `timeout` is for the whole answer."""
         if not self.allowed(url):
             raise Stop("bad_address")
+        if self.stopped:
+            raise Stop("offline")
+        limit = self.mine.limit = threading.Timer(timeout, cut)
+        limit.daemon = True
         request = urllib.request.Request(url, data=data, headers=dict({"User-Agent": AGENT}, **(headers or {})))
         try:
-            return self.opener.open(request, timeout=timeout)
+            answer = self.opener.open(request, timeout=timeout)
         except urllib.error.HTTPError as e:
             if 300 <= e.code < 400:
+                limit.cancel()
                 raise Stop("bad_address")
-            return e
+            answer = e
         except (OSError, http.client.HTTPException, ValueError):
+            limit.cancel()
             raise Stop("offline")
+        answer.limit = limit
+        return answer
+
+def shut(answer):
+    """For an answer that nobody reads."""
+    answer.limit.cancel()
+    answer.close()
 
 def body_of(answer):
     try:
         with answer:
             data = answer.read(MAX_ANSWER + 1)
-    except (OSError, http.client.HTTPException):
+    except (OSError, ValueError, http.client.HTTPException):
         raise Stop("offline")
+    finally:
+        answer.limit.cancel()
     try:
         value = json.loads(data) if len(data) <= MAX_ANSWER else None
     except (ValueError, RecursionError):
@@ -110,6 +172,7 @@ def field(value, name):
 class SignIn:
     def __init__(self, web, address):
         self.web, self.address, self.access, self.refresh, self.until = web, address, None, None, 0
+        self.id_token = None
         self.hidden = []                                    # secrets that no text for the page may hold
 
     def get(self, url):
@@ -163,9 +226,11 @@ class SignIn:
             raise Stop("signed_out")
         self.access = field(value, "access_token")
         self.refresh = value.get("refresh_token") or self.refresh
+        if isinstance(value.get("id_token"), str):
+            self.id_token = value["id_token"]
         left = value.get("expires_in")
         self.until = time.monotonic() + (left if type(left) is int else 300)
-        self.hidden += [x for x in (self.access, self.refresh) if isinstance(x, str)]
+        self.hidden += [x for x in (self.access, self.refresh, self.id_token) if isinstance(x, str)]
 
     def exchange(self, code):
         self.hidden.append(code)
@@ -183,11 +248,25 @@ class SignIn:
 
     def end(self):
         if self.refresh:
+            self.web = Web(self.address)                    # its own, so that Stop does not cut this too
             try:
                 self.form(self.ends["revocation"], token=self.refresh, client_id=self.client)
             except Stop:
                 pass
         self.access = self.refresh = None
+
+    def who(self):
+        """(name or e-mail, a mark of the account) from the id_token. It came from the token address itself, so its
+        signature is not checked. The name is shown and forgotten; only the mark is kept."""
+        try:
+            part = self.id_token.split(".")[1]
+            claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+            name = next((claims[k] for k in ("email", "preferred_username", "name") if isinstance(claims.get(k), str) and claims[k]), "")
+            sub = claims.get("sub")
+            mark = hashlib.sha256(("sub:" + sub).encode()).hexdigest()[:16] if isinstance(sub, str) and sub else None
+            return self.clean(name)[:200], mark
+        except (AttributeError, IndexError, ValueError, TypeError, RecursionError):
+            return "", None
 
     def clean(self, text):
         if not isinstance(text, str):
@@ -207,21 +286,24 @@ def messages(answer):
     try:
         with answer:
             for raw in iter(lambda: answer.readline(MAX_ANSWER), b""):
+                size += len(raw)                            # every byte counts, comments and empty lines too
+                if size > MAX_ANSWER:
+                    raise Stop("failed")
                 line = raw.decode("utf-8", "replace").rstrip("\r\n")
                 if line.startswith("data:"):
-                    data.append(line[5:].lstrip(" ")); size += len(line)
-                    if size > MAX_ANSWER:
-                        raise Stop("failed")
+                    data.append(line[5:].lstrip(" "))
                 elif not line and data:
                     try:
                         value = json.loads("\n".join(data))
                     except (ValueError, RecursionError):
                         value = None
-                    data, size = [], 0
+                    data = []
                     if isinstance(value, dict):
                         yield value
-    except (OSError, http.client.HTTPException):
+    except (OSError, ValueError, http.client.HTTPException):
         raise Stop("offline")
+    finally:
+        answer.limit.cancel()
 
 class Mcp:
     def __init__(self, web, sign):
@@ -238,7 +320,7 @@ class Mcp:
             status = answer.getcode()
             if status != 401:
                 break
-            answer.close()
+            shut(answer)
             if again:
                 raise Stop("signed_out")
             self.sign.renew()
@@ -251,7 +333,7 @@ class Mcp:
         return answer
 
     def request(self, method, params, timeout=60, ask=None):
-        """`ask(message)` gives the person's "accept" or "decline" to RotexAI's question, or None to leave it open."""
+        """`ask(params)` gives the person's "accept" or "decline" to RotexAI's question, or None to leave it open."""
         number = next(self.ids)
         for attempt in (0, 1):
             try:
@@ -260,11 +342,11 @@ class Mcp:
                     self.session = answer.headers.get("Mcp-Session-Id")
                 for m in messages(answer):
                     if m.get("method") == "elicitation/create" and "id" in m and ask:
-                        said = ask((m.get("params") or {}).get("message"))
+                        said = ask(m.get("params"))
                         if said:
                             result = dict(action=said, **({"content": {}} if said == "accept" else {}))
                             try:
-                                self.post(dict(jsonrpc="2.0", id=m["id"], result=result), 30).close()
+                                shut(self.post(dict(jsonrpc="2.0", id=m["id"], result=result), 30))
                             except Stop as e:               # too late: the call's own answer says so
                                 if e.code != "offline":
                                     raise
@@ -283,7 +365,7 @@ class Mcp:
     def start(self):
         self.request("initialize", dict(protocolVersion="2025-06-18", capabilities={"elicitation": {}},
                                         clientInfo={"name": "year-with-ai", "version": "1"}))
-        self.post(dict(jsonrpc="2.0", method="notifications/initialized"), 30).close()
+        shut(self.post(dict(jsonrpc="2.0", method="notifications/initialized"), 30))
 
     def tools(self):
         names, cursor = set(), None
@@ -343,6 +425,17 @@ def next_tag(tag):
     m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag or "")
     return f"v{m[1]}.{m[2]}.{int(m[3]) + 1}" if m else "v1.0.0"
 
+def shown(params):
+    """RotexAI's question, only when the page can show all of it and a yes or no is all it asks. Else None."""
+    if not isinstance(params, dict) or params.get("mode", "form") != "form":
+        return None
+    schema, message = params.get("requestedSchema") or {}, params.get("message")
+    if not isinstance(schema, dict) or schema.get("properties") or schema.get("required"):
+        return None
+    if not isinstance(message, str) or len(message) > MAX_SAID:
+        return None
+    return message if any(unicodedata.category(c)[0] in "LNPS" for c in message) else None
+
 def portal_of(address):
     """The website that belongs to an MCP address: mcp.<name> -> portal.<name>, the same with a word before."""
     p = urllib.parse.urlsplit(address); first, _, rest = (p.hostname or "").partition(".")
@@ -365,14 +458,22 @@ class Publisher:
         self.lock, self.wake = threading.Lock(), threading.Event()
         self.thread, self.inputs, self.sign, self.waiting, self.reply = None, None, None, None, None
         self.cancelled, self.asked, self.lang = False, 0, "en"
+        self.owner, self.web, self.unreadable = "", None, False
         self.view = dict(state="idle")
 
     def kept(self):
         return read_kept(self.path, self.address)
 
-    def status(self):
+    def status(self, run=""):
+        """What the page shows. The sign-in link, the account and the questions are for the page that pressed only:
+        `run` is the value made at its press."""
         with self.lock:
             view = dict(self.view)
+            mine = bool(self.owner) and hmac.compare_digest(str(run).encode(), self.owner.encode())
+        view["mine"] = mine
+        if not mine:
+            for k in ("signin", "question"):
+                view.pop(k, None)
         url = self.kept().get("url")
         view.update(published=url if url and Web(self.address).allowed(url) else None, again=self.inputs is not None)
         return view
@@ -383,28 +484,36 @@ class Publisher:
 
     # ---- what the page asks ----
 
-    def start(self, page, inputs):
-        """`page` is the one HTML file, `inputs` is {name, facts, image, drawn, lang}. None, None tries the last ones again."""
+    def start(self, page, inputs, run=""):
+        """`page` is the one HTML file, `inputs` is {name, facts, image, drawn, lang, mark}. None, None tries the last
+        ones again. `run` belongs to the page that pressed. False when nothing was started."""
         with self.lock:
             if self.thread and self.thread.is_alive():
-                return
+                return False
             if page is not None:
                 self.inputs = dict(inputs, page=page)
             if not self.inputs:
-                return
+                return False
+            self.owner, self.web, self.unreadable = run, Web(self.address), False
             self.lang = self.inputs["lang"]
             self.cancelled, self.reply, self.waiting = False, None, None
             self.wake.clear()
             self.view = dict(state="running", step="signin")
             self.thread = threading.Thread(target=self.run, args=(dict(self.inputs),), daemon=True)
             self.thread.start()
+        return True
 
-    def answer(self, number, yes, project=None):
+    def last_mark(self):
+        with self.lock:
+            return (self.inputs or {}).get("mark")
+
+    def answer(self, number, yes, project=None, run=""):
         with self.lock:
             question = self.view.get("question")
-            if not question or number != question["id"] or self.reply is not None:
+            mine = bool(self.owner) and hmac.compare_digest(str(run).encode(), self.owner.encode())
+            if not mine or not question or number != question["id"] or self.reply is not None:
                 return False
-            if question["kind"] == "project" and yes and project not in [p["id"] for p in question["choices"]]:
+            if question["kind"] in ("project", "shared") and yes and project not in [p["id"] for p in question["choices"]]:
                 return False
             self.reply = (yes, project)
             self.view.pop("question")
@@ -418,6 +527,10 @@ class Publisher:
                 self.view.update(stopping=True)
                 self.view.pop("question", None)
                 self.wake.set()
+                # A moment to say no to RotexAI's question; then whatever is still coming is cut.
+                later = threading.Timer(2, self.web.stop)
+                later.daemon = True
+                later.start()
 
     def callback(self, query):
         """The browser is back from the sign-in: (accepted, the words to show it). Accepted once."""
@@ -458,7 +571,11 @@ class Publisher:
         return reply
 
     def asker(self, kind, unanswered):
-        def ask(message):
+        def ask(params):
+            message = shown(params)
+            if message is None:                             # never a yes to what the person cannot read in full
+                self.unreadable = True
+                return "decline"
             reply = self.question(kind, message=self.sign.clean(message))
             if self.cancelled:
                 return "decline"
@@ -470,14 +587,15 @@ class Publisher:
 
     def run(self, inputs):
         try:
-            web = Web(self.address)
+            web = self.web
             self.sign = SignIn(web, self.address)
             try:
                 kept = dict(self.kept(), rotexai=self.address)
                 self.signed_in(kept)
+                account = self.confirm_account()
                 mcp = Mcp(web, self.sign)
                 mcp.start()
-                done = self.publish(mcp, kept, inputs, web)
+                done = self.publish(mcp, kept, inputs, web, account)
                 self.show(state="done", step="ready", **done)
             finally:
                 self.sign.end()
@@ -538,7 +656,19 @@ class Publisher:
         kept["client_id"] = client                          # approved now, so it is kept and used again
         write_kept(self.path, kept)
 
-    def publish(self, mcp, kept, inputs, web):
+    def confirm_account(self):
+        """Says which account is signed in, before anything is sent, and gives its mark."""
+        name, mark = self.sign.who()
+        if name:
+            reply = self.question("account", account=name)
+            self.check()
+            if reply is None:
+                raise Stop("no_answer")
+            if not reply[0]:
+                raise Stop("declined")
+        return mark
+
+    def publish(self, mcp, kept, inputs, web, account):
         def call(name, arguments, **more):
             self.check()
             return mcp.call(name, arguments, **more)
@@ -554,18 +684,13 @@ class Publisher:
 
         # A place: our project, and our app in it.
         self.show(step="place")
-        project = self.project(call, kept)
-        if project != kept.get("project_id"):
-            save(project_id=project, object_id=None, url=None, tag=None, approved=None, cover=None)
+        project = self.project(call, kept, account)
+        if project != kept.get("project_id") or account != kept.get("account"):
+            save(project_id=project, account=account, object_id=None, url=None, tag=None, approved=None, cover=None)
         app = kept.get("object_id")
-        if app:
-            try:
-                call("catalog_get_site", {"object_id": app})
-            except Stop as e:
-                if e.code != "gone":
-                    raise
-                app = None
-                save(object_id=None, url=None, tag=None, cover=None)
+        if app and not self.made_here(call, app, project, kept):
+            app = None
+            save(object_id=None, url=None, tag=None, cover=None, name=None)
         if not app:
             app = self.new_app(call, inputs, kept, save)
 
@@ -590,51 +715,113 @@ class Publisher:
         save(tag=tag)
 
         self.show(step="building")
-        url, live_before = self.go_live(call, app, project, tag, kept, save)
+        url, live_before, visibility = self.go_live(call, app, project, tag, kept, save)
         if not web.allowed(url):
             raise Stop("bad_address")
         save(url=url, maybe=None)
         done = dict(url=url, open=f"{portal_of(self.address)}/#/project/{project}/apps/{app}/publish",
                     unchanged=same and live_before)
+        asked = []
         mark = cover_mark(inputs)
         if COVER_TOOL in tools and mark != kept.get("cover"):     # the same cover again: nothing is sent or asked
             # The page is live: from here nothing undoes that, whatever happens to its cover. When other people can
             # read the app already, RotexAI asks first; a no, or no answer, leaves the cover as it was.
             self.show(step="ready")
             try:
+                def ask(params, person=self.asker("cover", [])):
+                    asked.append(True)                      # RotexAI asks only when people outside the project read it
+                    return person(params)
                 got = mcp.call(COVER_TOOL, dict(object_id=app, title=inputs["name"], description=" · ".join(inputs["facts"])[:300],
                                facts=inputs["facts"], kind="year-with-ai", image_base64=inputs["image"], image_type="image/png"),
-                               timeout=330, ask=self.asker("cover", []))
+                               timeout=330, ask=ask)
                 done["cover"] = "kept" if isinstance(got, dict) and got.get("declined") else True
+                if self.unreadable:
+                    done["cover"] = "unreadable"
                 if done["cover"] is True:
                     save(cover=mark)
             except Stop:
                 done["cover"] = False
                 save(cover=None)                            # whether it arrived is not known: send it next time
+        done["readers"] = self.readers(mcp, visibility, bool(asked))
         return done
 
-    def project(self, call, kept):
+    def members(self, mcp_call):
+        """(how many people are in the project now in use, whether this account owns it and nobody else is in it or
+        invited), or None when RotexAI does not say."""
+        try:
+            got = mcp_call("catalog_list_members", {})
+        except Stop as e:
+            if e.code in ("cancelled", "signed_out", "offline"):
+                raise
+            return None
+        me, members = (got.get("me"), got.get("members")) if isinstance(got, dict) else (None, None)
+        if not isinstance(me, dict) or not isinstance(members, list) or not me.get("user_id"):
+            return None
+        alone = not got.get("invites") and all(isinstance(m, dict) and m.get("user_id") == me["user_id"] for m in members)
+        return len(members), alone and me.get("kind") == "owner"
+
+    def readers(self, mcp, visibility, asked):
+        """Who can read the page, from what RotexAI itself answered. None when it did not say."""
+        if visibility in ("public", "signed_in"):
+            return dict(who=visibility)
+        if visibility == "private":
+            try:
+                found = self.members(mcp.call)
+            except Stop:
+                found = None
+            if found and found[1]:
+                return dict(who="me")
+            return dict(who="members", count=found[0]) if found and found[0] > 1 else dict(who="project")
+        return dict(who="outside") if asked else None
+
+    def made_here(self, call, app, project, kept):
+        """Whether the app in published.json is still the one this program made: never write over another."""
+        try:
+            got = call("catalog_get_object", {"object_id": app})
+        except Stop as e:
+            if e.code != "gone":
+                raise
+            return False
+        return isinstance(got, dict) and got.get("object_type") == "interface" and got.get("tenant_id") == project \
+            and bool(kept.get("name")) and got.get("name") == kept["name"]
+
+    def project(self, call, kept, account):
         listed = call("catalog_list_projects", {})
         listed = [p for p in listed if isinstance(p, dict) and isinstance(p.get("project_id"), str)
                   and ID.fullmatch(p["project_id"])] if isinstance(listed, list) else []
         there = [p["project_id"] for p in listed]
-        for wanted in (kept.get("project_id"), self.known().get("project_id"),
-                       next((p["project_id"] for p in listed if p.get("name") == PROJECT), None)):
-            if wanted in there:
-                call("catalog_use_project", {"project_id": wanted})
-                return wanted
+        def use(wanted):
+            call("catalog_use_project", {"project_id": wanted})
+            return wanted
+        # Without a question: the one chosen for this account before, or one it owns and is alone in.
+        for before in (kept, self.known()):
+            if account and before.get("account") == account and before.get("project_id") in there:
+                return use(before["project_id"])
+        named = [p for p in listed if p.get("name") == PROJECT]
+        for p in named:
+            use(p["project_id"])
+            found = self.members(call)
+            if found and found[1]:
+                return p["project_id"]
+        choices = lambda of: [dict(id=p["project_id"], name=self.sign.clean(p.get("name"))) for p in of]
+        if named:                                           # someone else may be in it: the person decides
+            reply = self.question("shared", choices=choices(named) + [dict(id="", name="")])
+            self.check()
+            if not reply or not reply[0]:
+                raise Stop("declined" if reply else "no_answer")
+            if reply[1]:
+                return use(reply[1])
         try:
             made = call("catalog_create_project", {"name": PROJECT})
         except Stop as e:
             if e.code != "plan_limit" or not listed:
                 raise
             # No free place: the person picks one of theirs. Never picked for them.
-            reply = self.question("project", choices=[dict(id=p["project_id"], name=self.sign.clean(p.get("name"))) for p in listed])
+            reply = self.question("project", choices=choices(listed))
             self.check()
             if not reply or not reply[0]:
                 raise Stop("no_place", e.message)
-            call("catalog_use_project", {"project_id": reply[1]})
-            return reply[1]
+            return use(reply[1])
         return self.identifier(made, "project")
 
     def identifier(self, value, key):
@@ -656,7 +843,7 @@ class Publisher:
             # An app of this name that is not ours is left alone.
             if not (isinstance(made, dict) and made.get("existing")) or kept.get("maybe") == wanted:
                 app = self.identifier(made, "object")
-                save(object_id=app, maybe=None, url=None, tag=None, cover=None)
+                save(object_id=app, name=wanted, maybe=None, url=None, tag=None, cover=None)
                 return app
         raise Stop("name_taken")
 
@@ -664,6 +851,8 @@ class Publisher:
         unanswered = []
         got = call("catalog_set_access", {"roles": [{"role": "User"}]}, timeout=330, ask=self.asker("access", unanswered))
         self.check()
+        if self.unreadable:
+            raise Stop("unreadable")
         got = got if isinstance(got, dict) else {}
         if got.get("declined"):
             raise Stop("declined")
@@ -673,7 +862,7 @@ class Publisher:
             raise Stop("no_answer")
 
     def go_live(self, call, app, project, tag, kept, save):
-        """(address, was it live already). RotexAI asks the person before anything goes live."""
+        """(address, was it live already, who may open it if RotexAI says). RotexAI asks the person before anything goes live."""
         if not kept.get("url") and not kept.get("approved"):
             self.approve(call, save)
         again = set()
@@ -693,6 +882,8 @@ class Publisher:
                 else:
                     time.sleep(self.busy_wait)
         self.check()
+        if self.unreadable:
+            raise Stop("unreadable")
         got = got if isinstance(got, dict) else {}
         if got.get("declined"):
             raise Stop("no_answer" if unanswered else "declined")
@@ -707,13 +898,13 @@ class Publisher:
                 if state in ("failed", "waiting") and e.code == "failed":
                     e.code = "build_failed"
                 raise e
-            return url or self.site(call, app)["url"], state == "current"
+            return url or self.site(call, app)["url"], state == "current", item.get("visibility")
         end = time.monotonic() + self.build_wait
         while True:
             site = self.site(call, app)
             build = site.get("build") if isinstance(site.get("build"), dict) else {}
             if site.get("live_version") == tag:
-                return site.get("url"), False
+                return site.get("url"), False, None
             if build.get("version") == tag and build.get("status") in ("failed", "timed_out"):
                 e = refusal(None, build.get("error"))
                 if e.code == "failed":

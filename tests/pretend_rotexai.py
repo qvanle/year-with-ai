@@ -48,9 +48,26 @@ class Pretend:
                     back = dict(state=q["state"], iss=base + "/realms/workflows",
                                 **({"error": "access_denied"} if pretend.mode.get("deny") else {"code": code}))
                     return self.reply(302, headers={"Location": q["redirect_uri"] + "?" + urllib.parse.urlencode(back)})
+                if path == "/_endless":
+                    return self.endless()
                 if path == "/_seen":
                     return self.reply(200, dict(calls=pretend.calls, answers=pretend.answers, cover=pretend.cover))
                 self.reply(404, {})
+            def endless(self):
+                """An answer that does not end: silent, chattering comments, or too large."""
+                how = pretend.mode.get("endless")
+                self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
+                began = time.time()
+                try:
+                    while pretend.mode.get("endless") == how and time.time() - began < 30:
+                        if how == "flood":
+                            self.wfile.write(b": " + b"k" * 65536 + b"\n")
+                        else:
+                            if how == "chatter":
+                                self.wfile.write(b": k\n")
+                            self.wfile.flush(); time.sleep(0.2)
+                except OSError:
+                    pass
             def do_POST(self):
                 path, data = self.path, self.body()
                 if path == "/_set":
@@ -93,6 +110,8 @@ class Pretend:
                     if not self.lost(pretend.done[key][0]):
                         self.result(m, pretend.done[key][1])
                     return
+                if m["method"] == "tools/list" and pretend.mode.get("endless"):
+                    return self.endless()
                 if m["method"] == "tools/list":
                     names = ["catalog_list_projects"] + ([] if pretend.mode.get("no_cover") else [COVER])
                     return self.result(m, dict(tools=[dict(name=n) for n in names]))
@@ -107,7 +126,7 @@ class Pretend:
                     self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
                     stream.append(True)
                     self.event(dict(jsonrpc="2.0", id=number, method="elicitation/create", params=dict(mode="form",
-                        message=pretend.mode.get("message") or QUESTIONS[kind], requestedSchema=dict(type="object", properties={}))))
+                        message=pretend.mode.get("message", QUESTIONS[kind]), requestedSchema=pretend.mode.get("schema", dict(type="object", properties={})))))
                     event.wait(pretend.mode.get("patience", 20))
                     del pretend.asked[number]
                     return waiting[1]
@@ -156,6 +175,7 @@ class Pretend:
         self.mode = mode or {}
         self.projects, self.objects, self.codes, self.done, self.asked = [], [], {}, {}, {}
         self.calls, self.answers, self.revoked, self.issued, self.tokens = [], [], [], [], set()
+        self.current = None
         self.cover, self.registered, self.signed_out = None, 0, False
 
     def token(self, form):
@@ -171,7 +191,9 @@ class Pretend:
         n = next(self.number)
         access, refresh = f"TOKEN-ACCESS-{n}", f"TOKEN-REFRESH-{n}"
         self.tokens.add(access); self.issued += [access, refresh]
-        return 200, dict(access_token=access, refresh_token=refresh, expires_in=self.mode.get("expires", 300))
+        who = self.mode.get("account", "pp@example.test")   # who signs in
+        claims = base64.urlsafe_b64encode(json.dumps(dict(sub="sub-" + who, email=who)).encode()).rstrip(b"=").decode()
+        return 200, dict(access_token=access, refresh_token=refresh, expires_in=self.mode.get("expires", 300), id_token=f"e30.{claims}.sig")
 
     def project(self, ident):
         return next((p for p in self.projects if p["project_id"] == ident), None)
@@ -179,21 +201,31 @@ class Pretend:
     def tool(self, name, args, ask):
         mode = self.mode
         if name == "catalog_list_projects":
-            return [dict(p, current=False) for p in self.projects] + mode.get("theirs", [])
+            return [dict({k: v for k, v in p.items() if k not in ("others", "kind", "invites")}, current=False) for p in self.projects + mode.get("theirs", [])]
         if name == "catalog_create_project":
             if mode.get("full"):
                 raise Refuse("PLAN_LIMIT", "Your plan has 3 projects")
             made = dict(project_id=f"p{next(self.number)}", name=args["name"], coding_agents_may_write=True)
-            self.projects.append(made)
+            self.projects.append(made); self.current = made["project_id"]
             return dict(project=dict(id=made["project_id"], name=args["name"]), current=True)
         if name == "catalog_use_project":
             self.current = args["project_id"]
             return dict(project_id=self.current)
+        if name == "catalog_list_members":
+            here = self.project(self.current) or next((p for p in mode.get("theirs", []) if p["project_id"] == self.current), {})
+            me = dict(user_id="me", kind=here.get("kind", "owner"))
+            others = [dict(user_id=f"u{i}") for i in range(here.get("others", mode.get("team", 0)))]
+            return dict(me=me, members=[me] + others, invites=[{}] * here.get("invites", 0))
+        if name == "catalog_get_object":
+            there = next((o for o in self.objects if o["id"] == args["object_id"]), None)
+            if not there:
+                raise Refuse("OBJECT_NOT_FOUND", "Object not found")
+            return dict(id=there["id"], name=there["name"], object_type="interface", tenant_id=there.get("tenant"))
         if name == "catalog_create_object":
             there = next((o for o in self.objects if o["name"] == args["name"]), None)
             if there:
                 return dict(object=dict(id=there["id"], slug="s"), existing=True)
-            made = dict(args, id=f"a{next(self.number)}", page="", saved=None, commit=0, tags={}, live=None, approved=False, polls=0)
+            made = dict(args, tenant=self.current, id=f"a{next(self.number)}", page="", saved=None, commit=0, tags={}, live=None, approved=False, polls=0)
             self.objects.append(made)
             return dict(object=dict(id=made["id"], slug="s"))
         if name == "catalog_set_access":
@@ -265,7 +297,8 @@ class Pretend:
             app["building"], app["polls"] = tag, 0
             return dict(published=False, building=True, items=[dict(item, status="building")])
         app["live"] = tag
-        return dict(published=True, items=[dict(item, status="published", url=url)])
+        visibility = mode.get("visibility", "signed_in" if mode.get("open") else "private")
+        return dict(published=True, items=[dict(item, status="published", url=url, **({"visibility": visibility} if visibility else {}))])
 
 if __name__ == "__main__":
     print(Pretend(int((sys.argv[1:] or [0])[0])).address, flush=True)

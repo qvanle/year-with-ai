@@ -190,6 +190,13 @@ try {
     const back = await fetch(href)
     assert.equal(back.status, 200); assert.match(await back.text(), /go back|quay lại/)
   }
+  // Signed in: the dialog names the account before anything is sent, and waits for a yes.
+  const signInAs = async (P, shoot) => {
+    await signIn()
+    await until('the account', () => run(`document.getElementById('share-why')?.textContent === ${JSON.stringify(P.asks.account('pp@example.test'))}`))
+    if (shoot) await shoot()
+    await press(P.sendIt)
+  }
   for (const [lang, width, height] of [['en', 1440, 900], ['en', 390, 800], ['vi', 1440, 900], ['vi', 390, 800]]) {
     const T = WORDS[lang], P = T.publish, tag = `${lang}-${width}`
     const title = text => until(tag + ' ' + text, () => run(`document.querySelector('.share[open] h2')?.textContent === ${JSON.stringify(text)}`))
@@ -219,7 +226,7 @@ try {
     await picture('1-ready')
     await press(P.go); await title(P.heading); await stepIs('signin')
     await until('the link', () => run(`!!document.querySelector('.share-signin:not([hidden]) a').getAttribute('href')`))
-    await picture('2-signin'); await signIn()
+    await picture('2-signin'); await signInAs(P, () => picture('2-account'))
     await stepIs('sending'); await picture('3-sending')
     await why(P.asks.access)
     assert.equal(await run(`document.querySelector('.share-ask .share-said').textContent`), 'Change access in Year with AI?\nUser:', 'word for word')
@@ -236,6 +243,9 @@ try {
     const url = await run(`document.getElementById('share-link').value`)
     assert.match(url, /\/site\//)
     assert.match(await run(`document.querySelector('.share-body a.go').href`), /#\/project\/.+\/apps\/.+\/publish$/)
+    // (this one was still building when RotexAI answered, so it did not say who may open it: neither does the page)
+    assert.equal(await run(`document.querySelector('.share-readers')`), null)
+    assert.equal(await run(`document.querySelector('label[for=share-link]').textContent`), P.link)
     await press(P.copy); await picture('7-done')
     await set_open()
 
@@ -243,25 +253,30 @@ try {
     assert.equal(await run(`document.querySelector('.share-sent a').href`), url)
     await picture('8-update')
     await run(`document.querySelector('[data-world-pick=night]').click()`); await wait(900)
-    await press(P.update); await signIn(); await why(P.asks.cover)
+    await press(P.update); await signInAs(P); await why(P.asks.cover)
     assert.ok((await run(`document.querySelector('.share-ask .share-said').textContent`)).startsWith('Change the cover of My road?'))
     await picture('9-question-cover')
     await press(T.no); await title(P.updated)
-    assert.ok(await run(`document.querySelector('.share-body').textContent.includes(${JSON.stringify(P.onlyYouStill)})`))
+    assert.equal(await run(`document.querySelector('.share-readers').textContent`), P.readers.outside)
+    assert.equal(await run(`document.querySelector('label[for=share-link]').textContent`), P.link)
+    assert.ok(!await run(`document.querySelector('.share-body').textContent.includes(${JSON.stringify(P.letThem)})`), 'open already')
     assert.ok(await run(`document.querySelector('.share-body').textContent.includes(${JSON.stringify(P.keptCover)})`))
     assert.ok(await run(`document.querySelector('.share-body').textContent.includes(${JSON.stringify(P.same)})`))
     await picture('10-updated')
 
     await set({}); rmSync(`${data}/2026/published.json`, { force: true })
     errors = []
-    await toReady(); await press(P.go); await signIn()
+    await toReady(); await press(P.go); await signInAs(P)
     await why(P.asks.access); await press(T.no); await failedWith('declined'); await picture('11-said-no')
-    await press(T.again); await signIn(); await why(P.asks.access); await press(T.yes); await why(P.asks.publish); await press(T.yes); await title(P.done)
+    await press(T.again); await signInAs(P); await why(P.asks.access); await press(T.yes); await why(P.asks.publish); await press(T.yes); await title(P.done)
+    assert.equal(await run(`document.querySelector('.share-readers').textContent`), P.readers.me)
+    assert.equal(await run(`document.querySelector('label[for=share-link]').textContent`), P.linkAfter)
+    await picture('11b-done-only-you')
 
     await set({ full: true, theirs: [{ project_id: 'mine1', name: 'Shop Hoa Mai', coding_agents_may_write: true }, { project_id: 'mine2', name: '<img src=x onerror=window.pwned=1>', coding_agents_may_write: true }],
       message: '<img src=x onerror=window.pwned=1>\nUser:' })
     rmSync(`${data}/2026/published.json`, { force: true })
-    await toReady(); await press(P.go); await signIn()
+    await toReady(); await press(P.go); await signInAs(P)
     await why(P.asks.project); await picture('12-question-project')
     await tabTo(`e.type === 'radio'`); await key(' '); await press(P.useIt)
     await why(P.asks.access)
@@ -270,9 +285,17 @@ try {
     await picture('13-hostile-question')
     await press(P.stop); await failedWith('cancelled'); await picture('14-stopped')
 
+    await set({ theirs: [{ project_id: 'boss', name: 'Year with AI', others: 2 }] }); rmSync(`${data}/2026/published.json`, { force: true })
+    await toReady(); await press(P.go); await signInAs(P)
+    await why(P.asks.shared); await picture('18-question-shared')
+    await press(T.no); await failedWith('declined')
+
+    await set({ message: '' }); rmSync(`${data}/2026/published.json`, { force: true })
+    await toReady(); await press(P.go); await signInAs(P); await failedWith('unreadable'); await picture('19-unreadable')
+
     for (const [mode, code, name] of [[{ build_ends: 'failed' }, 'build_failed', '15-build-failed'], [{ hours: 'runtime_workspace_open' }, 'build_hours', '16-build-hours'], [{ pending: true }, 'pending', '17-pending']]) {
       await set(mode); rmSync(`${data}/2026/published.json`, { force: true })
-      await toReady(); await press(P.go); await signIn()
+      await toReady(); await press(P.go); await signInAs(P)
       if (code !== 'build_hours') { await why(P.asks.access); await press(T.yes) }
       if (code === 'build_failed') { await why(P.asks.publish); await press(T.yes) }
       await failedWith(code); await picture(name)
