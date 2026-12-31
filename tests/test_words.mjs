@@ -40,8 +40,8 @@ for (const k of ['good', 'gap', 'next']) {
 }
 // Every chart has its own line of 12 words at most, and at most two sentences behind it. A shared page uses the same words.
 const about = { on: 186, total: 365, walk: 9, peak: 10, night: 3, best: 'May', low: 'Sunday', weak: 'Focus', value: 96, unit: 'saved changes', what: 'changes', code: true,
-  done: 60, chats: 90, waiting: 12, ways: ['Map', 'Close', 'Harvest', 'River'], start: true, text: s.conclusion.gap.text }
-const charts = ['sun', 'good', 'gap', 'next', 'hours', 'week', 'months', 'endings', 'habits', 'type']
+  done: 60, chats: 90, waiting: 12, ways: ['Map', 'Close', 'Harvest', 'River'], start: true, date: '11 March', day: 'Monday', hour: 9, rest: 4, count: 5, text: s.conclusion.gap.text }
+const charts = ['sun', 'good', 'gap', 'next', 'hours', 'week', 'months', 'endings', 'habits', 'calendar', 'weekhours', 'walks', 'turns', 'type']
 assert.deepEqual(Object.keys(w.CHARTS), charts)
 for (const kind of ['change', 'share', 'count']) {
   const lines = charts.map(c => w.CHARTS[c].line({ ...about, kind }))

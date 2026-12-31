@@ -95,7 +95,7 @@ function picture(tab, cls, chart, n, name, ...kids) {
     if (e.type === 'keydown') { if (e.key === 'Escape') { opened?.shut(); opened = null; return } if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault() }
     say(node.getAttribute('aria-label'))
   }
-  return $('div', { class: `picture ${cls}${name ? '' : ' unnamed'}`, 'data-chart': chart, onclick: use, onkeydown: use }, name && $('h2', {}, name), line, more(tab), kids, said)
+  return $('div', { class: `picture ${cls}${name ? '' : ' unnamed'}`, 'data-chart': chart, onclick: use, onkeydown: use }, name && $('h2', {}, name), line, tab && more(tab), kids, said)
 }
 const more = tab => $('a', { class: 'more', href: '#' + tab, 'aria-label': `${L.more} ${tab[0].toUpperCase() + tab.slice(1)}` },
   S('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, path('M4 10h12M11 5l5 5-5 5', 's1')))
@@ -341,6 +341,10 @@ function recap(d, s) {
   ]
 }
 
+// ---- The other tabs: one chart to a section, and what the notes said behind one line at the bottom.
+const chartSection = (chart, n, name, ...kids) => $('section', {}, picture(null, 'part', chart, n, name, ...kids))
+const howTo = items => $('section', {}, $('details', { class: 'how' }, $('summary', {}, L.how), $('ul', {}, items.filter(Boolean).map(x => $('li', {}, x)))))
+
 // ---- Journey
 function calendar(d) {
   const by = Object.fromEntries(d.days.map(x => [x[0], x])), level = steps(d)
@@ -356,11 +360,11 @@ function calendar(d) {
       if (day.endsWith('-01')) names.push(text(x - cell / 2, Math.floor(week / span) * tall + 14, monthName(day).slice(0, 3), { class: 'axis', 'text-anchor': 'start' }))
       if (!by[day]) { names.push(dot(x, y, 1, 'fq')); continue }
       const [, m, c] = by[day], l = level(by[day])
-      nodes.push(hit(S('g', {}, S('rect', { x: x - cell / 2, y: y - cell / 2, width: cell, height: cell, fill: 'transparent' }), square(x, y, cell, Math.min(4, l))),
-        `${nice(day)}: ${d.shared ? how(l) : m || c ? `${m} ${unit(m, L.messages)}${d.has_code ? `, ${c} ${unit(c, L.changes)}` : ''}` : L.rest}`))
+      nodes.push(tap(S('g', {}, S('rect', { x: x - cell / 2, y: y - cell / 2, width: cell, height: cell, fill: 'transparent' }), square(x, y, cell, Math.min(4, l))),
+        `${nice(day)}: ${d.shared ? how(l) : m || c ? `${m} ${unit(m, L.messages)}${d.has_code ? `, ${c} ${unit(c, L.changes)}` : ''}` : L.rest}.`))
     }
     rove(nodes, 7, 1)
-    return svg(W, rows * tall - 6, `${CAPTIONS.calendar} ${d.road.days_on} ${unit(d.road.days_on, L.walked)}, ${L.of} ${d.road.days_total}.`, names, nodes)
+    return svg(W, rows * tall - 6, `${d.road.days_on} ${unit(d.road.days_on, L.walked)}, ${L.of} ${d.road.days_total}.`, names, nodes)
   }), $('div', { class: 'legend' }, key(L.rest, square(0, 0, 18, 0)), $('span', {}, L.quiet, [1, 2, 3, 4].map(l => S('svg', { width: 18, height: 18, viewBox: '-9 -9 18 18', 'aria-hidden': 'true' }, square(0, 0, 18, l))), L.busy))]
 }
 
@@ -386,44 +390,84 @@ function hours(d) {
   })
 }
 
-// Joined dots for days walked, open dots for days of rest.
-function chain(n, walked, label) {
+// Seven days of 24 hours: when in the week the messages came.
+function weekHours(d) {
+  const grid = d.week_hours, top = Math.max(1, ...grid.flat())
   return fluid(W => {
-    const cell = clamp(W / Math.max(1, n), 9, 26), cols = Math.max(1, Math.floor(W / cell)), rows = Math.ceil(n / cols)
-    const pts = Array.from({ length: n }, (_, i) => { const row = Math.floor(i / cols), k = row % 2 ? cols - 1 - i % cols : i % cols; return [(k + .5) * cell, row * cell + cell / 2 + 3] })
-    return svg(W, Math.max(1, rows) * cell + 6, label, n > 0 && path(through(pts), walked ? 's1' : 'dash'), pts.map(p => dot(...p, cell * (walked ? .27 : .25), walked ? 'f1' : 'ring')))
+    const left = 34, cell = Math.min(34, (W - left) / 24), row = clamp(cell, 20, 30), x = h => left + (h + .5) * cell, y = i => (i + .5) * row
+    const nodes = rove(grid.flatMap((day, i) => day.map((n, h) => {
+      const told = `${WEEK[i]}, ${h}:00 ${L.to} ${h + 1}:00: ${d.shared ? (n ? how(n) : L.rest) : `${num(n)} ${unit(n, L.messages)}`}.`
+      return tap(S('g', {}, S('rect', { x: x(h) - cell / 2, y: y(i) - row / 2, width: cell, height: row, fill: 'transparent' }),
+        n ? dot(x(h), y(i), Math.max(1.8, Math.sqrt(n / top) * Math.min(cell, row) * .48), 'f1') : dot(x(h), y(i), 1.2, 'fm')), told)
+    })), 1, 24)
+    return svg(W, 7 * row + 26, L.busyHours, S('rect', { x: left, y: 0, width: 6 * cell, height: 7 * row, rx: 8, class: 'nightpart' }),
+      WEEK.map((name, i) => text(0, y(i) + 4, name.slice(0, 3), { class: 'axis', 'text-anchor': 'start', 'aria-hidden': 'true' })),
+      nodes, [0, 6, 12, 18, 24].map(h => text(Math.min(W - 8, left + h * cell), 7 * row + 20, h, { class: 'axis', 'aria-hidden': 'true' })))
   })
 }
 
-function road(r) {
-  const one = (title, x, walked) => $('div', {}, $('h2', {}, title), figure(x.days, x.days === 1 ? L.day : L.days),
-    x.days > 0 && $('p', { class: 'when' }, x.from === x.to ? nice(x.from) : `${nice(x.from)} to ${nice(x.to)}`), chain(x.days, walked, `${title}: ${x.days} ${L.days}`))
-  return $('section', {}, $('div', { class: 'pair' }, one(L.walks, r.longest_walk, true), one(L.rests, r.longest_rest, false)), note(SENTENCES.rest))
+// The longest walk and the longest rest on one scale: joined dots for days worked, open dots for days of rest.
+function chains(r) {
+  const two = [[L.walks, r.longest_walk, true], [L.rests, r.longest_rest, false]]
+  return fluid(W => {
+    const a = r.longest_walk.days, b = r.longest_rest.days, gap = 48
+    const beside = (W - gap) / Math.max(1, a + b) >= 11 && Math.min(a, b) * (W - gap) / (a + b) >= 110
+    const pitch = Math.min(30, beside ? (W - gap) / (a + b) : W / Math.max(1, a, b)), radius = clamp(pitch * .36, 2, 9)
+    const left = beside ? (W - gap - pitch * (a + b)) / 2 : 0
+    const nodes = rove(two.map(([name, x, walked], k) => {
+      const x0 = beside ? left + (k ? a * pitch + gap : 0) : 0, y0 = beside ? 0 : k * 100, y = y0 + 76, wide = Math.max(pitch * x.days, 110)
+      const pts = Array.from({ length: x.days }, (_, i) => [x0 + (i + .5) * pitch, y])
+      const when = x.days ? `, ${x.from === x.to ? nice(x.from) : `${nice(x.from)} ${L.to} ${nice(x.to)}`}` : ''
+      return tap(S('g', {}, S('rect', { x: x0, y: y0, width: wide, height: 92, fill: 'transparent' }),
+        text(x0, y0 + 40, x.days, { class: 'huge', 'text-anchor': 'start' }), text(x0 + String(x.days).length * 25 + 8, y0 + 40, name, { class: 'axis', 'text-anchor': 'start' }),
+        pts.length > 1 && path(through(pts), walked ? 's1' : 'dash'), pts.map(p => dot(...p, walked ? radius : radius - 1, walked ? 'f1' : 'ring'))),
+      `${name}: ${x.days} ${x.days === 1 ? L.day : L.days}${when}.`)
+    }))
+    return svg(W, beside ? 96 : 196, L.walkRest, nodes)
+  })
 }
 
-function turns(all) {
-  if (!all.length) return section(L.turns, null, empty('turns'))
-  let i = 0
-  const card = $('div', { class: 'turn-card', 'aria-live': 'polite' })
-  const button = (label, by) => $('button', { type: 'button', class: 'soft', onclick: () => go(i + by) }, label)
-  const back = button(L.previous, -1), on = button(L.next, 1)
-  const stops = all.map((t, k) => $('button', { type: 'button', class: 'stop', 'aria-label': `${L.turn} ${k + 1}: ${t.title}`, onclick: () => go(k) }, k + 1))
-  const go = k => {
-    i = clamp(k, 0, all.length - 1); const t = all[i]
-    card.replaceChildren($('p', { class: 'when' }, nice(t.date)), $('h3', {}, t.title), $('p', {}, t.text))
-    stops.forEach((s, n) => s.setAttribute('aria-current', n === i)); back.setAttribute('aria-disabled', i === 0); on.setAttribute('aria-disabled', i === all.length - 1)
-  }
-  go(0)
-  return section(L.turns, CAPTIONS.turns, $('div', { class: 'stops' }, stops), card, $('div', { class: 'steps' }, back, on), note(SENTENCES.reading))
+// Messages by week as one curve, with a numbered flag where the road turned.
+function turnCurve(d, turns) {
+  const weeks = new Map()
+  for (const x of d.days) { const w = monday(x[0]); weeks.set(w, (weeks.get(w) || 0) + x[1]) }
+  const all = [...weeks], top = Math.max(1, ...all.map(w => w[1]))
+  return fluid(W => {
+    const base = 170, high = 110, from = utc(all[0][0]), span = Math.max(1, utc(all.at(-1)[0]) - from)
+    const x = t => 14 + clamp((t - from) / span, 0, 1) * (W - 34)
+    const pts = all.map(([w, n]) => [x(utc(w)), base - n / top * high])
+    const mid = (p, q) => `${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2).toFixed(1)}`
+    const curve = `M${pts[0].join(' ')}` + pts.slice(1, -1).map((p, i) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p, pts[i + 2])}`).join('') + `L${pts.at(-1).join(' ')}`
+    const yAt = px => { const i = Math.max(0, pts.findLastIndex(p => p[0] <= px)), p = pts[i], q = pts[i + 1] || p; return p[1] + (q[1] - p[1]) * clamp((px - p[0]) / (q[0] - p[0] || 1), 0, 1) }
+    let last = -99
+    const flags = turns.map((t, i) => {
+      const real = x(utc(t.date)), px = last = Math.min(W - 16, Math.max(real, last + 28)), y = yAt(real), up = Math.min(y - 30, base - high - 6 + (i % 2) * 26)
+      return tap(S('g', {}, path(`M${real} ${y}L${px} ${up}`, 'lead'), dot(real, y, 4.5, 'turned'), dot(px, up, 16, 'none'), dot(px, up, 12, 'turned'), text(px, up + 4, i + 1, { class: 'num' })),
+        `${i + 1}. ${t.title}, ${nice(t.date)}. ${t.text}`, `${nice(t.date)}: ${t.title}`)
+    })
+    rove(flags)
+    const months = [...new Set(all.map(([w]) => w.slice(0, 7)))].filter(m => utc(m + '-01') >= from)
+    return svg(W, base + 26, L.turns, path(curve + `L${pts.at(-1)[0]} ${base}L${pts[0][0]} ${base}Z`, 'under'), path(curve, 's1'), path(`M0 ${base}H${W}`, 'base'),
+      months.map(m => text(x(utc(m + '-01')), base + 20, W < 520 ? monthName(m).slice(0, 1) : monthName(m).slice(0, 3), { class: 'axis', 'aria-hidden': 'true' })),
+      !d.shared && text(0, base - high - 44, `${compact(top)} ${L.aWeek}`, { class: 'axis', 'text-anchor': 'start' }), flags)
+  })
 }
 
-const journey = (d, s) => [
-  finding(FINDINGS.journey({ on: d.road.days_on, total: d.road.days_total })),
-  section(L.calendar, CAPTIONS.calendar, ...calendar(d)),
-  section(L.clock, CAPTIONS.clock, hours(d)),
-  road(d.road),
-  turns(s.turns || []),
-]
+function busiest(d) {
+  const cells = (d.week_hours || []).flatMap((day, i) => day.map((n, h) => [n, WEEK[i], h])).sort((a, b) => b[0] - a[0])
+  return { day: cells[0]?.[1], hour: cells[0]?.[2] }
+}
+
+function journey(d, s) {
+  const r = d.road, turns = (s.turns || []).filter(t => t.date >= d.covered.first && t.date <= d.covered.last)
+  return [
+    chartSection('calendar', { on: r.days_on, total: r.days_total, date: r.busiest.date && nice(r.busiest.date) }, L.calendar, ...calendar(d)),
+    d.week_hours && chartSection('weekhours', busiest(d), L.busyHours, weekHours(d)),
+    chartSection('walks', { walk: r.longest_walk.days, rest: r.longest_rest.days }, L.walkRest, chains(r)),
+    chartSection('turns', { count: turns.length }, L.turns, turns.length ? turnCurve(d, turns) : empty('turns')),
+    howTo([READ.ray, READ.tap, SENTENCES.rest, turns.length > 0 && SENTENCES.reading]),
+  ]
+}
 
 // ---- Achievements
 function made(d) {

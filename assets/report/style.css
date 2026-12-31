@@ -150,3 +150,6 @@ svg text.count{fill:#0e1a24;font-weight:800;letter-spacing:-.04em;pointer-events
 .sunrise>h2,.whois>h2{justify-content:center;margin-inline:40px}.sunrise>.explain,.whois>.explain{margin-inline:auto;text-align:center}
 .verdict{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;align-content:start}
 @container (max-width:620px){.verdicts{row-gap:0}.verdict{margin-bottom:48px}}
+/* the other tabs: the same pictures, one to a section */
+.part>h2{margin-right:0}.part .explain{max-width:100%}
+.under{fill:var(--second);fill-opacity:.16}
