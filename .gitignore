@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Personal data never belongs here
+config.json
+archive/
+judging/
+marks-*.csv
+scores.json
+code.json
+report.html
+baseline*.md

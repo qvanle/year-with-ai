@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My year with AI: {{YEAR}}</title><style>
+*{box-sizing:border-box}body{margin:0;padding:32px 20px;background:var(--background,#fff);color:var(--foreground,#171717);font:16px/1.55 var(--font-sans,system-ui,sans-serif)}
+main{max-width:820px;margin:auto}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:40px 0 10px}h3{font-size:18px;margin:0}p{margin:8px 0}
+.muted,.q,.ex,.seg span{color:var(--muted-foreground,#5f5f5f)}.card,.sum{border:1px solid var(--border,#ddd);border-radius:var(--radius,10px);padding:20px;margin:14px 0;background:var(--card,#fff);color:var(--card-foreground,#171717)}
+.sum{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.big{font-size:52px;font-weight:700;line-height:1}.big small{font-size:20px;font-weight:500}.sum>div:last-child{flex:1 1 320px}
+.top{display:flex;justify-content:space-between;gap:16px}.q{margin:4px 0}.pts{text-align:right;white-space:nowrap}.pts strong{font-size:28px}.pts span{margin-left:4px}.num strong{font-size:22px}.ex{font-size:15px}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.seg{padding:8px 10px;border-radius:6px;background:var(--muted,#f1f1f1);font-size:14px;border:2px solid transparent;color:var(--foreground,#171717)}.seg b,.seg span{display:block}.seg.on{border-color:var(--chart-1,#2563eb)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border,#ddd);vertical-align:top}a{color:inherit}li{margin:6px 0}
+@media(max-width:560px){.segs{grid-template-columns:1fr 1fr}td,th{padding:8px 5px;font-size:14px}}.concl h2{margin:0 0 8px;font-size:24px}.concl h3{margin:20px 0 4px;font-size:17px}.concl ul{margin:4px 0;padding-left:22px}.lead{font-size:18px}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:12px 0;gap:2px}.bar i{display:block}.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}.mc{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;align-items:end;margin:12px 0 22px}.mc div{text-align:center;font-size:13px}.mc i{display:block;border-radius:4px 4px 0 0;margin:4px 0}.mc em{font-style:normal;color:var(--muted-foreground,#5f5f5f)}.sm td,.sm th{font-size:14px;padding:7px 6px}@media(max-width:560px){.mc{gap:3px}.mc div{font-size:11px}}.wk{display:grid;grid-template-columns:repeat(48,1fr);gap:2px;align-items:end;margin:14px 0 24px}.wk div{position:relative;min-width:0;text-align:center}.wk i{display:block;background:var(--muted-foreground,#9a9a9a);opacity:.45;border-radius:2px 2px 0 0}.wk i.hit{background:var(--chart-1,#2563eb);opacity:1}.wk b{display:block;font-size:13px;color:var(--chart-1,#2563eb)}.wk em{display:block;height:18px;font-style:normal;font-size:12px;white-space:nowrap;color:var(--muted-foreground,#5f5f5f);overflow:visible;text-align:left}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--border,#ddd)}.tl li>div:last-child{flex:1;min-width:0}.n{flex:0 0 32px;height:32px;border-radius:50%;background:var(--chart-1,#2563eb);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}.when{margin:0;font-weight:600}.when span{font-weight:400;color:var(--muted-foreground,#5f5f5f)}@media(max-width:560px){.wk{gap:1px}.wk em{font-size:9px}}</style></head><body><main>
+<!-- Replace every {{...}}. Repeat the marked blocks. Delete these comments. Plain words, short sentences, no jargon. -->
+<h1>My year with AI: {{YEAR}}</h1><p class="muted">What you and AI delivered, your habits over the year, and how it compares with {{LAST_YEAR}}</p>
+<section class="card concl"><h2>Conclusion</h2>
+<p class="lead"><strong>{{the whole year in one or two sentences}}</strong> Your habits score <strong>{{N}} out of 27</strong>: {{level}}. Last year: {{N}}.</p>
+<h3>What you are good at</h3><ul><li><strong>{{strength}}.</strong> {{the number behind it}}</li></ul>
+<h3>What you are not good at yet</h3><ul><li><strong>{{gap}}.</strong> {{the number behind it}}</li></ul>
+<h3>Did you reach last year's goals?</h3><ul><li>{{goal: target, result}}</li></ul>
+<h3>How the year went</h3><p>{{the turning points in three or four sentences}}</p>
+<h3>The main risk</h3><p>{{what could go wrong, and what was really found}}</p>
+<h3>What to change first</h3><p>{{one or two habits}}</p></section>
+<!-- Only if something needs action today, such as an exposed login key. Never print the key. -->
+<section class="card"><h3>Do this now</h3><p>{{action}}</p></section>
+<h2>The turning points of your year</h2><p>Saved changes per week. The numbers mark the moments explained below.</p>
+<!-- One div per week. Height = value / highest week * 150px. Marked weeks: add <b>number</b> and class="hit". Month name in <em> at its first week. Set the column count to the number of weeks. -->
+<div class="wk" role="img" aria-label="{{describe the chart}}" style="grid-template-columns:repeat(52,1fr)"><div><i style="height:20px"></i><em>Jan</em></div><div><b>1</b><i class="hit" style="height:60px"></i><em></em></div></div>
+<ol class="tl"><li><div class="n">1</div><div><p class="when">{{date}} <span>· {{type}}</span></p><h3>{{title}}</h3><p>{{what changed}}</p><p><strong>Why it matters:</strong> {{meaning}}</p></div></li></ol>
+<section class="card"><h3>The pattern behind it</h3><ul><li>{{pattern}}</li></ul></section>
+<p class="ex">The dates and counts come from your saved code and messages. The reasons are my reading of them.</p>
+<h2>Results: what happened in your chats</h2><p>{{N}} chats, {{period}}.</p>
+<div class="bar" role="img" aria-label="{{counts}}"><i style="flex:24;background:var(--chart-1,#2563eb)"></i><i style="flex:32;background:var(--chart-2,#0d9488)"></i><i style="flex:1;background:var(--destructive,#dc2626)"></i><i style="flex:5;background:var(--muted-foreground,#777)"></i></div>
+<p><span class="key" style="background:var(--chart-1,#2563eb)"></span>Main job done: {{N}} &nbsp; <span class="key" style="background:var(--chart-2,#0d9488)"></span>Mostly done: {{N}} &nbsp; <span class="key" style="background:var(--destructive,#dc2626)"></span>Not done: {{N}} &nbsp; <span class="key" style="background:var(--muted-foreground,#777)"></span>Only talk: {{N}}</p>
+<table><tr><th>Who had the next step at the end?</th><th>Chats</th></tr><tr><td>You</td><td>{{N}}</td></tr></table>
+<h2>What you and the AI delivered together</h2><p>{{totals: code, tests, removed, feature changes}}</p>
+<h3>New code each month, in thousands of lines</h3>
+<div class="mc" style="grid-template-columns:repeat(12,1fr)"><div><span>{{N}}</span><i style="height:40px;background:var(--chart-1,#2563eb)"></i><em>Jan</em></div></div>
+<h3>Changes that added or built something</h3><!-- the same chart with chart-2 -->
+<div style="overflow-x:auto"><table class="sm"><tr><th>Month</th><th>Code added</th><th>Code removed</th><th>Tests added</th><th>Feature changes</th><th>Marked as AI</th><th>Mostly in</th></tr></table></div>
+<p class="ex">Lines show size, not value. {{borrowed code, large imports, naming changes}}</p>
+<h2>Results: how the code was made</h2><!-- table by period: saved changes, per active day, with tests, fixes, undone, marked as AI -->
+<h2>Your habits: seven skills</h2><!-- total table, then: "The cut-off lines were chosen for this review; there is no official pass mark for one person." -->
+<section class="card"><div class="top"><div><h3>1. {{habit}}</h3><p class="q">{{question}}</p></div><div class="pts"><strong>{{points}}</strong><span>of 4</span></div></div><p class="num"><strong>{{value}}</strong> <span class="muted">· last year {{value}}</span></p><div class="segs"><div class="seg"><b>Weak</b><span>{{band}}</span></div><div class="seg on"><b>Developing · you</b><span>{{band}}</span></div><div class="seg"><b>Good</b><span>{{band}}</span></div><div class="seg"><b>Strong</b><span>{{band}}</span></div></div><p>{{meaning}}</p></section>
+<h2>Accidents I checked</h2><table><tr><th>What happened</th><th>Cause</th><th>Harm</th></tr></table>
+<h2>Warnings, not scored</h2><ul><li>{{late nights, login keys in chats}}</li></ul>
+<h2>Goals for next year</h2><table><tr><th>Goal</th><th>What to do</th><th>Target</th></tr></table>
+<h2>How far to trust this</h2><ul><li><strong>Strong:</strong> {{...}}</li><li><strong>Medium:</strong> {{...}}</li><li><strong>Weak:</strong> {{...}}</li><li><strong>Not possible:</strong> {{...}}</li></ul>
+<h2>Research behind it</h2><ul><li>{{links from references.md}}</li></ul>
+</main></body></html>

@@ -1,0 +1,73 @@
+---
+name: year-with-ai
+description: Review how well the user works with AI over a year, from their own Claude Code and Orca history. Gives a plain-language report with a conclusion, turning points, what they delivered together with AI (code and features per month), seven scored habits, accidents, and goals, compared with last year. Also saves the small monthly summary that keeps the history before Claude Code deletes old chats. Use for "year with AI", "review my AI usage", "how effective am I with AI", "AI recap", "score my prompts/habits", "compare me with last year", or "run the monthly AI summary", even if the skill is not named. Not for usage limits, token cost or billing.
+---
+
+# Year with AI
+
+A yearly review of how one person works with AI, comparable from year to year. The person is not reading as an engineer: write in plain words, conclusion first.
+
+Private data lives in `~/.claude/year-with-ai/`, not in this skill:
+- `archive/YYYY-MM/`: monthly summaries (messages, chat digests, Orca approvals), login keys removed
+- `YYYY/`: `code.json`, `judging/`, `scores.json`, `marks-*.csv`, `report.html`, `baseline.md` (results in short, for next year)
+- `config.json`: overrides for `DEFAULT_CONFIG` in `scripts/common.py` (folders, author name, test chats to leave out)
+
+Never send any of it to an outside service, and never copy it into this skill: the skill may be public.
+
+**First run:** if `config.json` is missing, look at the project folders and ask which chats are tests (for example, chats that play a customer to test a product). Write `config.json` with only the keys that differ. Without last year's marks there are no anchors, so present the first year as a starting point, not as a change.
+
+## What to run
+
+| The user wants | Do |
+| --- | --- |
+| Monthly summary | Step 1 only, then report months, chats and problems in two or three lines |
+| A quick check during the year | Steps 1 and 2, then the habits that need no judges (`habits()` in `score.py`). Say it is not the full score |
+| The yearly review | All steps |
+
+### 1. Capture
+`python3 -I scripts/capture.py` (about 10 seconds). It only adds to the archive, so run it first every time. Claude Code deletes chats after about 30 days: **look for months with messages but no chats, and tell the user about any gap.** Check `problems` in the output; Orca's database format can change.
+
+### 2. Code
+`python3 -I scripts/code_stats.py --year YYYY`. Read `biggest_changes` before you interpret anything: borrowed code coming in or going out can be larger than all the user's own work (in the first review, one removal was 500,000 lines).
+
+### 3. Sample
+`python3 -I scripts/sample.py --year YYYY`. Add `--split YYYY-MM-DD` when the way of working changed during the year (new tool, new process). It creates blind files and mixes in 60 messages that were marked last year, called anchors.
+
+### 4. Judge
+Use small, cheap agents (Haiku; low effort for messages, medium for chats). They read, you manage. One agent per file, all started together:
+
+> Read `<skill>/references/judging.md` (section A) and `<judging>/msgs_N.tsv`. Judge every message by reading it, never with a script or keywords. They can be in any language. Write `<judging>/lab_m_N.csv`, then check that it has the same ids as the input. Open no other files. Final report: one line.
+
+For chats use section B, `chats_N.txt` and `lab_c_N.jsonl`, and ask for every `incident` with its evidence. If the user does not want agents, judge the files yourself in the same format.
+
+### 5. Score
+`python3 -I scripts/score.py --year YYYY`. Read the output in this order:
+1. **`judges`**: two judges saw the same items. If a flag has kappa under 0.6, do not score it; report it as uncertain.
+2. **`anchors`**: the same messages, last year's mark against this year's. Ignore flags with fewer than 10 marks. If the counts differ by more than about 15%, this year's judges are stricter or softer. Say so, and do not claim a change of that size.
+3. **`changes_p_value`**: above 0.05 means the change may be chance. Say "could be chance".
+
+"Staying in control" also needs corrections made without stopping the AI. Read `midwork_message` rows in the Orca archive, estimate the share that are real corrections, and add that to `stops_per_100`. Call it an estimate.
+
+### 6. Check before you believe
+Have one medium agent check against the original chats (only those under 30 days old still exist): every possible accident, and about 8 "done" chats. Give it a small search script, a limit of 20 tool calls, and the instruction to write "not checked" instead of guessing. Ask who caused each accident, what was harmed, and whether it was fixed. An exposed login key that may still work goes at the top of the report.
+
+### 7. Turning points
+Look for 4 to 7 moments when direction or way of working changed: jumps in `weeks`, first and last months of projects, `biggest_changes`, new words in the user's messages (for example "spec" or "interview me"), a new tool. For each: date, what changed, why it matters. The data shows what changed, not why, so mark the reasons as your reading and invite corrections.
+
+### 8. Report
+Copy `assets/template.html`, keep its order and style, and fill it in. Compare with `~/.claude/year-with-ai/<last year>/baseline.md`. Save it as `YYYY/report.html`. In an Orca chat, also copy it to the chat's visuals folder and show it. Look at a picture of the page in a wide and a narrow window before you hand it over. Then write `YYYY/baseline.md`: values and points per habit and period, chat results, code table, how well the judges agreed, goals for next year, and gaps in the data.
+
+## References
+- `references/metrics.md`: the seven skills, cut-off lines, and the code and chat measures. Read before steps 5 and 8. Keep the cut-offs unchanged, or years stop being comparable.
+- `references/judging.md`: the rules the judges follow. Same reason to keep it stable.
+- `references/references.md`: the research behind each metric, with what was really read. Read before citing a study.
+
+## Mistakes made in the first review, so you don't repeat them
+- **Counting folders as projects.** This happened twice: subfolders, then Orca's temporary chat folders. Both made focus look worse than it was. Use `projects_per_day`, which takes the folder a chat started in.
+- **Using only the terminal log.** Orca messages are not in `history.jsonl`; thousands can be missed.
+- **Counting test chats and copied chats.** People who build AI products often play the customer in test chats. `capture.py` marks these; check that new test folders are covered by `config.json`.
+- **Treating "is it done?" as checking.** It asks for a status, not for proof.
+- **Judging by eye without saving marks.** The numbers could not be checked and were off by up to 13 points.
+- **Measuring "code still in use" or "fixed again soon".** The first was ruled by borrowed code, the second was right in 1 of 10 samples. Both were dropped.
+- **Asking judges only "success or partial".** They answered "partial" for almost everything. Ask for the main job and who holds the next step.
+- **Calling output value.** Lines and changes show size. Nothing in the history shows time saved or business value; say that plainly.
