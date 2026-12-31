@@ -90,6 +90,8 @@ try {
       assert.ok(await run(`document.getElementById('body').innerText.trim().length`) > 40, `empty tab: ${where}`)
       assert.equal(await run(`[...document.querySelectorAll('.fluid')].filter(e => !e.querySelector('svg')).length`), 0, `a picture is missing: ${where}`)
       assert.doesNotMatch(await run(`document.getElementById('body').textContent`), /\[object|undefined|NaN/, where)
+      // The person's own page never invites them to make one.
+      assert.equal(await run(`document.querySelectorAll('#make, .yours, .mirror-make').length`), 0, `an invitation on the own page, ${where}`)
       // The mirror stands at the end of Character, and on no other tab.
       if (tab === 'character') await until(`the mirror, ${where}`, () => run(`!!document.querySelector('.mirror .mirror-share') && !!document.querySelector('.mirror .mirror-start')`))
       else assert.equal(await run(`document.querySelectorAll('.mirror').length`), 0, `a mirror, ${where}`)

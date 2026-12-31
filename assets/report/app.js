@@ -1,5 +1,6 @@
 // The trail of tabs, the two worlds and the headings. All text goes in as text, never as HTML.
-import { TABS, opening, PAGE, SENTENCES } from './words.js'
+import { TABS, opening, PAGE, SENTENCES, TEXT } from './words.js'
+import { SKILL } from './mirror.js'
 import { lay } from './road.js'
 import { $, clear, hide, PAGES } from './charts.js'
 import { offer } from './share.js'
@@ -73,6 +74,11 @@ function open() {
 
 // A tab opens at its top. Back and Forward return to where the reader was: each history entry is numbered, and its
 // place is kept here while the reader scrolls.
+// The heading shows that it has the focus only to someone who goes by keys.
+let keys = false
+addEventListener('keydown', () => keys = true, true)
+addEventListener('pointerdown', () => keys = false, true)
+
 history.scrollRestoration = 'manual'
 const places = new Map()
 let entry = history.state?.entry ?? Date.now(), byArrows = false
@@ -106,7 +112,7 @@ function change() {
   if (known == null) history.replaceState({ entry }, '')
   top(0); open(); hide()
   // The heading takes the focus, except while the arrow keys walk along the tabs.
-  if (!byArrows) box.querySelector('h1').focus({ preventScroll: true })
+  if (!byArrows) { const h = box.querySelector('h1'); h.classList.toggle('keys', keys); h.focus({ preventScroll: true }) }
   byArrows = false
   if (y) back(y)
   const stop = seek && content.querySelector(`section[data-stop="${CSS.escape(seek)}"]`)
@@ -122,6 +128,12 @@ addEventListener('hashchange', visit)
 new ResizeObserver(walk).observe(document.body)
 open(); sync(false); everyMinute(); requestAnimationFrame(() => root.classList.add('ready'))
 
+// On a shared page only: the way to one's own, in the header. road.js adds a line under each gate.
+function invite() {
+  root.classList.add('shared')
+  button.before($('a', { id: 'make', href: SKILL, target: '_blank', rel: 'noopener' }, TEXT.makeShort))
+}
+
 const read = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject(new Error(url)))
-Promise.all([read('data.json'), read(window.lang.story).catch(() => ({}))]).then(([d, t]) => { data = d; story = t; document.title = `${PAGE.title} ${d.year}`; words(); fill(); draw(); offer(d, t) },
+Promise.all([read('data.json'), read(window.lang.story).catch(() => ({}))]).then(([d, t]) => { data = d; story = t; if (d.shared) invite(); document.title = `${PAGE.title} ${d.year}`; words(); fill(); draw(); offer(d, t) },
   () => content.replaceChildren($('p', { class: 'loading' }, PAGE.loading)))

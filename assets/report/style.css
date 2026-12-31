@@ -254,7 +254,7 @@ svg text.mid-hour{font-size:22px;font-weight:800}
 /* ---- the world behind the whole page (road.js) ---- */
 /* The ground lies behind the land, so a page whose land is not painted yet is never white. */
 #panel{position:relative;z-index:0;min-height:100vh;background:#a6d3b0}:root[data-world=night] #panel{background:#123a3b}
-.words h1:focus:not(:focus-visible){outline:none}
+.words h1:focus:not(.keys){outline:none}
 .land{position:absolute;inset:0;z-index:-1;overflow:hidden}.land>div{position:absolute;inset:0}.land>div>svg{position:absolute;left:0;top:0;display:block}.land>div>img{position:absolute;left:0;display:block}
 :root{--mist:rgba(255,255,255,.93)}:root[data-world=night]{--mist:rgba(12,47,48,.92)}
 .walker{display:none}
@@ -338,6 +338,14 @@ svg text.mid-hour{font-size:22px;font-weight:800}
 .mirror-said{margin:0;font-size:14px;font-weight:700}.mirror-said:not(:empty){margin-top:6px;padding:2px 12px;border-radius:99px;background:var(--page)}
 .mirror-start{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 16px;border-radius:99px;background:color-mix(in srgb,var(--page) 82%,transparent);color:var(--text);font-weight:600;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.mirror-back,.pilgrim{transition:opacity .25s}.mirror-fly{animation:mirror-fly 6s ease-in-out infinite alternate}@keyframes mirror-fly{to{translate:9px -14px;opacity:.45}}}
+/* A shared page only: the way to one's own, in the header, under each gate and as the mirror's main button. */
+#make{margin-left:auto;margin-right:10px;height:40px;flex:none;padding:0 18px;border-radius:99px;background:#2445e8;color:#fff;font-weight:700;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}#make:hover{background:#1a36c4}
+#lang~#make,#make~#world{margin-left:0}
+@media(max-width:520px){.bar #make{padding:0 12px;margin-right:6px;font-size:14px}}
+@media(max-width:440px){.bar:has(#make) .word{display:none}}
+.yours{position:absolute;translate:-50% 0;z-index:1;width:max-content;margin:0;padding:3px 14px;border-radius:14px;background:color-mix(in srgb,var(--page) 88%,transparent);font-size:14px;line-height:1.6;text-align:center;text-wrap:balance}.yours a{color:var(--accent);font-weight:700;white-space:nowrap}
+.mirror-make{background:#2445e8;color:#fff}.mirror-make:hover{background:#1a36c4}.mirror-main:has(.mirror-make) .mirror-share{background:var(--page);color:var(--accent)}
+@media print{#make,.yours{display:none}}
 @media print{.mirror-back,.mirror-acts,.mirror-mist{display:none}}
 /* By night the moon lights the one who looks back. */
 :root[data-world=night] .mirror-who::after{content:'';position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(42% 44% at 50% 52%,rgba(196,236,228,.18),transparent)}

@@ -108,6 +108,25 @@ try {
   await walk('day', 1440, 900)
   assert.deepEqual(errors, [])
   await finish('day-1440', true)
+
+  // What a friend sees: the way to their own, on every tab. In the header, under the gate, and at the mirror.
+  const invited = async () => {
+    for (const tab of ['recap', 'journey', 'achievements', 'glimmers', 'stumbles', 'wisdom', 'character']) {
+      await send('Page.navigate', { url: 'about:blank' })
+      await send('Page.navigate', { url: `http://localhost:${port}/share/#${tab}` })
+      const end = tab === 'character' ? '.mirror-make' : '.yours a'
+      await until(`the invitation on ${tab}`, () => run(`!!document.getElementById('make') && !!document.querySelector('${end}')`))
+      const links = await run(`[...document.querySelectorAll('#make, ${end}')].map(a => [a.href, a.target, a.rel].join(' '))`)
+      assert.deepEqual(links, Array(2).fill('https://year-with-ai.rotexai.com/ _blank noopener'), tab)
+      assert.equal(await run(`document.querySelectorAll('.yours').length`), tab === 'character' ? 0 : 1, tab)
+    }
+    await size(360, 740); await wait(300)
+    assert.ok(await run(`document.documentElement.scrollWidth <= innerWidth && document.getElementById('sound').getBoundingClientRect().right <= innerWidth`), 'the header at 360')
+    await size(1440, 900)
+  }
+  await invited()
+  assert.deepEqual(errors, [])
+  await walk('day', 1440, 900); await finish('day-1440', true)
   assert.ok(await run(`document.querySelector('.share').textContent.includes('Nothing is on the internet yet.')`))
   assert.equal(await run(`document.querySelector('.share-frame').contentDocument.getElementById('share')`), null, 'no button on the shared page')
   assert.equal(await run(`document.querySelector('.share-zip').getAttribute('href')`), 'share.html')

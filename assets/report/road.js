@@ -3,7 +3,7 @@
 import * as wording from './words.js'
 import { TABS } from './words.js'
 import { scene, traveller } from './world.js'
-import { mirror, mirrorSize } from './mirror.js'
+import { mirror, mirrorSize, SKILL } from './mirror.js'
 
 const f = n => Math.round(n * 10) / 10
 function random(seed) { let a = seed * 2654435761 >>> 0; return () => { a = a + 0x6d2b79f5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
@@ -341,10 +341,20 @@ function walker(C, night) {
 function gateLink([x, y]) {
   let a = now.page.querySelector(':scope > .gate')
   const next = TABS[TABS.findIndex(t => t.id === now.tab) + 1]
-  if (!next) return a?.remove()
+  let line = now.page.querySelector(':scope > .yours')
+  if (!next) { line?.remove(); return a?.remove() }
   if (!a) { a = document.createElement('a'); a.className = 'gate'; now.page.append(a) }
   a.href = '#' + next.id; a.textContent = wording.TEXT?.onTo?.(next.name) ?? `On to ${next.name}`
   a.style.left = x + 'px'; a.style.top = y + 26 + 'px'
+  // On a shared page, one quiet line under the gate. It stands in the room below the road and moves nothing.
+  if (!document.documentElement.classList.contains('shared')) return
+  if (!line) {
+    line = document.createElement('p'); line.className = 'yours'
+    const see = document.createElement('a'); see.href = SKILL; see.target = '_blank'; see.rel = 'noopener'; see.textContent = wording.TEXT.seeYours
+    line.append(wording.TEXT.yoursToo + ' ', see); now.page.append(line)
+  }
+  line.style.left = x + 'px'; line.style.top = y + 26 + a.offsetHeight + 10 + 'px'
+  line.style.maxWidth = 2 * Math.min(x, now.W - x) - 24 + 'px'
 }
 
 // ---- Walking: the scroll says how far down the road, and the traveller comes there softly.

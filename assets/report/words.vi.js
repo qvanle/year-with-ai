@@ -285,6 +285,7 @@ export const TEXT = {
   shareFriend: 'Gửi cho bạn bè',
   linkCopied: 'Đã chép liên kết',
   makeYours: 'Làm hành trình của bạn',
+  makeShort: 'Tạo của bạn', yoursToo: 'Bạn cũng có một năm cùng AI.', seeYours: 'Xem của bạn',
   inMirror: name => `Trong gương: ${name}`,
   period: p => p.replace(/^Q/, 'Quý '),
   openTab: id => `Mở mục ${TABS.find(t => t.id === id).name}`,

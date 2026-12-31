@@ -295,6 +295,7 @@ export const TEXT = {
   shareFriend: 'Share with a friend',
   linkCopied: 'Link copied',
   makeYours: 'Make your own journey',
+  makeShort: 'Make yours', yoursToo: 'You had a year with AI too.', seeYours: 'See yours',
   inMirror: name => `In the mirror: ${name}`,
   period: p => p,
   openTab: id => `Open ${TABS.find(t => t.id === id).name}`,
