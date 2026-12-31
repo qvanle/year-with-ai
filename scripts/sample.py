@@ -14,7 +14,7 @@ def main():
         sys.exit(f"{out} already holds marks. Use --out for a new folder, so old marks are never mixed with a new sample.")
     rnd = random.Random(o.year); cuts = sorted(o.split or [f"{o.year}-07-01"])
     period = lambda t: 1 + sum(t[:10] >= c for c in cuts)
-    msgs = [m for m in archive(o.year, "messages") if m["words"] >= 4 and not m["skip"] and m["source"] != "sdk-cli"]
+    msgs = [m for m in archive(o.year, "messages") if m["words"] >= 4 and not m["skip"]]
     pick = []
     for p in range(1, len(cuts) + 2):
         pool = [m for m in msgs if period(m["time"]) == p]; print("period", p, "messages available", len(pool))
@@ -34,7 +34,7 @@ def main():
         return [p + parts[(i + 1) % len(parts)][:extra] for i, p in enumerate(parts)]
     for i, b in enumerate(batches([f"{i}\t{p[2]}" for i, p in zip(ids, pick)], 30), 1):
         open(f"{out}/msgs_{i}.tsv", "w").write("\n".join(b) + "\n")
-    chats = [c for c in archive(o.year, "chats") if not c["skip"] and c["human"] >= 3 and c["source"] != "sdk-cli"]
+    chats = [c for c in archive(o.year, "chats") if not c["skip"] and c["human"] >= 3]
     print("chats available", len(chats)); quarter = {}
     for c in chats:
         quarter.setdefault((int(c["start"][5:7]) - 1) // 3, []).append(c)

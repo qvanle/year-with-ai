@@ -2,8 +2,11 @@
 import csv, datetime as dt, glob, gzip, json, os, re
 
 HOME = os.path.expanduser("~")
-DATA = os.environ.get("YEAR_WITH_AI_DATA", HOME + "/.claude/year-with-ai")
+DATA = os.environ.get("YEAR_WITH_AI_DATA") or HOME + "/.year-with-ai"
 DEFAULT_CONFIG = {
+    "skip_tools": [],           # e.g. ["goose"]
+    "more_places": {},          # extra file patterns per tool, e.g. {"codex": ["~/other/sessions/**/*.jsonl"]}
+    # Claude Code homes. Apps that give Claude Code its own home need a line here.
     "transcript_roots": ["~/.claude", "~/Library/Application Support/orca/claude-profiles/*/home"],
     "history": "~/.claude/history.jsonl",
     "orca_db": "~/Library/Application Support/orca/agent-session-domain.db",  # skipped when Orca is not installed

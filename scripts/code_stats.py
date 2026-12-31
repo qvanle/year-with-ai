@@ -10,7 +10,7 @@ TESTS = re.compile(r"(^|/)(tests?|__tests__|e2e|spec)/|_test\.|\.test\.|\.spec\.
 FEATURE = re.compile(r"^\W*(feat|feature)\b|^\W*(\w+(\([\w\-/, ]+\))?: *)?(add|build|implement|create|introduce|support|enable|launch)\b", re.I)
 FIX = re.compile(r"\b(fix|fixes|fixed|bug|hotfix|broken|repair)\b", re.I)
 UNDO = re.compile(r"\b(revert|rollback|undo|restore)\b", re.I)
-AI = re.compile(r"claude|codex|copilot|cursor|gemini|anthropic|openai", re.I)
+AI = re.compile(r"claude|codex|copilot|cursor|gemini|anthropic|openai|aider|opencode|goose|devin|windsurf|antigravity|qwen|\bamp\b|droid", re.I)
 
 def git(d, *a, timeout=100):
     return subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, errors="ignore", timeout=timeout).stdout

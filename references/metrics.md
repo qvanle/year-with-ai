@@ -26,7 +26,7 @@ If habit 6 has no data for a period, compare the other six (maximum 23) and say 
 
 **Read with care**
 - *Speaking up* has no "more is better": many corrections can also mean unclear requests. That is why it stops at 3.
-- *Staying in control* is only partly counted; the corrections are an estimate.
+- *Staying in control* is only partly counted; the corrections are an estimate. Stops are known only for tools whose history shows them (`sees_stops`); the others are left out of this number.
 - *Focus* has no study behind its lines.
 
 ## Shown but not scored

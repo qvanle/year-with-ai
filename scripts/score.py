@@ -48,7 +48,7 @@ def parse_chats(path):
 
 def habits(year, start, end):
     """Measured directly from the archive, without judges."""
-    m = [x for x in archive(year, "messages") if start <= x["time"][:10] < end and not x["skip"] and x["source"] != "sdk-cli"]
+    m = [x for x in archive(year, "messages") if start <= x["time"][:10] < end and not x["skip"]]
     if not m:
         return None
     m.sort(key=lambda x: x["time"]); days = collections.defaultdict(list)
@@ -56,15 +56,15 @@ def habits(year, start, end):
         days[x["time"][:10]].append(x)
     T = [dt.datetime.fromisoformat(x["time"]) for x in m]
     near = [(a["chat"] != b["chat"]) for a, b, s, t in zip(m, m[1:], T, T[1:]) if (t - s).total_seconds() < 1800]
-    ap = [x for x in archive(year, "orca") if start <= x["time"][:10] < end]
+    ap = [x for x in archive(year, "events") if start <= x["time"][:10] < end]
     ask = [x for x in ap if x["kind"] == "approval" and x["what"] in ("Bash", "Write", "Edit", "WebFetch")]
-    app = [x for x in m if x["source"] != "cli"]
+    app = [x for x in m if x.get("sees_stops")]   # only tools whose history shows stops
     stops = sum(x["kind"] == "stop" and x["source"] != "cli" for x in ap)
-    return dict(messages=len(m), active_days=len(days), projects_per_day=round(st.mean(len({x["project"] for x in v}) for v in days.values()), 2),
+    return dict(messages=len(m), by_tool=dict(collections.Counter(x["tool"] for x in m).most_common()), active_days=len(days), projects_per_day=round(st.mean(len({x["project"] for x in v}) for v in days.values()), 2),
         chats_per_day=round(st.mean(len({x["chat"] for x in v}) for v in days.values()), 1),
         switch_chat_pct=round(100 * sum(near) / max(1, len(near)), 1), night_pct=round(100 * sum(t.hour < 6 for t in T) / len(T), 1),
         messages_with_keys=sum(x["had_key"] for x in m), stops_per_100=round(100 * stops / len(app), 1) if app else None,
-        full_access_pct=round(100 * sum(x["mode"] == "bypassPermissions" for x in app) / len(app), 1) if app else None,
+        full_access_pct=round(100 * sum(x["mode"] == "full" for x in app) / len(app), 1) if app else None,
         approvals=len(ask), approvals_yes=sum(str(x["answer"]).startswith("allow") for x in ask),
         approval_median_seconds=st.median(x["seconds"] for x in ask) if ask else None,
         midwork_messages=sum(x["kind"] == "midwork_message" for x in ap))
