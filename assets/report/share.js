@@ -165,6 +165,7 @@ function item(path, story) {
   if (a === 'title') return of(a, T.coverTitle)
   if (a === 'headline') return of(a, T.headline)
   if (a === 'conclusion' || a === 'findings') return of(`${a} ${b}`, a === 'conclusion' ? T.verdict(b) : T.finding(TABS.find(t => t.id === b)?.name || b))
+  if (a === 'reads') return of(`${a} ${b}`, T.reading)
   if (a === 'months') return of(`${a} ${b}`, T.month(+String(b).slice(5) - 1))
   if (a === 'questions' || a === 'carry') return of(`${a} ${b}`, `${NAMED[a]} ${b}`)
   if (a === 'character') return NAMED[b] ? of(`${b} ${c}`, NAMED[b] + nth(story.character?.[b], c), c === '?' ? null : c) : of(`${a} ${b}`, b === 'story' ? T.ownStory : T.ownSummary)
@@ -184,7 +185,9 @@ function marked(text, why) {
 function side(a, main, page) {
   const sides = a.other ? { [main]: a, [a.other.lang]: a.other } : { [a.lang || main]: a }
   const mine = sides[page], [lang, theirs] = Object.entries(sides).find(([l]) => l !== page) || []
-  return !mine || theirs && !mine.why.length && theirs.why.length ? { text: theirs.text, why: theirs.why, lang } : { text: mine.text, why: mine.why, lang: page }
+  if (!mine) return { text: theirs.text, why: theirs.why, lang }
+  // The page's language is always read; a line says so when only the other one has the words.
+  return { text: mine.text, why: mine.why, lang: page, other: !mine.why.length && theirs?.why.length ? lang : null }
 }
 
 // The titles of the hidden stumbles a part points to, or of the weaknesses when it points to no stumble.
@@ -305,13 +308,13 @@ function build(data, story) {
   function compare(answer) {
     const parts = new Map(), page = document.documentElement.lang, main = answer.see.story.lang
     // `kept` is what a "Keep" remembers, whichever language was read.
-    const add = (path, kept, shown, like = [], moment) => {
+    const add = (path, kept, shown, like = [], moment, unread) => {
       if (state.kept.has(path + '|' + kept)) return
       const it = item(path, story)
-      if (!parts.has(it.key)) parts.set(it.key, { ...it, texts: [], marks: [], like: [], moment })
+      if (!parts.has(it.key)) parts.set(it.key, { ...it, texts: [], marks: [], like: [], moment, unread })
       const p = parts.get(it.key); p.marks.push(path + '|' + kept); p.like.push(...like); if (shown.text) p.texts.push(shown)
     }
-    answer.ask.forEach(a => add(a.item, a.text, side(a, main, page), a.like, a.moment))
+    answer.ask.forEach(a => add(a.item, a.text, side(a, main, page), a.like, a.moment, a.unread))
     // A part that only reads like a stumble comes without its words.
     answer.similar.forEach(s => {
       const [name, id] = s.item.split(' ')
@@ -337,9 +340,9 @@ function build(data, story) {
     }
     const rows = [...parts].map(([key, p], n) => {
       const radio = (label, v) => el('label', { class: 'share-pick' }, el('input', { type: 'radio', name: 'share-part-' + n, value: v, onchange: () => { choice.set(key, v); check() } }), label)
-      const falls = pointed(p.like, story), reason = falls.length ? T.points(falls) : p.moment && T.realMoment
+      const falls = pointed(p.like, story), reason = falls.length ? T.points(falls) : p.moment ? T.realMoment : p.unread && T.unread
       return el('li', {}, el('fieldset', {}, el('legend', {}, p.name), reason && el('p', { class: 'share-why' }, reason),
-        p.texts.map(t => [t.lang !== page && el('p', { class: 'share-lang' }, T.inLang[t.lang]), el('p', { lang: t.lang }, marked(t.text, t.why))]),
+        p.texts.map(t => [t.lang !== page && el('p', { class: 'share-lang' }, T.inLang[t.lang]), el('p', { lang: t.lang }, marked(t.text, t.why)), t.other && el('p', { class: 'share-lang' }, T.otherReads[t.other])]),
         el('div', { class: 'share-row' }, p.id ? radio(T.out, 'out') : radio(T.change, 'change'), radio(T.keep, 'keep'))))
     })
     const rest = parts.size > 3 && button(T.keepRest, () => {

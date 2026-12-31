@@ -32,7 +32,7 @@ Give the person this first. It needs no judges and no waiting.
    ```bash
    python3 -I -c "import sys; sys.path.insert(0,'scripts'); from common import archive; [print(m['time'][:10], m['tool'], m['text'][:160]) for m in archive(YYYY,'messages') if not m['skip'] and m['time'][5:7]=='MM']"
    ```
-8. **Check the story:** `python3 -I scripts/share.py --check --year YYYY`. It writes nothing. For each language it lists the faults: what is missing or too long, wrong links between ids and names that must not be shown. Fix every fault and check again until it says "The story is ready." Below that it may list notes: numbers it found in no file of the year. For each note, keep the number only when you can name the file and line it comes from; else take it out.
+8. **Check the story:** `python3 -I scripts/share.py --check --year YYYY`. It writes nothing. For each language it lists the faults: what is missing or too long, wrong links between ids and names that must not be shown. Fix every fault and check again until it says "The story is ready." Below that it may list notes. For each number it found in no file of the year, keep the number only when you can name the file and line it comes from; else take it out. For parts with no `about`, read each against each stumble and write `about` (`references/story.md`).
 9. **Open the page:** `python3 -I scripts/serve.py --year YYYY` (default port 9325; use `--port` if it is busy). It runs on this computer only and prints the address. Start it in the background and give the person the address. Stop it when they are done, never while the page is publishing.
 
 Most habits stay unlit in the quick journey, and there is no total score. Staying in control and Focus can be lit already, because they are counted from the history. Say so: "Some habits need the full reading."
@@ -50,6 +50,7 @@ Use this for marks on all messages and chats, the scores, and a better story. It
 7. `python3 -I scripts/journey.py --year YYYY` again, then write `story.json` again (step 7 and 8 of the quick journey).
 
 ## 4. Share
+**Before the person shares, read once more.** Keep the stumbles in mind and read every part of the story, in each language, as a stranger who knows the person would. Where a part tells a stumble, also in other words or by its date, number or place, name the stumble in `about`. Good: "A fault at the checkout took November." gets `["s1"]`. Bad: it gets `[]` because it never says "payment bug". Then run `--check` again.
 
 The page has a **Share** button. Only the person presses it. Never press it, or **Publish on RotexAI**, for them, never publish by yourself and never answer RotexAI's questions. The dialog has five steps:
 1. **What others will see:** the tabs, the numbers, the story, the type, and the cover. Never messages, project or client names, keys, paths or the private warning.

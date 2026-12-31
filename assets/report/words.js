@@ -395,6 +395,8 @@ export const SHARE = {
   stillTells: 'Does this still tell a stumble?',
   points: falls => `It may tell ${falls.map(f => `“${f}”`).join(' and ')}, which you are not showing.`,
   realMoment: 'A real moment from your chats. Read it once more.', inLang: { en: 'In English', vi: 'In Vietnamese' },
+  otherReads: { en: 'It is the English version that reads like it.', vi: 'It is the Vietnamese version that reads like it.' },
+  unread: 'Your AI has not yet read this against your stumbles.', reading: 'The words under a chart',
   names: 'Are these names private?', namesHow: 'If one is private, ask your AI to take it out. Continue if none is.',
   more: n => `${things(n, 'more part shares', 'more parts share')} a word or number. Look for ${n === 1 ? 'it' : 'them'} in the preview.`,
   ready: 'Ready', day: 'Day', night: 'Night', world: 'World', sharedPage: 'The shared page',

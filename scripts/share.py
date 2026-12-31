@@ -270,7 +270,7 @@ def allowed_story(s, year):
                 c = {f: word(x[f], f"{part}.{k}") for f in ("title", "text", "explain") if f in x}
                 if x.get("chart") is not None:
                     c["chart"] = chart(x["chart"], f"{part}.{k}")
-                if k != "good" and "about" in x:
+                if "about" in x:
                     c["about"] = about(x["about"], f"{part}.{k}")
                 out[part][k] = c
             elif part == "findings" and isinstance(x, dict):
@@ -314,15 +314,19 @@ def allowed_story(s, year):
                     row["steps"] = [word(v, "lessons (steps)") for v in x["steps"]]
                 if "measure" in x:
                     row["measure"] = measure(x["measure"])
-            if name in ("turns", "lessons") and "about" in x:
+            if name != "stumbles" and "about" in x:
                 row["about"] = about(x["about"], name)
             out[name].append(row)
     v = s.get("questions") or []; story_need(isinstance(v, list) and len(v) <= 3, "questions")
     out["questions"] = [question(x) for x in v]                         # old `goals` and `carry` are never copied
     if s.get("character") is not None:
         out["character"] = allowed_character(s["character"], seen)
+    v = s.get("about", {})                                  # for the parts that are a plain sentence, not {..., about}
+    story_need(isinstance(v, dict), "about")
+    out["about"] = {k: about(x, k) for k, x in v.items() if PLAIN_PART.fullmatch(k)}
+    story_need(len(out["about"]) == len(v), "about (it names headline, reads <key>, findings <key>, conclusion <key> or questions <number>)")
     falls = {x["id"] for x in out["stumbles"]}
-    story_need(all(i in falls for x in linked(out) for i in x["about"]), "about: it names no stumble of this story")
+    story_need(all(i in falls for ids in [x["about"] for x in linked(out)] + list(out["about"].values()) for i in ids), "about: it names no stumble of this story")
     return out
 
 def allowed_character(c, seen):
@@ -337,7 +341,7 @@ def allowed_character(c, seen):
             row = dict({"id": x["id"]}, **{f: word(x[f], name) for f in ("title", "text") if f in x})
             if name != "advice" and x.get("chart") is not None:
                 row["chart"] = chart(x["chart"], name)
-            if name == "weaknesses" and "about" in x:
+            if "about" in x:
                 row["about"] = about(x["about"], name)
             if name == "advice":
                 story_need(x.get("for") in [w["id"] for w in out["weaknesses"]], "advice (for names no weakness)")
@@ -345,11 +349,17 @@ def allowed_character(c, seen):
             out[name].append(row)
     return out
 
+PLAIN_PART = re.compile(rf"headline|reads ({'|'.join(READS)})|findings ({'|'.join(FINDINGS)})|conclusion (good|gap|next)|questions [1-3]")
+
+def looked_at(story, name, x):
+    """Has the person's AI said which stumbles this part tells? [] is an answer; nothing is not."""
+    return "about" in x if isinstance(x, dict) else name in story.get("about", {})
+
 def linked(story):
     """Every part that says which stumbles it came from."""
-    found = [x for part in ("conclusion", "findings") for x in story[part].values()] + [x for n in ("turns", "lessons") for x in story[n]]
+    found = [x for part in ("conclusion", "findings") for x in story[part].values()] + [x for n in PARTS if n != "stumbles" for x in story[n]]
     found += story["questions"]
-    found += story.get("character", {}).get("weaknesses", [])
+    found += [x for n in CHARACTER for x in story.get("character", {}).get(n, [])]
     return [x for x in found if isinstance(x, dict) and "about" in x]
 
 # ---- what stays at home ----
@@ -482,9 +492,11 @@ tại sao|như vậy|như thế|có thể|không thể|bao giờ|chưa ai|không
 khi nào|bây giờ|hôm nay|ngày mai|rồi mới|mới được|đã xong|việc đã|khi xong|làm xong|cách làm|hai cách|bước nhỏ|từng bước|danh sách|
 kế hoạch|phần cũ|phần mới|bản mới|lần lưu|lưu bản|người lữ|lữ hành|đề nghị|so sánh|giải thích|chứng minh|chắc chắn|tin chắc|quên hỏi|
 điều gì|chuyện gì|việc gì|cái gì|một chỗ|chỗ nào|ở chỗ|tiếp theo|đi tiếp|làm tiếp|giữ lại|bỏ đi|bỏ phần|lên mạng|xây lại|dọn dẹp|
-ai sửa|ai nói|ai biết|ai làm|báo lỗi|trang báo|thứ hai|sửa trang|sửa đi|sửa lỗi|thử một|trường hợp|dễ sai|mất công|tốn công|khó tìm|muốn thấy|nhìn thấy|nhận được|gửi đi|viết một|một câu|câu ngắn""".replace("\n", "").split("|"))
+ai sửa|ai báo|ai nói|ai biết|ai làm|báo lỗi|trang báo|thứ hai|sửa trang|sửa đi|sửa lỗi|thử một|trường hợp|dễ sai|mất công|tốn công|khó tìm|muốn thấy|nhìn thấy|nhận được|gửi đi|viết một|một câu|câu ngắn""".replace("\n", "").split("|"))
 
 MOST_ASKED, RARE_UNDER = 8, 3
+
+MONTH_NAMES = set("january february march april june july august september october november december".split())
 
 def units(text, lang="en"):
     """{key: (as written, weight)} of what a sentence says. Weight 2 counts by itself (a name, a month, a word that is
@@ -504,7 +516,7 @@ def units(text, lang="en"):
             name = i > 0 and seen[:1].isupper() and not seen.isupper()
             key = low if lang == "vi" else stem(fold(seen))
             skip = low in USUAL_VI if lang == "vi" else key in NOTHING
-            if low.isdigit() or len(low) < (2 if lang == "vi" else 3) or (skip and not name):
+            if low in MONTH_NAMES or low.isdigit() or len(low) < (2 if lang == "vi" else 3) or (skip and not name):
                 last, row = None if lang == "vi" else last, []
                 continue
             put(key, low, 2 if name or lang != "vi" and key not in PLAIN else 0)
@@ -525,7 +537,7 @@ def units(text, lang="en"):
 
 def numbers(x):
     """The numbers in the words and the chart of a part that could point at a stumble: no small count, year or "of 100"."""
-    found = [n.replace(",", "") for s in texts(x) for n in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", s)]
+    found = [n.replace(",", "") for s in texts(x) for n in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", MONTH_WORDS.sub(" ", DATE.sub(" ", s)))]
     if isinstance(x, dict):
         for v in [x.get("chart")] + [v.get("chart") for v in x.values() if isinstance(v, dict)]:
             found += [f"{v[k]:g}" for k in ("value", "from", "to") if v and k in v]
@@ -560,9 +572,10 @@ def parts(story, title):
 def sentences(x):
     return " ".join(s if s[-1:] in ".?!" else s + "." for s in texts(x) if s)
 
-def tells(story, title, falls):
+def tells(story, title, falls, unread=frozenset()):
     """(how alike, entry) for the parts that may still tell a hidden stumble: they share a number with one, a rare word
-    that says something by itself, or two everyday words standing together. `falls` is {id: part}."""
+    that says something by itself, or two everyday words standing together. `falls` is {id: part}.
+    A part of `unread` is listed even when no word marks it."""
     lang = story["lang"]
     def read(x):
         every = {}
@@ -581,7 +594,7 @@ def tells(story, title, falls):
         rare = {k for k in mine if stand[k] - 1 < RARE_UNDER and any(k in w for _, w in theirs.values())}
         weight = {k: max([mine[k][1]] + [w[k][1] for _, w in theirs.values() if k in w]) for k in rare}
         strong = [k for k in rare if weight[k]]
-        if not (same or strong):
+        if not (same or strong or name in unread):
             continue
         why = []
         for k in sorted(strong):
@@ -591,7 +604,7 @@ def tells(story, title, falls):
         share = {i: len(numbered & nums) * 2 + sum(k in w for k in strong) for i, (nums, w) in theirs.items()}
         like = sorted((i for i in share if share[i]), key=lambda i: (-share[i], i))
         score = (-(len(same) * 2 + sum(weight[k] for k in strong)), -len(strong), len(found))
-        found.append((score, dict(item=name, text=sentences(x), why=same + sorted(why), like=like)))
+        found.append((score, dict(item=name, text=sentences(x), why=same + sorted(why), like=like, **({"unread": True} if name in unread else {}))))
     return found
 
 def telling(name, x):
@@ -631,7 +644,7 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
         dropped.append(dict(item=item, why=why))
 
     def came_from(item, x):
-        ids = [i for i in x.get("about", []) if i in unshown] if isinstance(x, dict) else []
+        ids = [i for i in (x.get("about", []) if isinstance(x, dict) else story.get("about", {}).get(item, [])) if i in unshown]
         if ids:
             gone(item, f"it is about stumble {', '.join(ids)}, which you are not showing"); hidden.extend(telling(item.split()[0], x))
         return bool(ids)
@@ -646,7 +659,7 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
     else:                                                   # a lesson still helps: only how to fix it is shown
         lessons = []
         for x in story["lessons"]:
-            kept = {k: v for k, v in x.items() if k in LESSON_KEPT}
+            kept = {k: v for k, v in x.items() if k in LESSON_KEPT or k == "about"}      # the link goes at the end
             if "about" in x:
                 hidden.extend(texts({k: x[k] for k in ("happened", "why", "text") if k in x}))
             if not any(texts(kept)):
@@ -659,7 +672,7 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
     # A question stays; why it is asked stays at home with its stumble.
     for i, x in enumerate(story["questions"], 1):
         if isinstance(x, dict) and unshown & set(x.get("about", [])):
-            del x["about"]
+            x["about"] = []
             if "why" in x:
                 hidden.append(x.pop("why"))
                 gone(f"questions {i} why", "it is about a stumble you are not showing")
@@ -693,7 +706,11 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
     if repeats(title, True):
         raise Refused("Nothing was written. Change these words and try again.",
                       [dict(item="title", line=None, what="it repeats something you are not showing")])
-    if repeats(story["headline"], False) or "headline" in also:
+    for name in ("months", "glimmers"):
+        story[name] = [x for x in story[name] if not came_from(f"{name} {x.get('id') or x.get('month')}", x)]
+    if came_from("headline", story["headline"]):
+        story["headline"] = ""
+    if story["headline"] and (repeats(story["headline"], False) or "headline" in also):
         story["headline"] = ""; gone("headline")
 
     def keeps(item, x, loose):
@@ -732,7 +749,7 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
     for k in list(story["reads"]):
         if k in READS_HOME:
             del story["reads"][k]; gone(f"reads {k}", "the shared page shows no exact numbers in that chart")
-        elif not keeps(f"reads {k}", story["reads"][k], True):
+        elif came_from(f"reads {k}", story["reads"][k]) or not keeps(f"reads {k}", story["reads"][k], True):
             del story["reads"][k]
     for name in PARTS:
         story[name] = [x for x in story[name]
@@ -750,15 +767,19 @@ def choose(story, show, leave_out, warning="", title="", also=frozenset()):
             elif keeps(f"advice {x['id']}", x, "about" not in weak[x["for"]]):
                 advice.append(x)
         character["advice"] = advice
+    # With a stumble hidden, a part nobody has read against the stumbles is asked about, whatever its words.
+    unread = {name for name, x in parts(story, title)
+              if x and name != "title" and not name.startswith("stumbles ") and not looked_at(story, name, x)} if stones_told else set()
     for x in linked(story):                                 # the links stay at home
         del x["about"]
+    story.pop("about", None)
 
     for name in MOMENT_WORDS:                               # the day of a moment stays at home
         for x in story[name]:
             if "date" in x:
                 x["date"] = x["date"][:7]
 
-    ask = [] if show else tells(story, title, {x["id"]: x for x in stones})       # with stumbles off, the person reads these again
+    ask = tells(story, title, {x["id"]: x for x in stones_told}, unread) if stones_told else []   # the person reads these again
     return dropped, similar, ask
 
 # ---- the check ----
@@ -1048,6 +1069,7 @@ def bones(story):
         out[name] = [one(x) for x in story[name]]
     for name in CHARACTER:
         out[name] = [one(x) for x in story.get("character", {}).get(name, [])]
+    out["about"] = {k: sorted(v) for k, v in story.get("about", {}).items()}
     out["headline"], out["questions"] = bool(story["headline"]), [one(x) for x in story["questions"]]
     return out
 
@@ -1103,6 +1125,7 @@ def chosen(files, show, leave_out, title):
                             if side.get("lang", main["lang"]) == story["lang"]), [])
                 if item not in moments:
                     moments[item] = dict(item=item, text=told, why=why, like=alike.get("like", []), moment=True,
+                                         **({"unread": True} if alike.get("unread") else {}),
                                          **({} if story is main else {"lang": story["lang"]}))
                 else:
                     moments[item]["other"] = dict(lang=story["lang"], text=told, why=why)
@@ -1222,13 +1245,15 @@ def prepare(year, ask):
         if k in ("features", "commits"):
             return sum(m[k] for m in facts["months"])
         return facts["road"][k]["days"] if k.startswith("longest") else facts["road"][k] if k == "days_on" else facts[k]
-    most = max(MOST_ASKED, sum(bool(x.get("moment")) for x in again))       # no moment is ever cut off the list
+    must = [x for x in again if x.get("moment") or x.get("unread")]         # never cut off the list
+    rest = [x for x in again if x not in must][:max(0, MOST_ASKED - len(must))]
+    asked = [x for x in again if x in must or x in rest]
     facts["stumbles_shown"] = ask["stumbles"]
     facts["cover"] = dict(title=title, facts=[dict(key=k, value=value(k)) for k in picked])
     facts["langs"] = [s["lang"] for s in stories]
     target = write(folder, facts, [(f[0], s) for f, s in zip(files, stories)])
     see = dict(data=facts, story=stories[0], **({"other": stories[1]} if len(stories) > 1 else {}))
-    return dict(ok=True, folder=target, see=see, left_out=dropped, similar=similar, ask=again[:most], more=max(0, len(again) - most), hits=[], look=short)
+    return dict(ok=True, folder=target, see=see, left_out=dropped, similar=similar, ask=asked, more=len(again) - len(asked), hits=[], look=short)
 
 # ---- the check for the person's AI ----
 
@@ -1412,7 +1437,24 @@ def review(year):
             now = journey_numbers(journey)
             notes += [f"{name}: {part}: journey.json does not hold {n} now" for part, n in unknown_numbers(story, now)]
         notes += [f"{name}: {part}: say where {n} comes from, or take it out" for part, n in unknown_numbers(story, known)]
+    if files[0][2]["stumbles"]:
+        notes += about_note(files[0][2])
     return faults_, notes
+
+def about_note(story):
+    """Which parts do not yet say what stumble they tell, beside the stumbles, so that an AI can say it."""
+    unread = [name for name, x in parts(story, "")
+              if x and name != "title" and not name.startswith("stumbles ") and name not in [f"reads {k}" for k in READS_HOME]
+              and not looked_at(story, name, x)]
+    if not unread:
+        return []
+    names = [n.replace("character ", "") for n in unread]
+    return ["about: " + str(len(names)) + " parts do not say which stumble they tell. Read each part below against each stumble. "
+            "A part tells a stumble when it speaks of the same event, also in other words, or gives its date, number or place. "
+            'Then add "about" to each, in every story file, with the ids it tells of, or [] when it tells none. '
+            'A part that is a plain sentence (headline, reads) goes in the top "about", by its name below.',
+            "  stumbles:"] + [f"    {x['id']} ({x.get('date', '')}): {x.get('title', '')}. {x.get('scene', '')}" for x in story["stumbles"]] + [
+            "  parts: " + ", ".join(names)]
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True)
@@ -1437,7 +1479,8 @@ def main():
     for x in out["similar"]:
         print("  compare:", x["item"], "with", x["like"])
     for x in out["ask"]:
-        question_ = "read this real moment again:" if x.get("moment") else "does this still tell a stumble?"
+        question_ = ("read this real moment again:" if x.get("moment") else
+                     "not yet read against your stumbles:" if x.get("unread") else "does this still tell a stumble?")
         print("  " + question_, x["item"], f"({', '.join(x['why'])}) -" if x["why"] else "-", x["text"])
         if "other" in x:
             print("    ", x["other"]["lang"] + ":", f"({', '.join(x['other']['why'])})" if x["other"]["why"] else "-", x["other"]["text"])

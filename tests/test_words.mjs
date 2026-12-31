@@ -68,7 +68,7 @@ for (const [lang, file, long] of [['en', 'sample_story.json', 1], ['vi', 'sample
   const fits = (t, n, what) => assert.ok(t?.trim() && words(t) <= n * long, `${lang} ${what}: ${words(t || '')} words: ${t}`)
   const numbers = (text, c) => { for (const n of !c ? [] : c.kind === 'change' ? [c.from, c.to] : [c.value]) assert.match(text, new RegExp(`\\b${n}\\b`), `${n} is not in: ${text}`) }
   const of = (name, min, max) => { assert.ok(s[name].length >= min && s[name].length <= max, `how many ${name}`); s[name].forEach(x => x.id && ids.push(x.id)); return s[name] }
-  assert.deepEqual(Object.keys(s).filter(k => k !== 'lang').sort(), ['headline', 'conclusion', 'findings', 'private_warning', 'turns', 'months', 'glimmers', 'stumbles', 'lessons', 'questions', 'character', 'reads'].sort())
+  assert.deepEqual(Object.keys(s).filter(k => k !== 'lang').sort(), ['headline', 'about', 'conclusion', 'findings', 'private_warning', 'turns', 'months', 'glimmers', 'stumbles', 'lessons', 'questions', 'character', 'reads'].sort())
   fits(s.headline, 14, 'headline'); assert.ok(s.private_warning === null || s.private_warning.trim())
   for (const k of ['good', 'gap', 'next']) {
     const c = s.conclusion[k]; fits(c.title, 8, k); fits(c.text, 20, k); numbers(c.text, c.chart); assert.ok(c.text.split(/[.?!](?:\s|$)/).filter(Boolean).length <= 2, c.text)

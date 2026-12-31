@@ -53,14 +53,15 @@ A login key found in a chat goes **only** in `private_warning`, in plain words, 
 ```
 {
  "headline": "...",
- "conclusion": {"good": {"title": "...", "text": "...", "chart": {...}}, "gap": {..., "about": ["s2"]}, "next": {..., "about": ["s2"]}},
- "findings": {"habits": {"title": "...", "text": "...", "advice": "..."}, "journey": {...}, "achievements": {...}, "glimmers": {...}, "stumbles": {...}},
+ "conclusion": {"good": {"title": "...", "text": "...", "chart": {...}, "about": []}, "gap": {..., "about": ["s2"]}, "next": {..., "about": ["s2"]}},
+ "findings": {"habits": {"title": "...", "text": "...", "advice": "...", "about": ["s1"]}, "journey": {...}, "achievements": {...}, "glimmers": {...}, "stumbles": {...}},
  "reads": {"sun": "...", "hours": "...", "week": "...", "months": "...", "endings": "...", "calendar": "...", "weekhours": "...", "walks": "...",
            "turns": "...", "made": "...", "ends": "...", "craft": "...", "sides": "...", "habitlines": "..."},
  "private_warning": null,
- "turns":    [{"id": "t1", "date": "YYYY-MM-DD", "week": "YYYY-MM-DD", "title": "...", "text": "...", "reason": "...", "advice": "..."}],
- "months":   [{"month": "YYYY-MM", "text": "..."}],
- "glimmers": [{"id": "g1", "date": "YYYY-MM-DD", "title": "...", "scene": "...", "did": "...", "result": "...", "why": "...", "again": "...", "chart": {...}}],
+ "about":    {"headline": [], "reads sun": [], "reads week": [], "reads craft": ["s3"]},
+ "turns":    [{"id": "t1", "date": "YYYY-MM-DD", "week": "YYYY-MM-DD", "title": "...", "text": "...", "reason": "...", "advice": "...", "about": []}],
+ "months":   [{"month": "YYYY-MM", "text": "...", "about": []}],
+ "glimmers": [{"id": "g1", "date": "YYYY-MM-DD", "title": "...", "scene": "...", "did": "...", "result": "...", "why": "...", "again": "...", "chart": {...}, "about": []}],
  "stumbles": [{"id": "s1", "date": "YYYY-MM-DD", "title": "...", "scene": "...", "cost": "...", "sign": "...", "chart": {...}}],
  "lessons":  [{"id": "l1", "title": "...", "about": ["s2"], "happened": "...", "why": "...", "steps": ["...", "...", "..."],
                "weak": "...", "better": "...", "say": "...",
@@ -68,12 +69,25 @@ A login key found in a chat goes **only** in `private_warning`, in plain words, 
                "check": "one month"}],
  "questions": [{"ask": "...", "why": "...", "about": ["s3"]}],
  "character": {
-   "strengths":  [{"id": "k1", "title": "...", "text": "...", "chart": {...}}],
+   "strengths":  [{"id": "k1", "title": "...", "text": "...", "chart": {...}, "about": ["s2"]}],
    "weaknesses": [{"id": "w1", "title": "...", "text": "...", "chart": {...}, "about": ["s1"]}],
-   "advice":     [{"id": "a1", "title": "...", "text": "...", "for": "w1"}]}
+   "advice":     [{"id": "a1", "title": "...", "text": "...", "for": "w1", "about": ["s1"]}]}
 }
 ```
-Every `id` is used once in the whole file. `week` is the Monday of the week that holds `date`. `about` names the stumbles a part comes from, so that it stays at home when stumbles are off.
+Every `id` is used once in the whole file. `week` is the Monday of the week that holds `date`. `about` says which stumbles a part tells: see the next part.
+
+## `about`: which stumble a part tells
+A person may share the page without a stumble. The program cannot understand meaning, so **you** decide for every part. Write `about` on each turn, month, glimmer, lesson, question, strength, weakness, advice, finding and conclusion. The headline and the `reads` are plain sentences, so they go in the top `about` by name (`"headline"`, `"reads craft"`; not needed for `sun`, `hours`, `walks` and `calendar`, which are never shared).
+
+- Read the part against each stumble. It tells one when it speaks of the same event, also in other words, or gives its date, its number or its place.
+- `"about": ["s2"]` means it tells that stumble. It stays at home when the stumble does.
+- `"about": []` means you looked and it tells none. Never write it without looking.
+- Leaving `about` out means nobody looked. The person is then asked about that part, one by one.
+- Every language file holds the same `about`.
+
+With the stumble s1 "A payment bug fixed, then back again" (7 chats, November):
+- Good: month "Most of November went on a fault at the checkout." has `"about": ["s1"]`. Other words, the same event.
+- Bad: the same sentence with `"about": []`, because it never says "payment" or "bug". A reader who knows the person still sees the stumble.
 
 A `chart` is one of:
 ```
@@ -177,7 +191,7 @@ The last tab is the end of the tale. Its legend describes the type in general an
 - They are about **ways of working**, never about the person's worth, mind or character. "Asks for proof late" is a way of working; "careless" is a judgement.
 - No diagnosis and no names of conditions. Never guess at health, mood or private life.
 - `advice`: one for each weakness (`for` names it), one sentence to do **in the next chat** that names the title of the lesson showing how. It does not repeat the lesson.
-- A weakness that comes from a stumble names it in `about`, so that it stays at home when stumbles are off.
+- A weakness that comes from a stumble names it in `about`, as every part does.
 - Without this part the page shows the fixed words of the type.
 
 ## Order

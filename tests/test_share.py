@@ -367,6 +367,10 @@ def one_day_counts():
     d = build({"2026-01-05": 3}, {"2026-01-05": 9})
     assert d["craft"][0]["per_active_day"] is None
 
+def marked(out):
+    """The questions the word check raises, without those asked only because nobody has read the part."""
+    return [x for x in out["ask"] if x["why"]]
+
 def review():
     """What an independent review got through (H2 to M5, L2, L3)."""
     shutil.rmtree(DATA); make(DATA, "full", "MCHB"); save("journey.json", journey.journey(2026))
@@ -419,7 +423,7 @@ def review():
     # M1: with stumbles off the person reads what is left; the title is compared too
     st = dict(FALLS, headline="Payment broke again in 7 chats.", months=[dict(month="2026-05", text="The payment problem returned.")])
     out = made(st, dict(ASK, stumbles=False))
-    asked = {x["item"]: x for x in out["ask"]}
+    asked = {x["item"]: x for x in marked(out)}
     assert asked["headline"]["why"] == ["7", "payment"] and asked["months 2026-05"]["why"] == ["payment", "problem"], asked
     assert "conclusion good" not in asked and "lessons l2" not in asked and out["more"] == 0, asked
     assert made(st)["ask"] == []
@@ -429,16 +433,16 @@ def review():
         conclusion=dict(next=dict(title="Find cause", text="Find why payment breaks.", chart=dict(kind="count", value=7, unit="chats"))),
         findings={})
     out = made(reworded, dict(ASK, stumbles=False))
-    assert {x["item"] for x in out["ask"]} == {"headline", "turns t1", "months 2026-05", "conclusion next"}, out["ask"]
+    assert {x["item"] for x in marked(out)} == {"headline", "turns t1", "months 2026-05", "conclusion next"}, out["ask"]
     # a small count, a year, "of 100" and everyday words are not enough; at most 8, most alike first
     quiet = dict(FALLS, headline="In 2026 the traveller saved 2 of 100 short files.", conclusion={}, findings={}, turns=[],
                  glimmers=[], lessons=[])
-    assert made(quiet, dict(ASK, stumbles=False))["ask"] == []
+    assert marked(made(quiet, dict(ASK, stumbles=False))) == []
     # a rare word counts by itself, and the question names the stumbles it points to
-    asked = made(dict(quiet, headline="The payment files were kept."), dict(ASK, stumbles=False))["ask"]
+    asked = marked(made(dict(quiet, headline="The payment files were kept."), dict(ASK, stumbles=False)))
     assert [(x["item"], x["why"]) for x in asked] == [("headline", ["payment"])] and asked[0]["like"], asked
-    many = dict(quiet, months=[dict(month=f"2026-{m:02}", text="There were 71 files.") for m in range(1, 11)],
-                headline="The payment problem came back in 71 of 7 chats.")
+    many = dict(quiet, months=[dict(month=f"2026-{m:02}", text="There were 71 files.", about=[]) for m in range(1, 11)],
+                headline="The payment problem came back in 71 of 7 chats.", about=dict(headline=[]))
     out = made(many, dict(ASK, stumbles=False))
     assert len(out["ask"]) == 8 and out["more"] == 3 and out["ask"][0]["item"] == "headline", out
     shutil.rmtree(f"{Y}/share")
@@ -491,7 +495,7 @@ def character():
     def part(i, title, text, **more):
         return dict(id=i, title=title, text=text, **more)
     who = dict(summary="A traveller who plans first.", story="The traveller drew a map and walked it to the end.",
-        strengths=[part("g9", "Asks proof", "Proof was asked in 48 chats.", chart=dict(kind="count", value=48, unit="chats"))],
+        strengths=[part("g9", "Asks proof", "Proof was asked in 48 chats.", about=[], chart=dict(kind="count", value=48, unit="chats"))],
         weaknesses=[part("w1", "Vague orders", "The goal was often left unsaid.", about=["s2"]), part("w2", "Late nights", "Checks were rushed at night.")],
         advice=[part("a1", "Name it", "Write the result first.", **{"for": "w1"}), part("a2", "Sleep", "Check in the morning.", **{"for": "w2"})])
     base = dict(FALLS, character=who)
@@ -607,7 +611,8 @@ def two_languages():
     save("story.vi.json", dict(FALLS_VI, turns=[dict(FALLS_VI["turns"][0], text="Lỗi thanh toán cứ quay lại.")]))
     out = made(en, dict(ASK, stumbles=False))
     asked = {x["item"]: x for x in out["ask"]}
-    assert asked["turns t1"]["lang"] == "vi" and asked["turns t1"]["text"] == "The long rebuild. Old code was removed.", asked
+    t1 = asked["turns t1"]
+    assert t1["text"] == "The long rebuild. Old code was removed." and not t1["why"] and t1["other"]["lang"] == "vi" and t1["other"]["why"], t1
     shutil.rmtree(f"{Y}/share")
 
     # the checks run on both
@@ -646,7 +651,7 @@ def ready(journey_facts):
         return dict(id=i, **k)
     chart = dict(kind="share", value=100, of=100, unit="of 100")
     words = dict(title="A step", text="The road was walked.")
-    return dict(headline="The traveller learned to plan first.",
+    story = dict(headline="The traveller learned to plan first.",
         conclusion={k: dict(words, chart=chart) for k in ("good", "gap", "next")}, private_warning=None,
         turns=[item(f"t{i}", date="2026-03-04", week="2026-03-02", **words) for i in range(3)],
         months=[dict(month=m["month"], text="A quiet month.") for m in journey_facts["months"]],
@@ -660,6 +665,36 @@ def ready(journey_facts):
         character=dict(strengths=[item(f"k{i}", chart=chart, **words) for i in range(3)],
                        weaknesses=[item(f"w{i}", chart=chart, **words) for i in range(3)],
                        advice=[item(f"a{i}", **{"for": f"w{i}"}, **words) for i in range(3)]))
+    c = story["character"]                                   # every part has been read against the stumbles
+    for x in list(story["conclusion"].values()) + story["turns"] + story["months"] + story["glimmers"] + story["lessons"] + \
+            c["strengths"] + c["weaknesses"] + c["advice"]:
+        x["about"] = []
+    story["about"] = {k: [] for k in ["headline"] + [f"questions {i}" for i in (1, 2, 3)]}
+    return story
+
+def about_links():
+    """What the person's AI says of each part decides: it stays home, it is asked, or the words are left to decide."""
+    story = dict(FALLS, about={"headline": ["s1"], "reads months": ["s1"], "reads made": []}, headline="It happened once more.",
+                 reads=dict(months="One month held it.", made="Small steps.", ends="Most jobs end well."),
+                 months=[dict(month="2026-04", text="That night came back.", about=["s1"]), dict(month="2026-05", text="The site opened.", about=[]),
+                         dict(month="2026-06", text="A calm time.")])
+    for ask in (dict(ASK, stumbles=False), dict(ASK, leave_out=["s1"])):
+        out = made(story, ask); d = json.loads(shared("story.json"))
+        assert not d["headline"] and list(d["reads"]) == ["made", "ends"] and [m["month"] for m in d["months"]] == ["2026-05", "2026-06"], d
+        assert "about" not in shared("story.json")
+        asked = {x["item"]: x for x in out["ask"]}
+        assert asked["months 2026-06"]["unread"] and asked["reads ends"]["unread"], asked
+        assert "months 2026-05" not in asked and "reads made" not in asked, asked
+        shutil.rmtree(f"{Y}/share")
+    assert not [x for x in made(story)["ask"] if x.get("unread")]                    # all is shown: nothing to hide
+    shutil.rmtree(f"{Y}/share")
+    many = dict(FALLS, months=[dict(month=f"2026-{m:02}", text="A calm time.") for m in range(1, 13)])
+    out = made(many, dict(ASK, stumbles=False)); shutil.rmtree(f"{Y}/share")
+    assert sum(x["item"].startswith("months ") for x in out["ask"]) == 12 and not out["more"], out       # none is ever cut
+    refused(dict(FALLS, about={"headline": ["s9"]})); refused(dict(FALLS, about={"title": []}))
+    for name in ("sample_story.json", "sample_story.vi.json"):                       # the samples show the whole field
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), encoding="utf-8") as f:
+            assert share.about_note(share.allowed_story(json.load(f), 2026)) == [], name
 
 def before_the_page():
     """--check says what must change, and writes nothing."""
@@ -674,6 +709,10 @@ def before_the_page():
         return r.returncode, r.stdout
     good = ready(facts)
     assert run(good) == (0, "The story is ready.\n")
+    # a part that says nothing of the stumbles is a note with the stumbles beside it, and does not stop the page
+    old = copy.deepcopy(good); del old["about"]["headline"]; del old["turns"][1]["about"]; del old["character"]["strengths"][0]["about"]
+    code, said = run(old)
+    assert code == 0 and "3 parts do not say" in said and "parts: headline, turns t1, strengths k0" in said and "s0 (2026-05-06): A fall." in said, said
     bad = copy.deepcopy(good)
     bad["headline"] = "word " * 15; del bad["conclusion"]["gap"]; bad["months"].pop(); bad["character"]["advice"].pop()
     bad["lessons"][0]["happened"] = "The garden grew in 4321 steps."
@@ -897,7 +936,8 @@ def everyday_words():
     """A common word never counts by itself; in Vietnamese a word of two syllables is one word."""
     for text, lang in (("The guest was told what it costs.", "en"), ("Kết quả.", "vi")):
         assert all(w == 0 for k, (_, w) in share.units(text, lang).items() if " " not in k or lang == "vi"), (text, share.units(text, lang))
-    assert share.units("Zebra in November.")["zebra"][1] == share.units("Zebra in November.")["november"][1] == 2
+    assert share.units("Zebra in November.")["zebra"][1] == 2 and "november" not in share.units("Zebra in November.")
+    assert share.numbers("Từ tháng 7, ngày 12.") == share.numbers("From March 14.") == set() and share.numbers("Đã 7 lần.") == {"7"}
     assert share.units("Bấm thanh toán.", "vi")["thanh toán"][1] == 2
 
 def main():
@@ -1074,7 +1114,7 @@ def main():
     one = journey.journey(2026)
     one["week_hours"] = [[7] * 24] * 7
     assert share.shared_facts(one)["week_hours"] == [[5] * 24] * 7
-    everyday_words(); one_day_counts(); review(); vietnamese(); two_languages(); before_the_page(); folder_names(); stale(); one_file()
+    everyday_words(); one_day_counts(); review(); vietnamese(); two_languages(); before_the_page(); about_links(); folder_names(); stale(); one_file()
     print("share: all checks passed")
 
 if __name__ == "__main__":

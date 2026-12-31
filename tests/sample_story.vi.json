@@ -1,6 +1,25 @@
 {
  "lang": "vi",
  "headline": "Sau 278 ngày làm việc, người lữ hành bắt đầu đòi xem bằng chứng.",
+ "about": {
+  "headline": [],
+  "reads sun": [],
+  "reads hours": [],
+  "reads week": [],
+  "reads months": [],
+  "reads endings": [],
+  "reads calendar": [],
+  "reads weekhours": [],
+  "reads walks": [],
+  "reads turns": [],
+  "reads made": [],
+  "reads ends": [],
+  "reads sides": [],
+  "reads habitlines": [],
+  "reads craft": [
+   "s3"
+  ]
+ },
  "conclusion": {
   "good": {
    "title": "Bảo AI chạy thử trước khi tin",
@@ -10,7 +29,8 @@
     "from": 6,
     "to": 12,
     "unit": "trong 100 tin nhắn"
-   }
+   },
+   "about": []
   },
   "gap": {
    "title": "Chưa nói rõ mình muốn kết quả gì",
@@ -52,7 +72,8 @@
    "title": "Xây lại một phần lớn",
    "text": "Trong 100 lần lưu bản mới của tháng 3, có 40 lần là để bỏ phần cũ.",
    "reason": "bản đầu đã quá khó sửa.",
-   "advice": "Trước khi xây lại, hãy hỏi AI phần nào còn giữ được."
+   "advice": "Trước khi xây lại, hãy hỏi AI phần nào còn giữ được.",
+   "about": []
   },
   {
    "id": "t2",
@@ -61,7 +82,8 @@
    "title": "Trang đặt chỗ lên mạng",
    "text": "Khách bắt đầu dùng được trang, sau 102 lần lưu bản mới trong tháng 5.",
    "reason": "các phần chính đã xong và đã chạy thử.",
-   "advice": "Cứ đưa lên từng bước nhỏ và kiểm tra từng bước."
+   "advice": "Cứ đưa lên từng bước nhỏ và kiểm tra từng bước.",
+   "about": []
   },
   {
    "id": "t3",
@@ -70,7 +92,8 @@
    "title": "Bắt đầu lên kế hoạch trước",
    "text": "Từ tháng 7, số tin bàn cách làm trước khi làm tăng từ 4 lên 12 trong 100 tin.",
    "reason": "lần xây lại cho thấy đoán mò rất tốn công.",
-   "advice": "Việc lớn thì tiếp tục bảo AI viết kế hoạch ngắn trước."
+   "advice": "Việc lớn thì tiếp tục bảo AI viết kế hoạch ngắn trước.",
+   "about": []
   },
   {
    "id": "t4",
@@ -79,7 +102,11 @@
    "title": "Bắt đầu bảo AI chạy thử",
    "text": "Số tin bảo AI chạy thử tăng từ 6 lên 12 trong 100 tin.",
    "reason": "lỗi cứ quay lại sau khi AI báo đã xong.",
-   "advice": "Giữ thói quen này, và tự mở kết quả ra xem nữa."
+   "advice": "Giữ thói quen này, và tự mở kết quả ra xem nữa.",
+   "about": [
+    "s1",
+    "s3"
+   ]
   },
   {
    "id": "t5",
@@ -88,57 +115,74 @@
    "title": "Một tháng toàn sửa lỗi",
    "text": "Trong 100 lần lưu bản mới của tháng 11, có 34 lần là để chữa lỗi.",
    "reason": "nhiều phần mới lên mạng và lỗi lộ ra.",
-   "advice": "Gặp lỗi thì hỏi nguyên nhân trước rồi mới sửa."
+   "advice": "Gặp lỗi thì hỏi nguyên nhân trước rồi mới sửa.",
+   "about": [
+    "s1"
+   ]
   }
  ],
  "months": [
   {
    "month": "2026-01",
-   "text": "Trang đầu của một trang đặt chỗ nhỏ, 132 lần lưu bản mới trong 26 ngày."
+   "text": "Trang đầu của một trang đặt chỗ nhỏ, 132 lần lưu bản mới trong 26 ngày.",
+   "about": []
   },
   {
    "month": "2026-02",
-   "text": "Làm xong đăng ký và đăng nhập, kèm 18 phần tự dò lỗi."
+   "text": "Làm xong đăng ký và đăng nhập, kèm 18 phần tự dò lỗi.",
+   "about": []
   },
   {
    "month": "2026-03",
-   "text": "Bắt đầu xây lại lớn, 40 trong 100 lần lưu bản mới là để bỏ phần cũ."
+   "text": "Bắt đầu xây lại lớn, 40 trong 100 lần lưu bản mới là để bỏ phần cũ.",
+   "about": []
   },
   {
    "month": "2026-04",
-   "text": "Thêm trả tiền trên mạng, kèm 27 phần tự dò lỗi."
+   "text": "Thêm trả tiền trên mạng, kèm 27 phần tự dò lỗi.",
+   "about": []
   },
   {
    "month": "2026-05",
-   "text": "Trang đặt chỗ lên mạng sau 102 lần lưu bản mới."
+   "text": "Trang đặt chỗ lên mạng sau 102 lần lưu bản mới.",
+   "about": []
   },
   {
    "month": "2026-06",
-   "text": "Tháng lặng hơn, 45 lần lưu bản mới, phần lớn là sửa nhỏ."
+   "text": "Tháng lặng hơn, 45 lần lưu bản mới, phần lớn là sửa nhỏ.",
+   "about": []
   },
   {
    "month": "2026-07",
-   "text": "Làm trang quản trị trong 12 cuộc trò chuyện."
+   "text": "Làm trang quản trị trong 12 cuộc trò chuyện.",
+   "about": []
   },
   {
    "month": "2026-08",
-   "text": "Nghỉ và đọc: 13 ngày trên đường, phần nhiều là hỏi."
+   "text": "Nghỉ và đọc: 13 ngày trên đường, phần nhiều là hỏi.",
+   "about": []
   },
   {
    "month": "2026-09",
-   "text": "Thêm thư nhắc hẹn trong 23 ngày."
+   "text": "Thêm thư nhắc hẹn trong 23 ngày.",
+   "about": []
   },
   {
    "month": "2026-10",
-   "text": "Một trang nhỏ thứ hai làm từ đầu đến xong trong 19 ngày."
+   "text": "Một trang nhỏ thứ hai làm từ đầu đến xong trong 19 ngày.",
+   "about": []
   },
   {
    "month": "2026-11",
-   "text": "Phần lớn là sửa: 34 trong 100 lần lưu bản mới là để chữa lỗi."
+   "text": "Phần lớn là sửa: 34 trong 100 lần lưu bản mới là để chữa lỗi.",
+   "about": [
+    "s1"
+   ]
   },
   {
    "month": "2026-12",
-   "text": "Viết ghi chú cho năm sau, và bỏ 3 phần cũ."
+   "text": "Viết ghi chú cho năm sau, và bỏ 3 phần cũ.",
+   "about": []
   }
  ],
  "glimmers": [
@@ -155,7 +199,8 @@
     "kind": "count",
     "value": 48,
     "unit": "cuộc trò chuyện"
-   }
+   },
+   "about": []
   },
   {
    "id": "g2",
@@ -170,7 +215,8 @@
     "kind": "count",
     "value": 31,
     "unit": "cuộc trò chuyện"
-   }
+   },
+   "about": []
   },
   {
    "id": "g3",
@@ -185,7 +231,8 @@
     "kind": "count",
     "value": 14,
     "unit": "cuộc trò chuyện"
-   }
+   },
+   "about": []
   }
  ],
  "stumbles": [
@@ -341,7 +388,10 @@
      "from": 30,
      "to": 55,
      "unit": "trong 100 tin nhắn"
-    }
+    },
+    "about": [
+     "s2"
+    ]
    },
    {
     "id": "k2",
@@ -352,7 +402,8 @@
      "from": 6,
      "to": 12,
      "unit": "trong 100 tin nhắn"
-    }
+    },
+    "about": []
    },
    {
     "id": "k3",
@@ -363,7 +414,8 @@
      "from": 4,
      "to": 12,
      "unit": "trong 100 tin nhắn"
-    }
+    },
+    "about": []
    }
   ],
   "weaknesses": [
@@ -413,19 +465,28 @@
     "id": "a1",
     "title": "Viết kết quả trước",
     "text": "Trong yêu cầu tiếp theo, hãy tả kết quả bạn muốn, theo bài học “Nói rõ thế nào là xong”.",
-    "for": "w1"
+    "for": "w1",
+    "about": [
+     "s2"
+    ]
    },
    {
     "id": "a2",
     "title": "Hỏi vì sao trước",
     "text": "Lần tới gặp lỗi, hãy hỏi nguyên nhân trước, theo bài học “Tìm nguyên nhân trước rồi mới sửa”.",
-    "for": "w2"
+    "for": "w2",
+    "about": [
+     "s1"
+    ]
    },
    {
     "id": "a3",
     "title": "Thử rồi mới gật",
     "text": "Khi AI báo xong, hãy bảo nó chạy thử, theo bài học “Xem chạy thật rồi mới đồng ý”.",
-    "for": "w3"
+    "for": "w3",
+    "about": [
+     "s3"
+    ]
    }
   ]
  },
@@ -433,27 +494,37 @@
   "habits": {
    "title": "Làm gọn từng việc, nhưng nên hỏi vì sao nhiều hơn",
    "text": "Đầu năm người lữ hành làm 3 dự án một ngày, bây giờ chỉ 1, nên đỡ phải kể lại từ đầu cho AI. Số tin nêu kết quả, giới hạn hoặc lý do tăng từ 30 lên 55 trong 100 tin. Chỉ 18 trong 100 tin hỏi vì sao, nên khó biết vì sao một lỗi cứ quay lại.",
-   "advice": "Khi AI sửa xong một lỗi, hãy hỏi nó vì sao lỗi đó xảy ra."
+   "advice": "Khi AI sửa xong một lỗi, hãy hỏi nó vì sao lỗi đó xảy ra.",
+   "about": [
+    "s1"
+   ]
   },
   "journey": {
    "title": "Làm khá đều, và có lúc biết nghỉ hẳn",
    "text": "Trong 365 ngày, người lữ hành làm việc với AI 278 ngày. Đợt làm liền dài nhất là 20 ngày, đợt nghỉ dài nhất là 10 ngày. Tháng 8 chậm hẳn lại, chỉ có 47 tin nhắn.",
-   "advice": "Sau mỗi đợt làm dài, hãy chừa sẵn một ngày nghỉ và ghi lại việc đang dở."
+   "advice": "Sau mỗi đợt làm dài, hãy chừa sẵn một ngày nghỉ và ghi lại việc đang dở.",
+   "about": []
   },
   "achievements": {
    "title": "Thêm nhiều tính năng, và cách làm chắc tay dần",
    "text": "Người lữ hành đã thêm 278 tính năng qua 1.131 lần lưu bản mới. Trong 100 lần lưu, số có kèm phần tự dò lỗi tăng từ 22 lên 61, còn số để chữa lỗi giảm từ 31 xuống 15.",
-   "advice": "Khi thêm tính năng mới, hãy bảo AI viết kèm phần tự dò lỗi ngay từ đầu."
+   "advice": "Khi thêm tính năng mới, hãy bảo AI viết kèm phần tự dò lỗi ngay từ đầu.",
+   "about": []
   },
   "glimmers": {
    "title": "Làm tốt nhất khi dừng lại trước việc làm rồi khó lấy lại",
    "text": "Cả ba khoảnh khắc đều giống nhau ở một điểm: người lữ hành dừng lại trước khi đi tiếp. Họ bảo AI chạy thử, đọc danh sách sắp xóa và hỏi vì sao.",
-   "advice": "Trước việc làm rồi khó lấy lại, hãy dừng và xin AI cho xem nó sắp làm gì."
+   "advice": "Trước việc làm rồi khó lấy lại, hãy dừng và xin AI cho xem nó sắp làm gì.",
+   "about": []
   },
   "stumbles": {
    "title": "Hay đi tiếp khi mọi thứ còn chưa rõ",
    "text": "Các chỗ vấp có chung một gốc: làm tiếp khi chưa rõ đích hoặc chưa kiểm tra. 71 trong 100 yêu cầu không nói thế nào là xong. 9 cuộc trò chuyện khép lại khi câu trả lời chưa được kiểm tra.",
-   "advice": "Trước khi gửi yêu cầu, hãy viết một câu tả kết quả bạn muốn thấy."
+   "advice": "Trước khi gửi yêu cầu, hãy viết một câu tả kết quả bạn muốn thấy.",
+   "about": [
+    "s2",
+    "s3"
+   ]
   }
  },
  "reads": {

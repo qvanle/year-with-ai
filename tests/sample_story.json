@@ -1,5 +1,24 @@
 {
  "headline": "In 278 days the traveller began to ask for proof.",
+ "about": {
+  "headline": [],
+  "reads sun": [],
+  "reads hours": [],
+  "reads week": [],
+  "reads months": [],
+  "reads endings": [],
+  "reads calendar": [],
+  "reads weekhours": [],
+  "reads walks": [],
+  "reads turns": [],
+  "reads made": [],
+  "reads ends": [],
+  "reads sides": [],
+  "reads habitlines": [],
+  "reads craft": [
+   "s3"
+  ]
+ },
  "conclusion": {
   "good": {
    "title": "Asking the AI to test before trusting it",
@@ -9,7 +28,8 @@
     "from": 6,
     "to": 12,
     "unit": "of 100 messages"
-   }
+   },
+   "about": []
   },
   "gap": {
    "title": "The result you want is not said",
@@ -51,7 +71,8 @@
    "title": "A big part was rebuilt",
    "text": "Of 100 saved versions in March, 40 took old parts out.",
    "reason": "the first version had become too hard to change.",
-   "advice": "Before a rebuild, ask the AI what can stay."
+   "advice": "Before a rebuild, ask the AI what can stay.",
+   "about": []
   },
   {
    "id": "t2",
@@ -60,7 +81,8 @@
    "title": "The booking site went live",
    "text": "It opened to guests after 102 saved versions in May.",
    "reason": "the main parts were finished and tested.",
-   "advice": "Keep shipping in small steps and check each one."
+   "advice": "Keep shipping in small steps and check each one.",
+   "about": []
   },
   {
    "id": "t3",
@@ -69,7 +91,8 @@
    "title": "Plans came before the work",
    "text": "From July, messages that plan first rose from 4 to 12 of 100.",
    "reason": "the rebuild showed that guessing costs a lot.",
-   "advice": "Keep asking for a short plan before big jobs."
+   "advice": "Keep asking for a short plan before big jobs.",
+   "about": []
   },
   {
    "id": "t4",
@@ -78,7 +101,11 @@
    "title": "Test runs began",
    "text": "Messages asking the AI to test rose from 6 to 12 of 100.",
    "reason": "bugs kept coming back after the AI said done.",
-   "advice": "Keep it up, and open the result yourself too."
+   "advice": "Keep it up, and open the result yourself too.",
+   "about": [
+    "s1",
+    "s3"
+   ]
   },
   {
    "id": "t5",
@@ -87,57 +114,74 @@
    "title": "A month of fixing",
    "text": "34 of 100 saved versions in November fixed something.",
    "reason": "new parts went live and their bugs showed.",
-   "advice": "When a bug comes, ask for the cause first."
+   "advice": "When a bug comes, ask for the cause first.",
+   "about": [
+    "s1"
+   ]
   }
  ],
  "months": [
   {
    "month": "2026-01",
-   "text": "The first page of a small booking site, with 132 saved versions in 26 days."
+   "text": "The first page of a small booking site, with 132 saved versions in 26 days.",
+   "about": []
   },
   {
    "month": "2026-02",
-   "text": "Sign-up and sign-in were built, with 18 checks that find mistakes."
+   "text": "Sign-up and sign-in were built, with 18 checks that find mistakes.",
+   "about": []
   },
   {
    "month": "2026-03",
-   "text": "A large rebuild started, and 40 of 100 saved versions took old parts out."
+   "text": "A large rebuild started, and 40 of 100 saved versions took old parts out.",
+   "about": []
   },
   {
    "month": "2026-04",
-   "text": "Online payment was added, with 27 checks that find mistakes."
+   "text": "Online payment was added, with 27 checks that find mistakes.",
+   "about": []
   },
   {
    "month": "2026-05",
-   "text": "The booking site went live after 102 saved versions."
+   "text": "The booking site went live after 102 saved versions.",
+   "about": []
   },
   {
    "month": "2026-06",
-   "text": "A quieter month with 45 saved versions and small fixes."
+   "text": "A quieter month with 45 saved versions and small fixes.",
+   "about": []
   },
   {
    "month": "2026-07",
-   "text": "An admin page was built in 12 chats."
+   "text": "An admin page was built in 12 chats.",
+   "about": []
   },
   {
    "month": "2026-08",
-   "text": "Rest and reading: 13 days on the road, mostly questions."
+   "text": "Rest and reading: 13 days on the road, mostly questions.",
+   "about": []
   },
   {
    "month": "2026-09",
-   "text": "Email reminders were added in 23 days."
+   "text": "Email reminders were added in 23 days.",
+   "about": []
   },
   {
    "month": "2026-10",
-   "text": "A second small site was started and finished in 19 days."
+   "text": "A second small site was started and finished in 19 days.",
+   "about": []
   },
   {
    "month": "2026-11",
-   "text": "Most work was repair: 34 of 100 saved versions fixed something."
+   "text": "Most work was repair: 34 of 100 saved versions fixed something.",
+   "about": [
+    "s1"
+   ]
   },
   {
    "month": "2026-12",
-   "text": "Notes for next year were written, and 3 old parts were removed."
+   "text": "Notes for next year were written, and 3 old parts were removed.",
+   "about": []
   }
  ],
  "glimmers": [
@@ -154,7 +198,8 @@
     "kind": "count",
     "value": 48,
     "unit": "chats"
-   }
+   },
+   "about": []
   },
   {
    "id": "g2",
@@ -169,7 +214,8 @@
     "kind": "count",
     "value": 31,
     "unit": "chats"
-   }
+   },
+   "about": []
   },
   {
    "id": "g3",
@@ -184,7 +230,8 @@
     "kind": "count",
     "value": 14,
     "unit": "chats"
-   }
+   },
+   "about": []
   }
  ],
  "stumbles": [
@@ -340,7 +387,10 @@
      "from": 30,
      "to": 55,
      "unit": "of 100 messages"
-    }
+    },
+    "about": [
+     "s2"
+    ]
    },
    {
     "id": "k2",
@@ -351,7 +401,8 @@
      "from": 6,
      "to": 12,
      "unit": "of 100 messages"
-    }
+    },
+    "about": []
    },
    {
     "id": "k3",
@@ -362,7 +413,8 @@
      "from": 4,
      "to": 12,
      "unit": "of 100 messages"
-    }
+    },
+    "about": []
    }
   ],
   "weaknesses": [
@@ -412,19 +464,28 @@
     "id": "a1",
     "title": "Write the result first",
     "text": "In your next request, describe the result you want, as in “Say what done means”.",
-    "for": "w1"
+    "for": "w1",
+    "about": [
+     "s2"
+    ]
    },
    {
     "id": "a2",
     "title": "Ask why first",
     "text": "Next time something breaks, ask for the cause first, as in “Find the cause before fixing”.",
-    "for": "w2"
+    "for": "w2",
+    "about": [
+     "s1"
+    ]
    },
    {
     "id": "a3",
     "title": "Test, then agree",
     "text": "When the AI says done, have it run a test, as in “See it run before you agree”.",
-    "for": "w3"
+    "for": "w3",
+    "about": [
+     "s3"
+    ]
    }
   ]
  },
@@ -432,27 +493,37 @@
   "habits": {
    "title": "Keeps to one job, and could ask why more often",
    "text": "At the start of the year the traveller worked on 3 projects a day, and now on 1, so there is less to explain again. Messages that give a result, limit or reason rose from 30 to 55 of 100. Only 18 of 100 ask why, so it is hard to see why a bug keeps coming back.",
-   "advice": "When the AI has fixed a bug, ask it why the bug happened."
+   "advice": "When the AI has fixed a bug, ask it why the bug happened.",
+   "about": [
+    "s1"
+   ]
   },
   "journey": {
    "title": "Works steadily, and also knows how to stop",
    "text": "The traveller worked with AI on 278 of 365 days. The longest run of work was 20 days and the longest rest 10 days. August slowed right down, with only 47 messages.",
-   "advice": "After a long stretch, keep a day free to rest and note what is still open."
+   "advice": "After a long stretch, keep a day free to rest and note what is still open.",
+   "about": []
   },
   "achievements": {
    "title": "Many features added, and the work grew more solid",
    "text": "The traveller added 278 features in 1,131 saved versions. Of 100 versions, those with checks that find mistakes rose from 22 to 61, and those fixing bugs fell from 31 to 15.",
-   "advice": "When you add a new feature, ask the AI for checks that find mistakes from the start."
+   "advice": "When you add a new feature, ask the AI for checks that find mistakes from the start.",
+   "about": []
   },
   "glimmers": {
    "title": "At their best when they stop before something hard to take back",
    "text": "The three moments share one thing: the traveller stopped before going on. They asked for a test run, read the list of files to delete, and asked why.",
-   "advice": "Before something that is hard to take back, ask the AI to show what it will do."
+   "advice": "Before something that is hard to take back, ask the AI to show what it will do.",
+   "about": []
   },
   "stumbles": {
    "title": "Tends to move on while things are still unclear",
    "text": "The falls share one root: going on before the aim is clear or the result is checked. 71 of 100 requests did not say what done means. 9 chats ended before the answer was checked.",
-   "advice": "Before you send a request, write one sentence about the result you want."
+   "advice": "Before you send a request, write one sentence about the result you want.",
+   "about": [
+    "s2",
+    "s3"
+   ]
   }
  },
  "reads": {

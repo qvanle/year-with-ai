@@ -382,6 +382,8 @@ export const SHARE = {
   stillTells: 'Chỗ này có còn nhắc đến lần vấp ngã không?',
   points: falls => `Có thể đang nhắc đến ${falls.map(f => `“${f}”`).join(' và ')}, chuyện bạn không đưa ra.`,
   realMoment: 'Một khoảnh khắc thật trong các cuộc trò chuyện. Đọc lại một lần.', inLang: { en: 'Bản tiếng Anh', vi: 'Bản tiếng Việt' },
+  otherReads: { en: 'Bản tiếng Anh của phần này mới là bản giống chuyện đó.', vi: 'Bản tiếng Việt của phần này mới là bản giống chuyện đó.' },
+  unread: 'AI của bạn chưa đối chiếu phần này với các lần vấp.', reading: 'Lời dưới một hình',
   names: 'Mấy tên này có riêng tư không?', namesHow: 'Nếu có tên riêng tư, hãy nhờ AI của bạn bỏ đi. Không có thì tiếp tục.',
   more: n => `Còn ${num(n)} chỗ nữa dùng cùng từ hay con số đó. Hãy xem lại trong bản xem trước.`,
   ready: 'Xong rồi', day: 'Ngày', night: 'Đêm', world: 'Cảnh', sharedPage: 'Trang chia sẻ',
