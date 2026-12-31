@@ -85,7 +85,7 @@ export const CAPTIONS = {
   quests: 'Each dot is one chat, and orange dots are still waiting.',
   habits: 'Seven habits, and a habit that reaches further is stronger.',
   numbers: 'Three numbers from the road.',
-  calendar: 'Every day is one square, and a darker square means a busier day.',
+  calendar: 'Every day is one square, and a bigger square means a busier day.',
   clock: 'When the messages were sent, hour by hour.',
   turns: 'The moments when the road changed.',
   months: 'What was made each month: switch between code and features.',
@@ -132,3 +132,35 @@ export const EMPTY = {
   lessons: 'No lessons yet. They appear when the story is written.',
   goals: 'No goals yet. Ask your AI to set some with you.',
 }
+
+// The summary on top of Recap, from `conclusion` in story.json.
+export const CONCLUSION = { good: 'What went well', gap: 'What did not', next: 'What to do next' }
+
+// The main finding of a tab in one plain sentence. `n` holds the counts.
+const many = (n, one, more = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : more}`
+export const FINDINGS = {
+  journey: n => `The traveller walked ${n.on} of ${many(n.total, 'day')}.`,
+  changes: n => `The traveller saved ${many(n.changes, 'change')} and added ${many(n.features, 'feature')}.`,
+  chats: n => `The traveller worked through ${many(n.chats, 'chat')}.`,
+  character: n => `The traveller is ${n.name}.`,
+  firstSteps: () => 'The traveller is still taking the first steps.',
+  glimmers: n => `The story names ${many(n.count, 'thing')} the traveller did well.`,
+  stumbles: n => `The story names ${many(n.count, 'fall')} or weak ${n.count === 1 ? 'habit' : 'habits'}, each with a lesson.`,
+  wisdom: n => `The road leaves ${many(n.lessons, 'lesson')} and ${many(n.goals, 'goal')}.`,
+}
+
+// Short labels on the pictures.
+export const LABELS = {
+  walked: 'days on the road', messages: 'messages', changes: 'saved changes', chats: 'chats',
+  busiestWeek: 'in the busiest week', weekOf: 'Week of', turn: 'Turning point', waiting: 'waiting for you', others: 'the others',
+  calendar: 'The year', rest: 'rest', quiet: 'quieter', busy: 'busier',
+  clock: 'The hours', night: 'night', atNight: 'from 0:00 to 6:00',
+  walks: 'Longest walk', rests: 'Longest rest', days: 'days', day: 'day', turns: 'Turning points', previous: 'Previous', next: 'Next',
+  months: 'What was made', code: 'Code', features: 'Features', lines: 'lines added', added: 'features added',
+  outcomes: 'How chats ended', done: 'Done', mostly: 'Mostly done', notDone: 'Not done', talk: 'Talk only',
+  craft: 'Craft', per_active_day: 'Saved changes in a working day', with_tests_pct: 'Changes with tests', fix_pct: 'Changes that fix something', undo_pct: 'Changes undone',
+  sides: 'Four sides', closeCall: 'Close call', told: 'You told us', line: 'Line', also: 'Also close to', companion: 'Companion', gift: 'Gift', shadow: 'Shadow',
+  then: 'Seven habits', before: 'at the start', now: 'now', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
+  lesson: 'Lesson', lessons: 'Lessons', goals: 'Goals', today: 'Today', goal: 'Goal', carry: 'Take with you', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
+}
+export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', understand: 'of 100 messages', plan: 'of 100 messages', wrong: 'of 100 messages', control: 'stops or corrections per 100 messages', focus: 'projects a day' }

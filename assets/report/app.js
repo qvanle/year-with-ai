@@ -1,20 +1,12 @@
 // The trail of tabs, the two worlds and the headings. All text goes in as text, never as HTML.
 import { TABS, opening } from './words.js'
 import { scene, traveller } from './world.js'
-
-const $ = (t, p = {}, ...kids) => { const e = document.createElement(t); set(e, p); e.append(...kids.flat().filter(k => k != null && k !== false)); return e }
-const S = (t, p = {}, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); set(e, p); e.append(...kids.flat()); return e }
-function set(e, p) { for (const [k, v] of Object.entries(p)) if (v == null) continue; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v) }
-const tip = document.getElementById('tip'), num = n => n.toLocaleString('en-US')
-const hint = text => ({ onpointerenter: e => show(e, text), onpointermove: e => show(e, text), onpointerleave: hide, onfocus: e => show(e, text), onblur: hide })
-function show(e, text) { const r = e.target.getBoundingClientRect(); tip.textContent = text; tip.hidden = false; const x = e.clientX || r.x + r.width / 2, y = e.clientY || r.y; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, x - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + 'px' }
-function hide() { tip.hidden = true }
-async function copy(text, label) { try { await navigator.clipboard.writeText(text); label.textContent = 'Copied' } catch { label.textContent = 'Select the text and copy it by hand' } setTimeout(() => label.textContent = label.dataset.t, 2200) }
-const copyLabel = (tag, text) => $(tag, { 'data-t': text, 'aria-live': 'polite' }, text)
+import { $, clear, hide, PAGES } from './charts.js'
 
 const root = document.documentElement, list = document.querySelector('.trail'), panel = document.getElementById('panel')
 const box = panel.querySelector('.scene'), art = box.querySelector('.art'), button = document.getElementById('world')
-let data = null, at = 'recap', world = window.clock.world(), drawn = ''
+const content = document.getElementById('body')
+let data = null, story = {}, at = 'recap', world = window.clock.world(), drawn = ''
 
 const walker = $('span', { class: 'walker', 'aria-hidden': 'true' }); walker.innerHTML = `<svg width="26" height="30" viewBox="-12 -29 26 30">${traveller(0, 0, 1, 'currentColor')}</svg>`
 const tabs = TABS.map((t, i) => $('button', { type: 'button', role: 'tab', id: 'tab-' + t.id, 'aria-controls': 'panel', onclick: () => go(t.id), onkeydown: e => {
@@ -32,6 +24,12 @@ function walk() {
   tabs.forEach(t => { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1 })
   walker.style.left = tab.offsetLeft + tab.offsetWidth / 2 + 'px'
   list.scrollTo({ left: tab.offsetLeft + tab.offsetWidth / 2 - list.clientWidth / 2 })
+}
+
+// The pictures and short texts under the scene.
+function fill() {
+  if (!data) return
+  clear(); content.replaceChildren(...PAGES[at](data, story).filter(Boolean))
 }
 
 // A new drawing comes in over the old one; `fade` is for the change between day and night.
@@ -65,7 +63,7 @@ function open() {
   const id = location.hash.slice(1)
   if (id === 'main') return
   at = TABS.some(t => t.id === id) ? id : 'recap'
-  box.classList.toggle('tall', at === 'recap'); walk(); words(); draw(false)
+  box.classList.toggle('tall', at === 'recap'); walk(); words(); draw(false); fill()
 }
 
 const tick = () => { const w = window.clock.world(); if (w !== world) { world = w; sync(true) } }
@@ -76,5 +74,6 @@ addEventListener('hashchange', () => { open(); hide() })
 new ResizeObserver(() => { walk(); draw(false) }).observe(document.body)
 open(); sync(false); everyMinute(); requestAnimationFrame(() => root.classList.add('ready'))
 
-fetch('data.json').then(r => r.ok ? r.json() : Promise.reject()).then(d => { data = d; document.title = `My year with AI ${d.year}`; words() })
-  .catch(() => document.getElementById('body').replaceChildren($('p', { class: 'loading' }, 'No report data for this year. Run journey.py first.')))
+const read = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject(new Error(url)))
+Promise.all([read('data.json'), read('story.json').catch(() => ({}))]).then(([d, t]) => { data = d; story = t; document.title = `My year with AI ${d.year}`; words(); fill() },
+  () => content.replaceChildren($('p', { class: 'loading' }, 'No report data for this year. Run journey.py first.')))

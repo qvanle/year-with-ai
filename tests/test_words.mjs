@@ -28,8 +28,9 @@ assert.deepEqual(Object.keys(w.HABITS), ['clear', 'proof', 'understand', 'plan',
 for (const group of [w.CAPTIONS, w.SENTENCES, w.EMPTY, w.FIRST_STEPS]) filled(group, Object.keys(group))
 
 const s = JSON.parse(read('tests/sample_story.json'))
-assert.deepEqual(Object.keys(s), ['headline', 'private_warning', 'turns', 'months', 'glimmers', 'stumbles', 'lessons', 'questions', 'goals', 'carry'])
-filled(s, ['headline']); assert.ok(s.private_warning === null || s.private_warning.trim())
+assert.deepEqual(Object.keys(s), ['headline', 'conclusion', 'private_warning', 'turns', 'months', 'glimmers', 'stumbles', 'lessons', 'questions', 'goals', 'carry'])
+filled(s, ['headline']); filled(s.conclusion, ['good', 'gap', 'next']); filled(w.CONCLUSION, ['good', 'gap', 'next'])
+assert.equal(w.FINDINGS.journey({ on: 317, total: 365 }), 'The traveller walked 317 of 365 days.'); assert.ok(s.private_warning === null || s.private_warning.trim())
 const parts = { turns: [['date', 'week', 'title', 'text'], 3, 7], months: [['month', 'text'], 1, 12], glimmers: [['title', 'text'], 3, 5], stumbles: [['title', 'text', 'lesson'], 2, 6], lessons: [['text'], 3, 5], goals: [['title', 'from', 'to'], 2, 4] }
 const ids = []
 for (const [name, [keys, min, max]] of Object.entries(parts)) {

@@ -1,5 +1,10 @@
 {
  "headline": "The traveller walked 186 days and learned to ask for proof before saying yes.",
+ "conclusion": {
+  "good": "Requests for a test rose from 6 to 17 of 100 messages.",
+  "gap": "71 of 100 requests did not say what done means.",
+  "next": "End each request with the result you expect."
+ },
  "private_warning": null,
  "turns": [
   {
@@ -29,6 +34,13 @@
    "week": "2026-09-21",
    "title": "Proof at the door",
    "text": "Requests for a test rose from 6 to 17 of 100 messages."
+  },
+  {
+   "id": "t5",
+   "date": "2026-11-10",
+   "week": "2026-11-09",
+   "title": "Repair season",
+   "text": "34 of 100 changes in November fixed something."
   }
  ],
  "months": [
@@ -121,6 +133,12 @@
    "title": "Late on the road",
    "text": "28 of 100 messages came after midnight in May.",
    "lesson": "Leave the last check for the morning."
+  },
+  {
+   "id": "s4",
+   "title": "Too much at once",
+   "text": "12 chats asked for three or more things in one message.",
+   "lesson": "Ask for one thing, check it, then ask for the next."
   }
  ],
  "lessons": [
@@ -135,6 +153,10 @@
   {
    "id": "l3",
    "text": "Keep rest days. The 5 days of August were followed by the month with 15 new tests."
+  },
+  {
+   "id": "l4",
+   "text": "Plan the large pieces. 12 of 100 messages asked for a plan from July, up from 4."
   }
  ],
  "questions": [
@@ -154,6 +176,12 @@
    "title": "Plan first",
    "from": "12 of 100 messages",
    "to": "15 of 100 messages"
+  },
+  {
+   "id": "o3",
+   "title": "Ask for proof",
+   "from": "17 of 100 messages",
+   "to": "25 of 100 messages"
   }
  ],
  "carry": [
