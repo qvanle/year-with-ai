@@ -1,5 +1,5 @@
 """Sharing (T-9 to T-12), on invented data. Usage: python3 test_share.py"""
-import base64, collections, copy, glob, http.client, io, json, os, re, shutil, subprocess, sys, tempfile, threading, zipfile
+import base64, collections, copy, glob, http.client, json, os, re, shutil, subprocess, sys, tempfile, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ["YEAR_WITH_AI_DATA"] = tempfile.mkdtemp()
@@ -821,23 +821,15 @@ def one_file():
     # the page's lessons are still being rebuilt, so these also carry the old `text`
     en, vi = (dict(s, lessons=[dict(x, text=x["title"]) for x in s["lessons"]]) for s in (FALLS, FALLS_VI))
     save("story.vi.json", vi)
-    server = serve.make_server(2026, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
-    def get(path, host=None):
-        c = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=20)
-        c.request("GET", path, headers={"Host": host} if host else {}); r = c.getresponse(); data = r.read(); c.close()
-        return r.status, data, dict(r.getheaders())
     save("story.json", en)
-    assert get("/share.html")[0] == 404
     share.share(2026, ASK)
-    assert get("/share.html", "evil.example")[0] == 403
-    status, data, head = get("/share.html"); text = data.decode()
-    assert status == 200 and head["Content-Disposition"] == 'attachment; filename="my-year-with-ai.html"' and len(data) < 3 * 1024 * 1024
+    data = serve.one_file(f"{Y}/share/public"); text = data.decode()
+    assert len(data) < 3 * 1024 * 1024
     assert FALLS["headline"] in text and FALLS_VI["headline"] in text and "data:font/ttf;base64," in text and "default-src 'none'" in text
     assert not re.search(r"""<(script|link|img)[^>]*\b(src|href)=["'](?!data:)""", text.split("const HELD")[0])
     for code in re.findall(r"data:text/javascript;base64,([A-Za-z0-9+/=]+)", text):
         assert not re.search(r"""(\bfrom\s*|\bimport\s*\(?\s*)['"]\./[\w.-]+\.js""", "\n".join(
             l for l in base64.b64decode(code).decode().splitlines() if not l.lstrip().startswith("//")))
-    server.shutdown(); server.server_close()
     out = os.environ.get("ONE_FILE")
     if out:
         with open(out, "wb") as f:
@@ -1054,21 +1046,16 @@ def main():
     assert status == 200 and data == open(f"{Y}/share/public/index.html", "rb").read()
     assert json.loads(call("GET", "/share/data.json")[1])["shared"] is True
     assert call("GET", "/share/token.json")[0] == 404
-    for path in ("/share/", "/share/data.json", "/share.zip"):
+    for path in ("/share/", "/share/data.json", "/callback"):
         assert call("GET", path, headers={"Host": "evil.example"})[0] == 403, path
     for path in ("/share/../journey.json", "/share/%2e%2e/%2e%2e/journey.json", "/share/..%2f..%2fjourney.json", "/share/src/index.js"):
         assert call("GET", path)[0] in (301, 404), path
     os.symlink(f"{os.environ['GIT_CONFIG_GLOBAL']}", f"{Y}/share/public/out.txt")
     assert call("GET", "/share/out.txt")[0] == 404
-    status, data = call("GET", "/share.zip")
-    z = zipfile.ZipFile(io.BytesIO(data))
-    real = [n for n in files() if not os.path.islink(f"{Y}/share/{n}")]
-    assert status == 200 and sorted(z.namelist()) == real and "public/index.html" in real
-    assert all(i.date_time == (1980, 1, 1, 0, 0, 0) and not i.filename.startswith(("/", ".")) and ".." not in i.filename for i in z.infolist())
-    assert all(z.read(n) == open(f"{Y}/share/{n}", "rb").read() for n in real) and DATA.encode() not in data
-    assert call("GET", "/share.zip")[1] == data                 # the same folder gives the same file
+    for path in ("/share.zip", "/share.html", "/published.json"):      # nothing is downloaded any more
+        assert call("GET", path)[0] == 404, path
     shutil.rmtree(f"{Y}/share")
-    assert call("GET", "/share.zip")[0] == 404 and call("GET", "/share/data.json")[0] == 404
+    assert call("GET", "/share/data.json")[0] == 404
     server.shutdown(); server.server_close()
 
     # other kinds of history; hours of the week are shared as levels

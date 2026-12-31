@@ -1,28 +1,13 @@
 """Show the report in your browser, on this computer only. Usage: python3 serve.py --year 2027 [--port 9325]"""
-import argparse, base64, hmac, io, json, os, re, secrets, sys, zipfile
+import argparse, base64, hmac, html, io, json, os, re, secrets, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DATA
-from share import Refused, inside, share
+from share import LOCK, Refused, inside, share
+import publish
 
 MAX_BODY = 5 * 1024 * 1024
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "report")
-
-def pack(folder):
-    """The shared folder as a .zip: its own files only, with names inside the folder and one fixed date."""
-    out = io.BytesIO()
-    with zipfile.ZipFile(out, "w") as z:
-        for d, dirs, names in os.walk(folder):
-            dirs.sort()
-            for name in sorted(names):
-                path = os.path.join(d, name)
-                if os.path.islink(path):
-                    continue
-                info = zipfile.ZipInfo(os.path.relpath(path, folder).replace(os.sep, "/"), (1980, 1, 1, 0, 0, 0))
-                info.compress_type, info.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
-                with open(path, "rb") as f:
-                    z.writestr(info, f.read())
-    return out.getvalue()
 
 # A file opened from the disk may load nothing: all it needs is inside it.
 ONLY_ITSELF = "default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:"
@@ -67,6 +52,23 @@ window.oneFile = lang => {{
         page = page.replace(old, new)
     return page.encode()
 
+PUBLISH = ("/publish/start", "/publish/status", "/publish/answer", "/publish/cancel")
+
+def cover_of(ask):
+    """What the page says of the cover: its title, three facts, its picture (PNG) and the language. None if not so."""
+    name, facts, image = ask.get("name"), ask.get("facts"), ask.get("image")
+    if not (isinstance(name, str) and name.strip() and isinstance(facts, list) and len(facts) <= 3
+            and all(isinstance(f, str) for f in facts) and isinstance(image, str)):
+        return None
+    try:
+        picture = base64.b64decode(image, validate=True)
+    except ValueError:
+        return None
+    if not picture.startswith(b"\x89PNG") or len(picture) > 2 * 1024 * 1024:
+        return None
+    line = lambda text, most: " ".join(text.split())[:most]
+    return dict(name=line(name, 80), facts=[line(f, 40) for f in facts], image=image, lang="vi" if ask.get("lang") == "vi" else "en")
+
 def make_server(year, port):
     files = {"/data.json": f"{DATA}/{year}/journey.json"}
     files.update({f"/{n}": f"{DATA}/{year}/{n}" for n in ("story.json", "story.en.json", "story.vi.json")})
@@ -98,28 +100,16 @@ def make_server(year, port):
             if self.path.split("?")[0] == "/langs.json":   # the stories there are: asking for a missing one logs an error
                 there = [n for n in ("story.json", "story.en.json", "story.vi.json") if os.path.isfile(files[f"/{n}"])]
                 self.answer(200, {"files": there}, body=self.command != "HEAD"); return None
-            if self.path.split("?")[0] == "/share.zip":
-                return self.zipped()
-            if self.path.split("?")[0] == "/share.html":
-                return self.alone()
+            if self.path.split("?")[0] == "/callback":     # the browser is back from the RotexAI sign-in
+                return self.back()
             return super().send_head()
-        def zipped(self):
-            if not (os.path.isdir(made) and inside(made)):
+        def back(self):
+            if self.command != "GET" or self.client_address[0] != "127.0.0.1":
                 self.send_error(404); return None
-            return self.download("application/zip", "zip", pack(made))
-        def alone(self):
-            try:
-                if not (os.path.isdir(made) and inside(made)):
-                    raise OSError(made)
-                data = one_file(os.path.join(made, "public"))
-            except (OSError, ValueError):
-                self.send_error(404); return None
-            return self.download("text/html; charset=utf-8", "html", data)
-        def download(self, kind, ending, data):
-            self.send_response(200)
-            self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(data)))
-            self.send_header("Content-Disposition", f'attachment; filename="my-year-with-ai.{ending}"' if ending == "html"
-                             else f'attachment; filename="my-year-with-ai-{int(year)}.{ending}"')
+            ok, words = publisher.callback(self.path.partition("?")[2])
+            data = f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>RotexAI</title><p style="font:20px system-ui,sans-serif;margin:15vh auto;max-width:26em;padding:0 20px">{html.escape(words)}</p>'.encode()
+            self.send_response(200 if ok else 400)
+            self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             return io.BytesIO(data)
         def answer(self, status, value, body=True):
@@ -130,7 +120,7 @@ def make_server(year, port):
             if body:
                 self.wfile.write(data)
         def refused(self):
-            """Why this request may not start a share: (status, words), or None."""
+            """Why this request may not start a share or a publish: (status, words), or None."""
             h = self.headers; host = h.get("Host")
             if self.client_address[0] != "127.0.0.1" or host not in hosts:
                 return 403, "Only this computer may do this."
@@ -146,7 +136,7 @@ def make_server(year, port):
             if len(length) > 9 or int(length) > MAX_BODY:
                 return 413, "The request is too large."
         def do_POST(self):
-            if self.path != "/share":
+            if self.path not in ("/share",) + PUBLISH:
                 return self.send_error(404)
             no = self.refused()
             if no:
@@ -156,11 +146,35 @@ def make_server(year, port):
             except (ValueError, RecursionError):
                 return self.answer(400, {"ok": False, "error": "That is not JSON.", "hits": []})
             try:
-                self.answer(200, share(year, ask))
+                if self.path == "/share":
+                    return self.answer(200, share(year, ask))
+                self.answer(*self.publishing(ask if isinstance(ask, dict) else {}))
             except Refused as e:
                 self.answer(422, {"ok": False, "error": str(e), "hits": e.hits})
             except Exception:                               # never send a trace or a path to the page
                 self.answer(500, {"ok": False, "error": "The page could not be made.", "hits": []})
+        def publishing(self, ask):
+            """(status, answer) of a /publish route. The page sent is the one share.py made last."""
+            if self.path == "/publish/start":
+                if ask.get("again") is True:
+                    publisher.start(None, None)
+                else:
+                    inputs = cover_of(ask)
+                    if not inputs:
+                        return 422, {"ok": False, "error": "no_cover"}
+                    try:
+                        with LOCK:
+                            if not inside(made):
+                                raise OSError(made)
+                            page = one_file(os.path.join(made, "public")).decode()
+                    except (OSError, ValueError):
+                        return 409, {"ok": False, "error": "no_page"}
+                    publisher.start(page, inputs)
+            elif self.path == "/publish/answer":
+                publisher.answer(ask.get("id"), ask.get("yes") is True, ask.get("project"))
+            elif self.path == "/publish/cancel":
+                publisher.cancel()
+            return 200, dict(publisher.status(), ok=True)
         def end_headers(self):
             self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff"); self.send_header("Referrer-Policy", "no-referrer")
             # Only our own page may frame the preview. blob: is for the cover picture, drawn in the page.
@@ -173,13 +187,19 @@ def make_server(year, port):
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     hosts.update({f"localhost:{server.server_port}", f"127.0.0.1:{server.server_port}"})
+    publisher = server.publisher = publish.Publisher(year, server.server_port)
     return server
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True); ap.add_argument("--port", type=int, default=9325)
     o = ap.parse_args(); server = make_server(o.year, o.port)
     print(f"http://localhost:{server.server_port}", flush=True)
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.publisher.cancel()                           # ends the sign-in it holds
+        if server.publisher.thread:
+            server.publisher.thread.join(10)
 
 if __name__ == "__main__":
     main()
