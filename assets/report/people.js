@@ -37,6 +37,65 @@ const glow = (c, x, y, r, o = .55) => c.day ? '' : `<radialGradient id="${c.id}-
 
 // ---- Roadmakers: plan and deliver
 const PEOPLE = {
+  // ---- Skywatchers: plan and wonder
+  // The Lorekeeper: at the ruined abbey by the marsh, on one knee, a lantern held up over the road unrolled on the ground.
+  MCWR: {
+    place: c => shape('M-4 140Q50 126 100 136T204 130V204H-4Z', c.mid) + [[14, 46, 22], [44, 62, 18], [150, 58, 20], [178, 40, 24]].map(([x, h, w]) => shape(`M${x} 140v${-h}Q${x + w / 2} ${140 - h - w} ${x + w} ${140 - h}V140Z`, c.stone) + shape(`M${x + w * .28} ${140 - h + 18}v-10a${w * .22} ${w * .22} 0 0 1 ${w * .44} 0v10Z`, c.deep)).join('') + line('M62 80Q100 40 130 84', c.stone2, 8) +
+      shape('M-4 150Q100 136 204 154V204H-4Z', c.water) + line('M14 164h26M146 172h34M30 192h22', c.snow, 2, 'opacity=".6"') + shape('M20 204Q60 164 120 172Q170 176 190 204Z', c.near) + [[18, 168], [28, 174], [180, 166], [170, 176]].map(([x, y]) => line(`M${x} ${y}v-22`, c.leaf, 2.5) + oval(x, y - 24, 3, 7, c.wood)).join(''),
+    person: c => line('M84 142L112 152L116 176M92 146L68 174L44 176', c.boot, 12) + line('M116 178h12M44 178h-6', c.boot, 8) +
+      shape('M80 84Q98 74 112 86L118 150Q96 160 66 150Q70 110 80 84Z', c.blue) + [104, 118, 132].map(y => circle(98, y, 3, c.metal)).join('') + shape('M76 86Q96 100 116 86L124 108Q112 100 98 108Q82 100 68 110Z', c.plum) +
+      // the lantern arm, raised
+      line('M108 98Q134 96 146 68', c.blue, 11) + mitt(c, 147, 66, 7, -20) + line('M147 60q0 -10 9 -10t9 10v6', c.metal2, 3) + glow(c, 165, 82, 34, .9) + shape('M153 66h24l4 8v24q-16 8 -32 0v-24Z', c.metal) + `<rect x="156" y="76" width="18" height="20" rx="3" fill="${c.lit}"/>` + line('M165 76v20', c.metal2, 2.5) +
+      // the road unrolled from the other hand
+      line('M82 100Q62 116 66 132', c.blue, 11) + shape('M60 134Q76 138 74 148Q66 168 90 176Q120 182 150 178L152 192Q108 198 74 188Q42 176 58 148Z', c.paper) + line('M66 144Q58 170 88 182Q116 190 142 185', c.copper, 2.5, 'stroke-dasharray="5 5"') + `<rect x="148" y="174" width="9" height="22" rx="4.5" fill="${c.wood}"/><rect x="57" y="128" width="20" height="9" rx="4.5" fill="${c.wood}"/>` + mitt(c, 68, 134, 7, 40) +
+      face(c, 96, 64, 13.5, -1, true) +
+      // a soft round cap with two long flaps
+      shape('M79 62Q76 38 97 37Q118 38 115 62Q106 50 97 50Q87 50 79 62Z', c.ochre) + shape('M80 56Q72 72 76 88Q84 84 84 62ZM114 56Q122 72 118 88Q110 84 110 62Z', c.ochre) + circle(97, 36, 4.5, c.red),
+  },
+  // The Mapmaker: outside the crossroads inn, the chart held wide between both hands, the brass compass hanging from the belt.
+  MCWB: {
+    place: c => shape('M-4 130Q60 112 120 126T204 120V204H-4Z', c.mid) + `<rect x="128" y="70" width="62" height="62" fill="${c.wall}"/>` + shape('M120 74L159 40L198 74Z', c.roof) + [[138, 84], [166, 84], [166, 108]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="14" rx="2" fill="${c.lit}"/>`).join('') + `<rect x="138" y="108" width="14" height="24" rx="7" fill="${c.wood}"/>` + glow(c, 156, 96, 46, .4) +
+      line('M30 148V66', c.wood, 6) + shape('M30 70h32l7 7l-7 7h-32Z', c.sand2) + shape('M30 90H2l-7 7l7 7h28Z', c.sand2) + shape('M-4 156Q100 140 204 158V204H-4Z', c.near) + line('M20 204Q90 164 204 180M96 204Q100 168 40 150', c.sand, 8),
+    person: c => line('M90 154L84 178M110 154L118 178', c.boot, 11) + line('M84 179h-9M118 179h10', c.boot, 8) +
+      shape('M84 82Q100 74 116 82L122 160Q100 168 78 160Z', c.teal) + line('M80 124Q100 130 120 124', c.wood, 6) +
+      // both arms spread to hold the chart wide
+      line('M88 90Q56 92 42 112', c.teal, 11) + line('M112 90Q144 92 158 112', c.teal, 11) +
+      shape('M38 104Q70 114 100 104T162 104L166 140Q132 132 100 142T34 140Z', c.paper) + line('M50 128Q66 112 82 126T120 120Q136 112 150 126', c.copper, 2.5, 'stroke-dasharray="4 4"') + line('M58 116l6 7m0 -7l-6 7', c.red, 3) + circle(126, 116, 5, 'none', `stroke="${c.water}" stroke-width="2.5"`) + line('M36 104L32 140M164 104L168 140', c.wood, 7) + mitt(c, 36, 122, 7.5, 60) + mitt(c, 164, 122, 7.5, -110) +
+      // the brass compass on its cord
+      line('M100 130V150', c.metal2, 2.5) + circle(100, 164, 15, c.metal) + circle(100, 164, 10.5, c.paper) + shape('M100 154l4 10h-8Z', c.red) + shape('M100 174l-4 -10h8Z', c.slate) + circle(100, 149, 3.5, 'none', `stroke="${c.metal}" stroke-width="2.5"`) +
+      face(c, 100, 62, 13.5) + circle(95.4, 61, 5.5, 'none', `stroke="${c.metal}" stroke-width="2"`) + circle(104.6, 61, 5.5, 'none', `stroke="${c.metal}" stroke-width="2"`) + shape('M84 76Q100 88 116 76L118 86Q100 98 82 86Z', c.paper) +
+      // a wide eyeshade over a high tuft of hair
+      shape('M86 52Q84 34 100 38Q102 26 112 30Q122 36 115 54Q108 44 98 46Q90 46 86 52Z', c.wood) + shape('M82 53Q100 42 118 53L130 58Q100 50 70 58Z', c.green),
+  },
+  // The Star Reader: standing in a small boat at night sea, the face turned up, the astrolabe hanging from a raised hand.
+  MFWR: {
+    place: c => shape('M-4 130H204V204H-4Z', c.water) + (c.day ? '' : circle(70, 48, 2.5, c.light) + circle(104, 30, 2, c.light) + line('M70 48L104 30L128 56', c.light, 1, 'opacity=".5"')) + shape('M-4 130Q30 112 60 130Z', c.far) + line('M12 146h30M150 140h36M20 184h26M160 192h30', c.snow, 2, 'opacity=".55"'),
+    shadow: false,
+    person: c => line('M92 148L88 170M108 148L114 170', c.boot, 11) +
+      // a long coat that flares at the foot
+      shape('M86 80Q100 72 114 80Q118 110 130 166Q100 174 70 166Q82 110 86 80Z', c.slate) + line('M100 84V170', c.metal, 2) + shape('M84 82Q100 96 116 82L118 74Q100 84 82 74Z', c.red) +
+      line('M90 92Q70 112 74 128', c.slate, 11) + mitt(c, 75, 130, 7) +
+      // the astrolabe, hung high from the other hand
+      line('M110 92Q138 88 146 52', c.slate, 11) + mitt(c, 147, 50, 7, -20) + line('M148 56V68', c.metal2, 2.5) + circle(148, 94, 26, c.metal) + circle(148, 94, 19, c.paper) + circle(148, 94, 19, 'none', `stroke="${c.metal2}" stroke-width="2"`) + circle(153, 90, 10, 'none', `stroke="${c.metal2}" stroke-width="2.5"`) + line('M130 104L166 84M148 75v38', c.metal2, 3) + circle(148, 94, 3.5, c.wood) +
+      // the boat they stand in
+      shape('M26 154Q46 162 100 162T174 150Q166 186 134 192H62Q34 182 26 154Z', c.wood) + line('M30 158Q100 172 172 154', c.ochre, 4) + line('M46 174Q100 184 156 172', c.boot, 2, 'opacity=".5"') + line('M20 194q20 -8 40 0t40 0t40 0t40 0', c.snow, 3, 'opacity=".7"') +
+      face(c, 101, 60, 13, 2) +
+      // a tall soft knit cap that falls to one side, with a bobble
+      shape('M87 54Q88 34 106 34Q124 34 136 52Q122 48 116 54Q102 46 87 54Z', c.blue) + line('M87 53Q101 46 115 53', c.paper, 6) + circle(137, 55, 6, c.paper),
+  },
+  // The Navigator: in the lamp room, the great lighthouse lamp held in both arms.
+  MFWB: {
+    place: c => shape('M-4 128H204V204H-4Z', c.water) + shape('M100 96L-4 58V100ZM100 96L204 56V100Z', c.light, 'opacity=".35"') + [16, 62, 138, 184].map(x => line(`M${x} -4V150`, c.stone2, 7)).join('') + line('M-4 22H204', c.stone2, 8) + shape('M-4 150H204V204H-4Z', c.stone) + line('M-4 150H204', c.wood, 7),
+    person: c => line('M86 158L82 178M114 158L118 178', c.boot, 13) + line('M82 179h-9M118 179h9', c.boot, 9) +
+      // broad shoulders under a short cape
+      shape('M80 92Q100 80 120 92L130 162Q100 170 70 162Z', c.blue) + shape('M62 116Q70 80 100 78Q130 80 138 116Q120 104 100 106Q80 104 62 116Z', c.slate) + circle(100, 90, 4, c.metal) +
+      // the lamp: a lens of rings in a brass cage, carried against the body
+      glow(c, 100, 136, 62, .8) + shape('M80 134L8 108V166ZM120 134L192 108V166Z', c.light, 'opacity=".75"') + `<rect x="78" y="112" width="44" height="50" rx="14" fill="${c.lit}"/>` + [124, 136, 148].map(y => line(`M80 ${y}Q100 ${y + 7} 120 ${y}`, c.metal2, 2.5)).join('') + circle(100, 138, 8, c.snow) + shape('M72 112Q100 92 128 112Z', c.metal) + circle(100, 99, 5, c.metal) + `<rect x="72" y="160" width="56" height="11" rx="3" fill="${c.metal}"/>` + line('M80 112V160M120 112V160', c.metal, 4) +
+      line('M74 108Q52 134 74 154', c.blue, 12) + line('M126 108Q148 134 126 154', c.blue, 12) + mitt(c, 76, 154, 8, 80) + mitt(c, 124, 154, 8, -130) +
+      face(c, 100, 62, 13.5) + shape('M84 74Q100 88 116 74L120 86Q100 98 80 86Z', c.red) +
+      // a flat keeper's cap with a short peak
+      shape('M80 43Q82 25 100 25Q120 25 122 41L118 47H84Z', c.slate) + line('M83 45H119', c.metal, 5) + shape('M84 47Q100 52 116 47L120 52Q100 56 80 52Z', c.boot),
+  },
   // The Pathfinder: at the mountain pass, mid-stride, a staff of ash taller than they are and the slate with the route.
   MCHR: {
     place: c => shape('M-4 150L46 62Q52 54 58 62L104 132L148 76Q154 68 160 76L204 140V204H-4Z', c.mid) + shape('M34 83L46 62Q52 54 58 62L73 85L64 80L57 90L50 79L42 88Z', c.snow) + shape('M139 88L148 76Q154 68 160 76L172 95L163 91L156 100L150 90Z', c.snow) +
@@ -114,7 +173,7 @@ export function emblem(code, world = 'day', alone = false) {
   const one = PEOPLE[code]
   if (!one) return ''
   const day = world === 'day', c = { ...(day ? DAY : NIGHT), day, id: `p${++drawn}` }
-  const behind = alone ? '' : sky(c) + one.place(c), shadow = alone ? '' : oval(100, 182, 58, 7, c.leaf, 'opacity=".35"')
+  const behind = alone ? '' : sky(c) + one.place(c), shadow = alone || one.shadow === false ? '' : oval(100, 182, 58, 7, c.leaf, 'opacity=".35"')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${behind}${shadow}${glow(c, 101, 100, 90, .16)}${one.person(c)}</svg>`
 }
 export const DRAWN = Object.keys(PEOPLE)
