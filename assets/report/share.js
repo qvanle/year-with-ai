@@ -193,7 +193,7 @@ function build(data, story) {
   document.body.append(dialog)
   // The focus goes back to the button that was used, without moving the page.
   let used = opener
-  document.addEventListener('click', e => { const b = e.target.closest?.('#share,.mirror-share'); if (b) used = b }, true)
+  document.addEventListener('click', e => { const b = e.target.closest?.('#share,.mirror-share'); if (b && e.isTrusted) used = b }, true)   // not the click passed on to #share
   dialog.addEventListener('close', () => (used.isConnected ? used : opener).focus({ preventScroll: true }))
   const state = { stumbles: null, out: new Set(), title: short(data.covered.months) ? T.myRoad : T.myYear, facts: ['days_on', 'longest_walk', 'chats'], extra: new Set(), kept: new Set(), answer: null }
   const sky = () => document.documentElement.dataset.world
