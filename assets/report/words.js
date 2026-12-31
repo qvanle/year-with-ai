@@ -103,7 +103,7 @@ export const CHARTS = {
     read: () => 'Each spoke is an hour. Longer, more messages.' },
   week: { say: n => n.short ? `So far ${n.best} is the busiest weekday.` : `${n.best} was the busiest weekday, ${n.low} the quietest.`,
     read: () => 'Each column is a weekday. Taller is busier.' },
-  months: { say: n => n.shared ? `${n.best} was the biggest month.` : n.short ? `${n0(n.value)} ${n.unit} in ${n.best}, the most yet.` : `${n.best} was biggest, with ${n0(n.value)} ${n.unit}.`,
+  months: { say: n => n.shared ? `${n.best} was the biggest month.` : n.short ? `${TEXT.count(n.what, n.value)} in ${n.best}, the most yet.` : `${n.best} was biggest, with ${TEXT.count(n.what, n.value)}.`,
     read: n => `Each column is a month. Taller, more ${n.what}.` },
   endings: { say: n => `${n0(n.done)} of ${n0(n.chats)} chats ended done, ${n0(n.waiting)} still wait.`,
     read: () => 'Each dot is a chat. Shape shows the ending.' },
@@ -189,6 +189,66 @@ export const FINDINGS = {
   chats: n => `The traveller worked through ${many(n.chats, 'chat')}.`,
 }
 
+// Numbers, dates and every sentence the page puts together. charts.js holds no words of its own, so that another
+// language can give the same keys, with its own word order.
+export const LOCALE = 'en-US'
+export const num = n => n.toLocaleString(LOCALE)
+export const compact = n => n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n)
+export const MONTHS = 'January February March April May June July August September October November December'.split(' ')
+export const MONTHS_SHORT = MONTHS.map(m => m.slice(0, 3))
+export const MONTHS_LETTER = MONTHS.map(m => m[0])
+export const WEEK = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ')
+export const WEEK_SHORT = WEEK.map(d => d.slice(0, 3))
+export const WEEK_LETTER = WEEK.map(d => d[0])
+export const OF100 = /\bof 100\b/                       // how a unit or a goal of the story says it is a share
+
+// "3 messages": `kind` is a key of LABELS.
+const count = (kind, n) => `${num(n)} ${unit(n, LABELS[kind])}`
+const counts = (m, c) => [m && count('messages', m), c && count('changes', c)].filter(Boolean).join(', ') || LABELS.rest
+const both = (m, c) => c == null ? count('messages', m) : `${count('messages', m)}, ${count('changes', c)}`
+export const TEXT = {
+  count,
+  tip: (name, what) => `${name}: ${what}`,
+  sentence: (name, what) => `${name}: ${what}.`,
+  lead: name => `${name}: `,
+  list: (name, pairs) => `${name}: ${pairs.map(([a, b]) => `${a} ${b}`).join(', ')}.`,
+  all: (name, sentences) => `${name} ${sentences.join(' ')}`,
+  date: (day, month) => `${day} ${MONTHS[month]}`,
+  span: (a, b) => `${a} to ${b}`,
+  openTab: id => `Open ${TABS.find(t => t.id === id).name}`,
+  dayWord: n => unit(n, LABELS.days),
+  dayCounts: counts,
+  plainDay: (m, c) => `${m} ${unit(m, LABELS.messages)}${c == null ? '' : `, ${c} ${unit(c, LABELS.changes)}`}`,
+  weekday: both,
+  weekLabel: days => `Days of the week: ${days.map(([d, what]) => `${d} ${what}`).join(', ')}.`,
+  sunLabel: (on, total) => `One ray for each day. ${num(on)} ${unit(on, 'days on the road')}, of ${total}.`,
+  walked: (on, total) => `${on} ${unit(on, 'days on the road')}, of ${total}.`,
+  turnMark: (i, date, title, text) => `Turning point ${i}, ${date}: ${title}. ${text}`,
+  turnShown: (date, title, text) => `${date}: ${title}. ${text}`,
+  flag: (i, title, date, text) => `${i}. ${title}, ${date}. ${text}`,
+  change: (from, to, what) => `${from} to ${to} ${what}.`,
+  value: (v, of, what) => `${v} ${of ? `of ${of} ` : ''}${what}.`,
+  hundred: n => `${num(n)} of 100`,
+  outOf: (n, max) => `${n} of ${max}`,
+  hourSpan: h => `${h}:00 to ${h + 1}:00`,
+  hourRange: h => `${h}:00 to ${h + 1}:00`,
+  weekHour: (day, h) => `${day}, ${h}:00 to ${h + 1}:00`,
+  clockLabel: night => `${CAPTIONS.clock} ${night}% from 0:00 to 6:00.`,
+  stretch: (name, days, when) => `${name}: ${days} ${days === 1 ? 'day' : 'days'}${when ? `, ${when}` : ''}.`,
+  aWeek: n => `${n} messages a week`,
+  ended: (kind, n) => `${count('chats', n)}: ${OUTCOMES[kind].toLowerCase()}.`,
+  waiting: n => `${num(n)} ${OUTCOMES.waiting.toLowerCase()}`,
+  stillWaiting: n => `${count('chats', n)} waiting for you.`,
+  month: (name, what, story) => `${name}: ${what}.${story ? ` ${story}` : ''}`,
+  craft: (name, share, values) => `${name}${share ? ', of 100' : ''}: ${values.map(([p, v]) => `${p} ${v}`).join(', ') || SENTENCES.notMeasured}.`,
+  habit: (name, id, first, value, points, max) => `${name}: ${first == null ? value : `${first} to ${value}`} ${unit(value, UNITS[id])}. ${points} of ${max} points.`,
+  habitNow: (id, first, value) => first == null ? `${value} ${unit(value, UNITS[id])}` : `at the start ${first}, now ${value} ${unit(value, UNITS[id])}`,
+  habitRow: (name, points, said) => `${name}: ${points ? `${points}. ` : ''}${said}.`,
+  side: (measure, v, percent) => `${measure}: ${v}${percent ? '%' : ''}`,
+  sideSaid: (question, way, value, line, close) => `${question} ${way}. ${value}. ${line}.${close ? ' Close call.' : ''}`,
+  goal: (title, today, goal) => `${title}: today ${today}, goal ${goal}.`,
+}
+
 // The label for exactly one.
 export const ONE = { messages: 'message', 'saved changes': 'saved change', chats: 'chat', 'days on the road': 'day on the road', 'lines added': 'line added', 'features added': 'feature added',
   'projects a day': 'project a day', 'stops or corrections per 100 messages': 'stop or correction per 100 messages' }
@@ -196,7 +256,7 @@ export const unit = (n, label) => Number(n) === 1 ? ONE[label] || label : label
 
 // Short labels on the pictures.
 export const LABELS = {
-  walked: 'days on the road', messages: 'messages', changes: 'saved changes', chats: 'chats',
+  of100: 'of 100', walked: 'days on the road', messages: 'messages', changes: 'saved changes', chats: 'chats',
   turn: 'Turning point', busyDay: 'a busy day', quietDay: 'a quiet day', busyWeekday: 'busier weekday', quietWeekday: 'quieter weekday', waiting: 'waiting for you', more: 'Open', to: 'to', points: 'points',
   sun: 'One ray for each day.', week: 'Days of the week:', saved: 'Changes', chatsName: 'Chats', habits: 'Habits', type: 'Type',
   calendar: 'Every day', rest: 'rest', quiet: 'quieter', busy: 'busier',
