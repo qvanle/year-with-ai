@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-world="day">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My year with AI</title><link rel="icon" href="favicon.svg">
+<script>
+// The world follows the reader's clock, and is set before the first paint. ?world=night and ?at=17:59 are for tests.
+window.clock = (() => {
+  const q = new URLSearchParams(location.search), at = /^(\d\d?):(\d\d)$/.exec(q.get('at') || ''), start = Date.now()
+  const base = at ? new Date().setHours(+at[1], +at[2], 0, 0) : start, KEY = 'year-with-ai-world'
+  const now = () => new Date(base + Date.now() - start)
+  const natural = t => t.getHours() >= 6 && t.getHours() < 18 ? 'day' : 'night'
+  const nextChange = t => { const n = new Date(t), h = t.getHours(); if (h >= 18) n.setDate(n.getDate() + 1); n.setHours(h >= 6 && h < 18 ? 18 : 6, 0, 0, 0); return n.getTime() }
+  let held = null
+  try { held = JSON.parse(localStorage.getItem(KEY)) } catch {}
+  if (['day', 'night'].includes(q.get('world'))) held = { world: q.get('world'), until: nextChange(now()) }
+  const world = () => { const t = now(); if (held && t.getTime() >= held.until) held = null; return held ? held.world : natural(t) }
+  const hold = w => { held = { world: w, until: nextChange(now()) }; try { localStorage.setItem(KEY, JSON.stringify(held)) } catch {} }
+  document.documentElement.dataset.world = world()
+  return { now, world, hold }
+})()
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the report</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#recap" aria-label="RotexAI, back to Recap">
+    <svg width="28" height="28" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" stroke="var(--brand-ink)" stroke-width="1.6"/><path d="M10 9.6l6 2.6M16.2 14.2l-5.4 3.2" stroke="var(--brand-ink)" stroke-width="1.3"/><circle cx="8" cy="9" r="2.4" fill="var(--node)"/><circle cx="18" cy="13" r="2.4" fill="var(--node)"/><circle cx="9" cy="18.5" r="2.4" fill="var(--focus)"/></svg>
+    <span class="word">Rotex<span class="ai">AI</span><i></i></span></a>
+  <button id="world" type="button"></button>
+</div>
+<div class="trail" role="tablist" aria-label="Sections of your story"></div>
+</header>
+<main id="main">
+  <div id="panel" role="tabpanel" tabindex="0">
+    <div class="scene tall"><div class="art" aria-hidden="true"></div><div class="words wrap"><h1></h1><p></p></div></div>
+    <div id="body" class="wrap"></div>
+  </div>
+</main>
+<div id="tip" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>

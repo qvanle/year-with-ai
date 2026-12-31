@@ -1,0 +1,44 @@
+/* RotexAI tokens. Orange marks the one thing to look at; it is never used for text or scenery. */
+@font-face{font-family:'Plus Jakarta Sans';src:url(fonts/PlusJakartaSans-Variable.ttf);font-weight:200 800;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(fonts/JetBrainsMono-Variable.ttf);font-weight:100 800;font-display:swap}
+:root{color-scheme:light;--page:#fff;--panel:#f5f7f8;--text:#0e1a24;--text-2:#4b5863;--line:#c9d1d9;--brand-ink:#0e1a24;--accent:#2445e8;--node:#2445e8;--focus:#f26a1b;
+--sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+:root[data-world=night]{color-scheme:dark;--page:#071a1c;--panel:#0d2628;--text:#eaf4ee;--text-2:#a3bdb4;--line:#2c4a4a;--brand-ink:#eaf4ee;--accent:#a9b8ff;--node:#a9b8ff}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--text);font:400 17px/1.6 var(--sans)}
+.ready body,.ready .bar{transition:background-color 1.2s,color 1.2s}
+.wrap{width:min(1120px,100% - 48px);margin-inline:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,5vw,58px);line-height:1.08;letter-spacing:-.035em;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;background:var(--page);padding:8px 12px;z-index:9}
+.loading{padding:40px 0;color:var(--text-2)}
+.bar{background:var(--page)}
+.bar>.wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none}.word{font-weight:800;font-size:18px;letter-spacing:-.02em;display:flex;align-items:center}
+.ai{font-family:var(--mono);letter-spacing:.02em;background:linear-gradient(90deg,#5b43e8,#4cc9f0 60%,#a390ff);-webkit-background-clip:text;background-clip:text;color:transparent}.word i{width:5px;height:5px;border-radius:50%;background:#4cc9f0;margin:-9px 0 0 2px}
+#world{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;padding:0}#world svg{width:20px;height:20px}
+/* the trail: seven stops on one line */
+.trail{position:relative;display:flex;max-width:860px;margin:0 auto;padding:26px 8px 4px;overflow-x:auto;scrollbar-width:none}.trail::-webkit-scrollbar{display:none}
+.trail button{position:relative;flex:1 0 96px;border:0;background:none;padding:0 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--text-2)}
+.trail button::before{content:'';position:absolute;top:6px;left:0;right:0;height:2px;background:var(--line)}.trail button:first-of-type::before{left:50%}.trail button:last-of-type::before{right:50%}
+.trail i{position:relative;width:14px;height:14px;border-radius:50%;background:var(--page);border:2.5px solid var(--brand-ink)}
+.trail button:hover{color:var(--text)}.trail [aria-selected=true]{color:var(--text);font-weight:800}.trail [aria-selected=true] i{background:var(--focus);border-color:var(--focus)}
+.trail button:focus-visible{outline-offset:-3px}
+.walker{position:absolute;top:0;width:26px;height:30px;margin-left:-12px;pointer-events:none;line-height:0}
+/* the scene: low on most tabs, tall on Recap; the words stand on calm sky at the left */
+.scene{position:relative;height:400px}.scene.tall{height:520px}
+.art,.art>div{position:absolute;inset:0;overflow:hidden}.art svg{display:block;width:100%;height:100%}
+.words{position:relative;padding-top:28px}.words p{max-width:21em;margin-top:10px;font-size:clamp(17px,1.7vw,21px);line-height:1.45;font-weight:500;text-wrap:balance}
+#body{padding-bottom:64px}#panel:focus-visible{outline-offset:-4px}
+#tip{position:fixed;z-index:9;background:var(--text);color:var(--page);font-size:14px;line-height:1.4;border-radius:10px;padding:7px 12px;pointer-events:none;max-width:260px}
+@media(max-width:600px){body{font-size:16px}.wrap{width:calc(100% - 36px)}.scene{height:440px}.words{padding-top:18px}.trail button{flex-basis:92px}}
+@media(prefers-reduced-motion:no-preference){
+.walker{transition:left .7s ease-in-out}
+.art .in{animation:in 1.2s ease both}@keyframes in{from{opacity:0}}
+.art .drift{animation:drift 70s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(46px)}}
+.art .mist{animation:drift 90s ease-in-out infinite alternate}
+.art .fly{animation:fly 9s ease-in-out infinite alternate}@keyframes fly{0%{transform:translate(0,0);opacity:.35}50%{opacity:1}100%{transform:translate(14px,-18px);opacity:.55}}
+.art .flicker{animation:flicker 4s ease-in-out infinite alternate}@keyframes flicker{to{opacity:.72}}
+}
+@media print{.bar{display:none}}
