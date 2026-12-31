@@ -82,7 +82,7 @@ try {
   const port = await freePort()
   await start('python3', [`${root}/scripts/serve.py`, '--year', '2026', '--port', String(port)], env, /localhost/)
   await until('the server', async () => (await fetch(`http://localhost:${port}/data.json`)).ok)
-  const debug = (await start(browser, ['--headless', '--remote-debugging-port=0', `--user-data-dir=${tmp}/profile`, '--no-first-run', 'about:blank'], {}, /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/))[1]
+  const debug = (await start(browser, ['--headless', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${tmp}/profile`, '--no-first-run', 'about:blank'], {}, /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/))[1]
   const page = await until('a page', async () => (await (await fetch(`http://127.0.0.1:${debug}/json/list`)).json()).find(t => t.type === 'page'))
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r)
   let id = 0; const pending = new Map(), errors = []

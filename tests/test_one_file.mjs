@@ -15,7 +15,7 @@ if (!browser) { console.log('one file: no Chrome found, set CHROME. Skipped.'); 
 const file = pathToFileURL(resolve(process.argv[2])).href, tmp = mkdtempSync(join(tmpdir(), 'ywa-one-'))
 const wait = ms => new Promise(r => setTimeout(r, ms))
 async function until(what, f) { for (let i = 0; i < (process.env.CI ? 400 : 100); i++) { try { const v = await f(); if (v) return v } catch {} await wait(100) } throw new Error('timed out: ' + what) }
-const running = spawn(browser, ['--headless', '--remote-debugging-port=0', `--user-data-dir=${tmp}`, '--no-first-run', ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []), 'about:blank'])   // GitHub's machines let no program make its own sandbox
+const running = spawn(browser, ['--headless', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${tmp}`, '--no-first-run', ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []), 'about:blank'])   // GitHub's machines let no program make its own sandbox
 try {
   let said = ''; running.stderr.on('data', d => said += d)
   const port = (await until('the browser', () => said.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/)))[1]

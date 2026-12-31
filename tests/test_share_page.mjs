@@ -34,7 +34,7 @@ try {
   }
   const file = `${data}/2026/story.json`, story = JSON.parse(readFileSync(file, 'utf8'))
   const port = (await start('python3', ['-u', `${root}/scripts/serve.py`, '--year', '2026', '--port', '0'], env, /localhost:(\d+)/))[1]
-  const debug = (await start(browser, ['--headless', '--remote-debugging-port=0', `--user-data-dir=${tmp}/profile`, '--no-first-run', 'about:blank'], {}, /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/))[1]
+  const debug = (await start(browser, ['--headless', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${tmp}/profile`, '--no-first-run', 'about:blank'], {}, /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/))[1]
   const page = await until('a page', async () => (await (await fetch(`http://127.0.0.1:${debug}/json/list`)).json()).find(t => t.type === 'page'))
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r)
   let id = 0, errors = []; const pending = new Map()

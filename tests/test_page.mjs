@@ -56,7 +56,7 @@ function start(cmd, args, env, pattern) {
 const freePort = async () => { const { createServer } = await import('node:net'); return new Promise(r => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)) }) }) }
 
 try {
-  const debug = (await start(browser, ['--headless', '--remote-debugging-port=0', `--user-data-dir=${tmp}/profile`, '--no-first-run', 'about:blank'], {}, /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/))[1]
+  const debug = (await start(browser, ['--headless', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${tmp}/profile`, '--no-first-run', 'about:blank'], {}, /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/))[1]
   const page = await until('a page', async () => (await (await fetch(`http://127.0.0.1:${debug}/json/list`)).json()).find(t => t.type === 'page'))
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r)
   let id = 0, errors = []; const pending = new Map()

@@ -28,15 +28,23 @@ const scroll = () => new Promise(done => {
   scrollTo(0, 0); setTimeout(() => requestAnimationFrame(frame), 100)
 })
 
+// Nobody at this computer hears a test: what would reach the speakers goes through a volume of zero.
+const mute = () => { const connect = AudioNode.prototype.connect
+  AudioNode.prototype.connect = function (to, ...more) { const c = this.context
+    if (to !== c.destination || c instanceof OfflineAudioContext) return connect.call(this, to, ...more)
+    if (!c.mute) { c.mute = c.createGain(); c.mute.gain.value = 0; connect.call(c.mute, to) }
+    return connect.call(this, c.mute) } }
+
 let slow = false
 try {
   for (const engine of ['firefox', 'webkit']) {
-    const browser = await playwright[engine].launch()
+    const browser = await playwright[engine].launch(engine === 'firefox' ? { firefoxUserPrefs: { 'media.volume_scale': '0.0' } } : {})
     for (const [width, height] of [[1440, 900], [390, 844]]) for (const tab of ['recap', 'character']) {
       const got = { blank: [], page: [] }, seen = []
       let tall = 6000
       for (let r = 0; r < rounds; r++) for (const what of ['page', 'blank']) {
         const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 })
+        await page.addInitScript(mute)
         if (what === 'page') {
           await page.goto(`${address}/?world=day#${tab}`); await page.waitForSelector('#body > *')
           seen.push(await page.evaluate(() => performance.now()))
