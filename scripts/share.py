@@ -3,7 +3,7 @@ field; nothing is copied from the private files and then cleaned. Usage: python3
 ask.json: {"stumbles": true|false, "leave_out": [ids], "title": "...", "facts": [3 of FACTS]}
        python3 -I share.py --check --year 2027    says what must change in the story; writes nothing
 The story is story.json, in its `lang` ("en" or "vi"); story.<other>.json beside it gives the second language."""
-import argparse, collections, copy, datetime as dt, glob, json, math, os, re, shutil, subprocess, sys, tempfile, threading, unicodedata
+import argparse, collections, copy, datetime as dt, functools, glob, json, math, os, re, shutil, subprocess, sys, tempfile, threading, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CONFIG, DATA, KEY_VALUE, SECRETS, archive, read_csv, read_rows
 
@@ -359,19 +359,24 @@ LOOKALIKE = str.maketrans("đĐøØłŁħĦɡɑıſ" "аеорсухіјѕԁһԛ
                           "dDoOlLhHgaif" "aeopcyxijsdhqwkmthbABEKMHOPCTXYIJS" "aovapiktuxABEZHIKMNOPTYX")
 ALPHABETS = ("LATIN", "CYRILLIC", "GREEK", "ARMENIAN", "CHEROKEE", "COPTIC")
 
+@functools.lru_cache(maxsize=None)
 def unseen(c):
     """Marks and characters that take no room, which can sit inside a word without being seen."""
     o = ord(c)
     return (unicodedata.category(c) in ("Mn", "Me", "Cf") or o in (0x34F, 0x3164, 0xFFA0) or 0x115F <= o <= 0x1160
             or 0x17B4 <= o <= 0x17B5 or 0x180B <= o <= 0x180F or 0xFE00 <= o <= 0xFE0F or 0xE0000 <= o <= 0xE0FFF)
 
+# The same words are folded once for every name that is looked for, so the answers are kept.
+@functools.lru_cache(maxsize=20000)
 def plain(text):
     """Without accents, unseen characters and look-alike letters; the case stays."""
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unseen(c)).translate(LOOKALIKE)
 
+@functools.lru_cache(maxsize=20000)
 def fold(text):
     return plain(text).casefold()
 
+@functools.lru_cache(maxsize=20000)
 def split_camel(text):
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", plain(text)).casefold()
 
@@ -765,6 +770,7 @@ ACCENTED = set(("đang đúng dùng đừng đứng đông đồng động đơn
                 "phần quả quản rất rõ sẽ sau sửa tên thì thấy thêm theo thử tìm toàn trả trên trước từ từng vẫn vào về việc vì "
                 "với vừa xem xong yêu minh mình lâu nhanh chậm sáng tối ngày tuần tháng năm giờ lịch lý thành thanh tình tính").split())
 
+@functools.lru_cache(maxsize=20000)
 def unnamed(text, name):
     """The text without everyday Vietnamese words, unless the name itself is written so."""
     own = set(re.findall(r"[^\W_]+", unicodedata.normalize("NFC", name).casefold()))
