@@ -157,8 +157,8 @@
  "lessons": [
   {
    "id": "l1",
-   "text": "Say what done means. 29 of 100 requests did, and the rest often needed a second try.",
-   "chart": {"kind": "share", "value": 29, "of": 100, "unit": "of 100 requests"}
+   "text": "Say what done means. 29 of 100 requests did, up from 18.",
+   "chart": {"kind": "change", "from": 18, "to": 29, "unit": "of 100 requests"}
   },
   {
    "id": "l2",
@@ -167,8 +167,7 @@
   },
   {
    "id": "l3",
-   "text": "Keep rest days. The 5 days of August were followed by the month with 15 new tests.",
-   "chart": {"kind": "count", "value": 15, "unit": "tests"}
+   "text": "Keep rest days. The 5 days of August were followed by the month with 15 new tests."
   },
   {
    "id": "l4",

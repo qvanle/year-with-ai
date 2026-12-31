@@ -142,13 +142,13 @@ export const CHARTS = {
     more: n => n.best ? [`${n.best} is farthest right, and ${n.weak} has the most room.`, 'Grow one habit at a time.'] : ['No habit is lit yet.', 'The full reading lights them.'] },
   mate: { line: () => 'This type fills the gaps of the traveller.',
     more: n => [`${n.name}: ${n.line}`, 'This is for fun. Nothing here is measured.'] },
-  strengths: { line: () => 'Each picture is one strength, drawn from its number.',
+  strengths: { line: n => n.own ? 'Each picture is one strength, drawn from its number.' : 'Three strengths that come with this type.',
     more: n => [n.own ? 'Each one comes with a number from this year.' : 'This one comes with the type, not from this year.', 'Keep doing what already works.'] },
   shadows: { line: () => 'Each shadow is a way of working. Its line leads to advice.',
     more: n => [n.own ? 'Each one comes with a number from this year.' : 'This shadow comes with the type, not from this year.', 'Try one piece of advice in the next chat.'] },
-  lights: { line: () => 'A bigger light is a bigger number. Sparks show it.',
+  lights: { line: () => 'The largest matters most. Each spark counts one.',
     more: n => [n.found || 'Each light is something the traveller did well.', 'Tap a light to read what happened.'] },
-  stones: { line: () => 'A bigger stone is a bigger number. Pebbles show it.',
+  stones: { line: () => 'The largest matters most. Each pebble counts one.',
     more: n => [n.found || 'Each stone is a place where the road was hard.', 'Under each stone is the lesson to take along.'] },
   lessons: { line: () => 'Grey dots show before, blue dots show now.',
     more: n => [n.found || 'Each lesson comes from something that happened this year.', 'Tap one to read all of it.'] },
@@ -178,6 +178,7 @@ export const EMPTY = {
   months: 'No months to show yet. A longer history will fill this.',
   glimmers: 'No glimmers yet. They appear when the story is written.',
   stumbles: 'No stumbles were found in this history.',
+  kept: 'The traveller kept the stumbles at home.',
   lessons: 'No lessons yet. They appear when the story is written.',
   goals: 'No goals yet. Ask your AI to set some with you.',
 }
@@ -211,7 +212,7 @@ export const LABELS = {
   outcomes: 'How chats ended', done: 'Done', mostly: 'Mostly done', notDone: 'Not done', talk: 'Talk only',
   craft: 'Craft', per_active_day: 'Changes a day', with_tests_pct: 'With tests', fix_pct: 'Fixes', undo_pct: 'Undone',
   sides: 'Four sides', closeCall: 'Close call', told: 'You told us', line: 'Line', companion: 'Companion', gift: 'Gift', shadow: 'Shadow',
-  then: 'Seven habits', lights: 'Bright moments', stones: 'Hard places', wasThen: 'before', strengths: 'Strengths', shadows: 'Weaknesses and advice', strength: 'Strength', weakness: 'Weakness', advice: 'Advice', weak: 'weak', strong: 'strong', before: 'at the start', now: 'now', start: 'start', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
+  then: 'Seven habits', proof: 'The proof', lights: 'Bright moments', stones: 'Hard places', wasThen: 'before', strengths: 'Strengths', shadows: 'Weaknesses and advice', strength: 'Strength', weakness: 'Weakness', advice: 'Advice', weak: 'weak', strong: 'strong', before: 'at the start', now: 'now', start: 'start', unlit: 'not lit', of: 'of', questions: 'Three questions', ask: 'To find the type, answer these',
   lesson: 'Lesson', lessons: 'Lessons', goals: 'Goals', today: 'Today', goal: 'Goal', carry: 'Take with you', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
 }
 export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', understand: 'of 100 messages', plan: 'of 100 messages', wrong: 'of 100 messages', control: 'stops or corrections per 100 messages', focus: 'projects a day' }

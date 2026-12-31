@@ -49,7 +49,7 @@ Each of `good`, `gap` and `next` has a `title` of at most 3 words (2 is better),
 {"kind": "share", "value": 71, "of": 100, "unit": "of 100 requests"}
 {"kind": "count", "value": 48, "unit": "chats"}
 ```
-For `next`, `from` is today and `to` is the goal. A `glimmers`, `stumbles`, `lessons` or `goals` item may have a `chart` too. A plain sentence in place of the object still works, without a picture.
+For `next`, `from` is today and `to` is the goal. A `glimmers`, `stumbles`, `lessons` or `goals` item may have a `chart` too. A lesson's chart is a `change` that shows the lesson (before and now); without one, give it none. A plain sentence in place of the object still works, without a picture.
 
 Every `id` is used once in the whole file. `week` is the Monday of the week that holds `date`.
 
@@ -63,6 +63,9 @@ The last tab is the end of the tale: who this traveller turned out to be. Recap 
 - `advice`: one for each weakness (`for` names it), something to do **in the next chat**.
 - A weakness that comes from a stumble names it in `about`, so that it stays at home when stumbles are off.
 - Without this part the page shows the fixed words of the type.
+
+## Order
+The first glimmer and the first stumble are drawn large: put the one that matters most first.
 
 ## How many
 | Part | How many |
