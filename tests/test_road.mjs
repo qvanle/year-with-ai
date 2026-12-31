@@ -154,7 +154,8 @@ try {
   await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url: `http://localhost:${port}/?world=day#recap` })
   await until('the world', () => run(`!!document.querySelector('.pilgrim') && !!document.querySelector('.land .way')`)); await wait(800)
   const atTop = async where => {
-    await wait(100)
+    // The walk to the next tab changes the page behind its mist; the page is looked at when the walk has ended.
+    await wait(100); await until(where, () => run(`!document.querySelector('.walk')`)); await wait(100)
     const s = await run(`(${opened})()`)
     assert.deepEqual(s, { y: 0, land: true, start: true, title: s.title, tab: s.tab }, `${where}: ${JSON.stringify(s)}`)
     assert.equal(s.title, s.tab, where)

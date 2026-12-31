@@ -209,6 +209,16 @@ svg text.goalname{font-size:16px;font-weight:700}
 .pilgrim.walking .t-lamp{animation:swing .84s ease-in-out infinite alternate;transform-origin:8.6px -27px}@keyframes swing{from{rotate:-9deg}to{rotate:9deg}}
 }
 @media print{.land,.pilgrim,.gate{display:none}}
+/* ---- walking on (walk.js) ---- */
+/* One layer of mist above the land and the text: the clearings' white by day, the dark of the wood by night. */
+.walk{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none;--mist:244,250,242}:root[data-world=night] .walk{--mist:12,41,43}
+.mist-rise,.mist-open,.mist-pass{position:absolute;will-change:transform,opacity}.mist-rise,.mist-open{width:400px;height:400px}
+.mist-rise{background:radial-gradient(circle closest-side,rgb(var(--mist)) 70%,rgba(var(--mist),0))}
+.mist-open{background:radial-gradient(circle closest-side,rgba(var(--mist),0) 8%,rgb(var(--mist)) 34%)}
+.mist-pass{top:0;bottom:0;left:-30%;width:160%;background:linear-gradient(90deg,rgba(var(--mist),0),rgb(var(--mist)) 19%,rgb(var(--mist)) 81%,rgba(var(--mist),0))}
+.walk-fly{position:absolute;width:6px;height:6px;border-radius:50%;background:#f5e9a3;box-shadow:0 0 10px 3px rgba(245,233,163,.6)}
+.walk-dot{position:fixed;z-index:9;width:12px;height:12px;border-radius:50%;background:var(--focus);pointer-events:none}.walking-on .trail [aria-selected=true] i{visibility:hidden}
+
 /* ---- share (share.js) ---- */
 #share{margin-left:auto;margin-right:10px;height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:none;font-weight:600;font-size:15px}#share:hover{border-color:var(--accent)}
 .share{width:min(760px,100% - 24px);max-height:min(900px,100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--page);color:var(--text);overflow:hidden}

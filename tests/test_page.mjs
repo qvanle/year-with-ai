@@ -135,7 +135,8 @@ try {
     await size(1217); await send('Page.navigate', { url: `http://localhost:${port}/?world=day#recap` })
     for (const next of tabs.slice(1)) {
       await until(`a gate to ${next}, ${kind}`, () => run(`document.querySelector('.gate')?.hash === '#${next}'`))
-      await run(`document.querySelector('.gate').scrollIntoView(); document.querySelector('.gate').click()`); await wait(400)
+      await run(`document.querySelector('.gate').scrollIntoView(); document.querySelector('.gate').click()`); await wait(100)
+      await until(`the walk to ${next}, ${kind}`, () => run(`!document.querySelector('.walk')`)); await wait(150)
       assert.equal(await run('location.hash'), '#' + next, kind)
       assert.ok(await run('scrollY') < 5, `the gate opens ${next} away from its top, ${kind}`)
     }

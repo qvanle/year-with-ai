@@ -227,7 +227,7 @@ function gateway(C, [x, y], night) {
   if (night) C = { ...C, trunk: C.stone }
   const s = now.W < 700 ? .72 : 1, post = d => `<path d="M${f(x + d * 46 * s)} ${f(y + 8)}v${f(-82 * s)}" stroke="${C.trunk}" stroke-width="${f(11 * s)}" stroke-linecap="round"/>`
   const fence = d => [1, 2, 3, 4].map(i => `<path d="M${f(x + d * (46 + i * 34) * s)} ${f(y + 8 + i * 3)}v${f(-30 * s)}" stroke="${C.trunk}" stroke-width="${f(5 * s)}" stroke-linecap="round"/>`).join('') + [14, 26].map(h => `<path d="M${f(x + d * 46 * s)} ${f(y + 8 - h * s)}l${f(d * 140 * s)} 12" stroke="${C.trunk}" stroke-width="${f(3 * s)}" fill="none"/>`).join('')
-  return '<g class="gateway">' + fence(-1) + fence(1) + post(-1) + post(1) + `<path d="M${f(x - 56 * s)} ${f(y - 70 * s)}Q${f(x)} ${f(y - 112 * s)} ${f(x + 56 * s)} ${f(y - 70 * s)}" fill="none" stroke="${C.trunk}" stroke-width="${f(8 * s)}" stroke-linecap="round"/>` +
+  return '<g class="gateway">' + [-1, 1].map(d => `<g data-leaf="${d}">${fence(d)}</g>`).join('') + post(-1) + post(1) + `<path d="M${f(x - 56 * s)} ${f(y - 70 * s)}Q${f(x)} ${f(y - 112 * s)} ${f(x + 56 * s)} ${f(y - 70 * s)}" fill="none" stroke="${C.trunk}" stroke-width="${f(8 * s)}" stroke-linecap="round"/>` +
     (night ? [-46, 46].map(d => oval(x + d * s, y - 80 * s, 26 * s, 26 * s, 'url(#land-glow)') + oval(x + d * s, y - 80 * s, 5 * s, 7 * s, C.light)).join('') : '') + '</g>'
 }
 

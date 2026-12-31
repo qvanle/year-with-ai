@@ -3,6 +3,7 @@ import { TABS, opening, PAGE } from './words.js'
 import { lay } from './road.js'
 import { $, clear, hide, PAGES } from './charts.js'
 import { offer } from './share.js'
+import { walk as walkOn, walking, arrive } from './walk.js'
 
 const root = document.documentElement, list = document.querySelector('.trail'), panel = document.getElementById('panel')
 const box = panel.querySelector('.scene'), art = box.querySelector('.art'), button = document.getElementById('world')
@@ -82,7 +83,18 @@ function back(y) {
   for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, stop, { once: true, passive: true })
   again()
 }
+// The gate that was taken, until the page it leads to is opened.
+let gate = null
+addEventListener('click', e => { if (!e.button && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) gate = e.target.closest?.('a.gate') || null }, true)
 function visit() {
+  const taken = gate; gate = null
+  // A second change during the walk goes straight to where it leads.
+  if (walking()) arrive()
+  if (location.hash === '#main' || history.state?.entry === entry) return
+  const to = TABS.findIndex(t => t.id === location.hash.slice(1))
+  walkOn({ gate: taken, onward: Math.max(0, to) > TABS.findIndex(t => t.id === at), swap: change })
+}
+function change() {
   if (location.hash === '#main') return
   const known = history.state?.entry
   if (known === entry) return
