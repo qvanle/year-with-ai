@@ -1,6 +1,6 @@
 // The fixed words and the invented story. Usage: node tests/test_words.mjs
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 
 const root = new URL('..', import.meta.url), read = p => readFileSync(new URL(p, root), 'utf8')
 const w = await import('data:text/javascript,' + encodeURIComponent(read('assets/report/words.js')))
@@ -34,7 +34,7 @@ for (const group of [w.CAPTIONS, w.SENTENCES, w.EMPTY, w.FIRST_STEPS]) filled(gr
 // full year, a short history and a shared page. An empty line is not drawn.
 const about = { on: 186, total: 365, walk: 9, rest: 4, quiet: 'August', peak: 10, night: 3, best: 'Wednesday', low: 'Sunday', weak: 'Speak up', n: 0, value: 96, unit: 'saved changes', what: 'changes', code: true,
   features: 40, commits: 300, chats: 90, months: 12, done: 60, waiting: 12, pct: 83, from: 22, to: 61, date: '11 March', day: 'Wednesday', hour: 14, count: 4, month: 'September', family: 'Roadmakers', about: 'plan and deliver',
-  close: 1, name: 'Harvest', start: true, lit: 7, grew: 5, say: w.fits('PFWR', 'The Pathfinder'), own: true, title: 'Asking for proof', of: 100,
+  close: 1, name: 'Harvest', start: true, lit: 7, grew: 5, say: w.fits('PFWR', 'The Pathfinder'), own: true, title: 'Asking for tests', of: 100,
   ways: ['Map', 'Close', 'Harvest', 'River'], text: '71 of 100 requests did not say what done means.' }
 const charts = ['sun', 'good', 'gap', 'next', 'hours', 'week', 'months', 'endings', 'habits', 'calendar', 'weekhours', 'walks', 'turns', 'made', 'ends', 'craft', 'kind', 'sides', 'habitlines', 'mate', 'strengths', 'shadows', 'lights', 'stones', 'lessons', 'goals', 'type']
 assert.deepEqual(Object.keys(w.CHARTS), charts)
@@ -116,7 +116,7 @@ for (const set of [w, vi]) {
 // The borrowed idea's own names appear nowhere in the skill. Written in halves so this file passes.
 const banned = new RegExp(['MB' + 'TI', 'My' + 'ers', 'Socio' + 'nics'].join('|'), 'i')
 for (const f of readdirSync(root, { recursive: true })) {
-  if (/(^|\/)(\.git|__pycache__|fonts)(\/|$)|\.pyc$/.test(f) || !/\.\w+$|LICENSE$/.test(f)) continue
+  if (/(^|\/)(\.git|__pycache__|fonts)(\/|$)|\.pyc$/.test(f) || !/\.\w+$|LICENSE$/.test(f) || statSync(new URL(f, root)).isDirectory()) continue
   assert.doesNotMatch(read(f), banned, f)
 }
 // Vietnamese: the same names, keys and functions.
@@ -140,4 +140,18 @@ for (const f of ['charts.js', 'app.js', 'road.js', 'share.js']) {
     .filter(t => (/(^|[>.] )[A-Z][a-z]+ [a-z]+/.test(t) || /^[A-Z][a-z]+[.?!]?$/.test(t)) && !keys.test(t) && !/^(Plus Jakarta Sans|JetBrains Mono|M[-\d])/.test(t) && !(f === 'road.js' && /^On to/.test(t)))
   assert.deepEqual(left, [], `words outside the word files, in ${f}`)
 }
+
+// Words added for people who are no programmers: each way has its plain end, each number on a picture its noun.
+for (const set of [w, vi]) {
+  for (const t of set.TABS) filled(t, ['holds'])
+  for (const side of Object.values(set.SIDES)) for (const way of Object.values(side.ways)) filled(way, ['end'])
+  filled(set.SENTENCES, ['youAre', 'theyAre']); assert.ok(set.TEXT.sunRing)
+  assert.match(set.TEXT.sunTurns(5), /5/); assert.match(set.TEXT.nightShare(2), /2%/)
+  for (const k of ['messages', 'changes', 'chats', 'lines', 'added']) assert.ok(set.TEXT.pictured(958, k).startsWith('958 '), k)
+  const read = { read: 90, all: 285, ok: 75, pct: 83 }
+  assert.match(set.CHARTS.ends.say(read), /75.*90|90.*285.*75/); assert.doesNotMatch(set.CHARTS.ends.say(read), /83|%/)
+  assert.match(set.CHARTS.endings.say({ chats: 90, done: 60, waiting: 12, all: 285 }), /285/)
+}
+assert.equal(vi.TEXT.pictured(9700, 'lines'), '9,7 nghìn dòng')
+assert.notEqual(w.CONCLUSION.gap, 'Weakest point')
 console.log('words: all checks passed')

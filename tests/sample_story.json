@@ -49,7 +49,7 @@
    "date": "2026-03-04",
    "week": "2026-03-02",
    "title": "A big part was rebuilt",
-   "text": "40 of 100 changes in March removed old code.",
+   "text": "Of 100 software changes in March, 40 removed old parts.",
    "reason": "the first version had become too hard to change.",
    "advice": "Before a rebuild, ask the AI what can stay."
   },
@@ -75,7 +75,7 @@
    "id": "t4",
    "date": "2026-09-21",
    "week": "2026-09-21",
-   "title": "Asking for proof began",
+   "title": "Test runs began",
    "text": "Messages asking the AI to test rose from 6 to 12 of 100.",
    "reason": "bugs kept coming back after the AI said done.",
    "advice": "Keep it up, and open the result yourself too."
@@ -97,15 +97,15 @@
   },
   {
    "month": "2026-02",
-   "text": "Sign-up and sign-in were built, with 18 tests."
+   "text": "Sign-up and sign-in were built, with 18 self-tests."
   },
   {
    "month": "2026-03",
-   "text": "A large rebuild started, and 40 of 100 changes removed old code."
+   "text": "A large rebuild started, and 40 of 100 changes removed old parts."
   },
   {
    "month": "2026-04",
-   "text": "Online payment was added, with 27 tests."
+   "text": "Online payment was added, with 27 self-tests."
   },
   {
    "month": "2026-05",
@@ -146,10 +146,10 @@
    "date": "2026-09-21",
    "title": "Asked for a test and found a bug",
    "scene": "The booking page was about to open to guests. The AI had just said the confirmation mail was done.",
-   "did": "The traveller did not take its word. They asked it to make a test booking with their own address and paste the result.",
+   "did": "The traveller did not take its word. They asked it to make a test booking with their own address and show what came out.",
    "result": "No mail arrived. The sender address had been left empty, and it was fixed in the same chat.",
    "why": "A test run takes minutes. A guest who gets no mail calls to ask, or leaves.",
-   "again": "When the AI says a part that guests use is done, ask it to try it as a guest would and paste the result.",
+   "again": "When the AI says a part that guests use is done, ask it to try it as a guest would and show what came out.",
    "chart": {
     "kind": "count",
     "value": 48,
@@ -175,10 +175,10 @@
    "id": "g3",
    "date": "2026-07-14",
    "title": "Asked why, then chose another way",
-   "scene": "The traveller wanted an admin page. The AI proposed writing a new sign-in system just for it.",
+   "scene": "The traveller wanted an admin page. The AI proposed building a second sign-in just for it.",
    "did": "They asked why the existing sign-in could not be used, and had the AI compare both ways before building.",
-   "result": "They chose the existing one. The admin page was built without a second sign-in system to look after.",
-   "why": "Two sign-in systems mean two places to fix each time something breaks.",
+   "result": "They chose the existing one. The admin page was built without a second sign-in to look after.",
+   "why": "Two sign-ins mean two places to fix each time something breaks.",
    "again": "When the AI proposes to write again something you already have, ask why and ask for both ways side by side.",
    "chart": {
     "kind": "count",
@@ -247,7 +247,7 @@
    "better": "Fix the booking page so a guest can pick a date and gets a confirmation mail. Do not change the payment part.",
    "say": "This is done when I can open it, try it and see what I described; show me how to try it.",
    "measure": {
-    "what": "requests that say the result you want",
+    "what": "requests that say what done means",
     "today": 29,
     "goal": 40,
     "of": 100,
@@ -266,13 +266,13 @@
    "steps": [
     "When you see a bug, paste the whole error and say what you clicked.",
     "Ask the AI for the cause and its proof before it changes anything.",
-    "After the fix, ask the AI to add a test that catches that bug."
+    "After the fix, ask the AI to add a self-test that catches that bug."
    ],
    "weak": "The payment bug again, fix it.",
    "better": "The page shows an error when I press pay. Find the cause, show me why you are sure, then fix it.",
    "say": "Before you fix anything, tell me the root cause and how you know it, then wait for my yes.",
    "measure": {
-    "what": "chats that met an old bug again",
+    "what": "closely read chats that met an old bug again",
     "today": 7,
     "goal": 2,
     "of": 90,
@@ -282,20 +282,20 @@
   },
   {
    "id": "l3",
-   "title": "See the proof before you agree",
+   "title": "See it run before you agree",
    "about": [
     "s3"
    ],
    "happened": "9 chats ended before the answer was checked.",
    "why": "A bug that slips through shows up later, when it is harder to find.",
    "steps": [
-    "When you give the task, say what proof you want to see at the end.",
-    "When the AI says done, ask it to run a test and paste the real output.",
+    "When you give the task, say what you want to be shown at the end.",
+    "When the AI says done, ask it to try it and show you what really came out.",
     "Open the result yourself, try one case that could fail, then agree."
    ],
    "weak": "Looks fine, carry on.",
    "better": "Try signing up with a wrong email address and paste what happens, then we carry on.",
-   "say": "Before you say it is done, run it and paste exactly what the computer printed.",
+   "say": "Before you say it is done, run it and copy me exactly what the computer showed.",
    "measure": {
     "what": "messages that ask for a test or a check",
     "today": 12,
@@ -333,8 +333,8 @@
   "strengths": [
    {
     "id": "k1",
-    "title": "Saying clearly what is needed",
-    "text": "Of 100 messages, those with a result, limit or reason rose from 30 to 55. The AI had less to guess.",
+    "title": "Giving the AI the reasons",
+    "text": "Of 100 messages, those with a result, limit or reason rose from 30 to 55. Saying what done means is still missing.",
     "chart": {
      "kind": "change",
      "from": 30,
@@ -344,7 +344,7 @@
    },
    {
     "id": "k2",
-    "title": "Asking to see proof",
+    "title": "Asking for a test run",
     "text": "Of 100 messages, those asking for a test rose from 6 to 12. Bugs showed early, while easy to fix.",
     "chart": {
      "kind": "change",
@@ -423,15 +423,15 @@
    {
     "id": "a3",
     "title": "Test, then agree",
-    "text": "When the AI says done, have it run a test, as in “See the proof before you agree”.",
+    "text": "When the AI says done, have it run a test, as in “See it run before you agree”.",
     "for": "w3"
    }
   ]
  },
  "findings": {
   "habits": {
-   "title": "Focused and clear about the aim, but rarely asks why",
-   "text": "At the start of the year the traveller worked on 3 projects a day, and now on 1, so there is less to explain again. Messages that say clearly what is needed rose from 30 to 55 of 100. Only 18 of 100 ask why, so it is hard to see why a bug keeps coming back.",
+   "title": "Keeps to one job, and could ask why more often",
+   "text": "At the start of the year the traveller worked on 3 projects a day, and now on 1, so there is less to explain again. Messages that give a result, limit or reason rose from 30 to 55 of 100. Only 18 of 100 ask why, so it is hard to see why a bug keeps coming back.",
    "advice": "When the AI has fixed a bug, ask it why the bug happened."
   },
   "journey": {
@@ -441,13 +441,13 @@
   },
   "achievements": {
    "title": "Many features added, and the work grew more solid",
-   "text": "The traveller added 278 features in 1,131 saved changes of code. Of 100 code changes, those with tests rose from 22 to 61, and those fixing bugs fell from 31 to 15.",
-   "advice": "When you add a new feature, ask the AI for its tests from the start."
+   "text": "The traveller added 278 features in 1,131 saved changes to the software. Of 100 changes, those with a self-test rose from 22 to 61, and those fixing bugs fell from 31 to 15.",
+   "advice": "When you add a new feature, ask the AI for a self-test from the start."
   },
   "glimmers": {
-   "title": "At their best when they stop before a hard-to-undo step",
+   "title": "At their best when they stop before something hard to take back",
    "text": "The three moments share one thing: the traveller stopped before going on. They asked for a test run, read the list of files to delete, and asked why.",
-   "advice": "Before a step that is hard to undo, ask the AI to show what it will do."
+   "advice": "Before something that is hard to take back, ask the AI to show what it will do."
   },
   "stumbles": {
    "title": "Tends to move on while things are still unclear",
@@ -464,10 +464,10 @@
   "calendar": "The traveller works steadily without cramming, and when they rest, they rest for a clear stretch.",
   "weekhours": "A working day usually falls into a morning and an afternoon with a break at noon. The start of each is a good place to plan.",
   "walks": "The traveller walks in stretches they can manage, and once stopped fully to get their breath back.",
-  "turns": "The way of working kept changing in one direction: more planning first and more asking for proof.",
+  "turns": "The way of working kept changing in one direction: more planning first and more asking for a test run.",
   "made": "The traveller builds from many small steps, so a broken part is easy to trace back.",
   "ends": "When the traveller opens a job, they usually bring it to a result that can be used.",
-  "craft": "The traveller increasingly lets tests keep watch, instead of trusting a report that it is done.",
+  "craft": "The traveller increasingly lets self-tests keep watch, instead of trusting a report that it is done.",
   "sides": "The traveller likes to know the way first, stays close to the AI and finishes one thing.",
   "habitlines": "The traveller learns while working: above all, to ask more precisely and to keep hold of the wheel."
  }

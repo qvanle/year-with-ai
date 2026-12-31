@@ -1,12 +1,12 @@
 // The fixed words of the page: data and small pure functions. What one person did comes from journey.json and story.json.
 export const TABS = [
-  { id: 'recap', name: 'Recap', day: 'One year. Every turn in the road.', night: 'Sit by the fire. This is how the year went.' },
-  { id: 'journey', name: 'Journey', day: 'The road is open. Look how far the traveller came.', night: 'Count the lanterns. Each one is a day on the road.' },
-  { id: 'achievements', name: 'Achievements', day: 'Open the bags. This is what the traveller carried home.', night: "By lantern light, the traveller lays out the year's treasures." },
-  { id: 'glimmers', name: 'Glimmers', day: 'Some moments caught the sun.', night: 'Hold still. The fireflies are coming out.' },
-  { id: 'stumbles', name: 'Stumbles', day: 'Not every step was a good one.', night: 'Mind the roots. The traveller fell here.' },
-  { id: 'wisdom', name: 'Wisdom', day: 'What the road taught.', night: 'What the forest whispered.' },
-  { id: 'character', name: 'Character', day: 'Who walked this road?', night: 'Look into the water. Who looks back?' },
+  { id: 'recap', name: 'Recap', day: 'One year. Every turn in the road.', night: 'Sit by the fire. This is how the year went.', holds: 'The whole year in a few pictures.' },
+  { id: 'journey', name: 'Journey', day: 'The road is open. Look how far the traveller came.', night: 'Count the lanterns. Each one is a day on the road.', holds: 'Which days and hours had work, and when the way of working changed.' },
+  { id: 'achievements', name: 'Achievements', day: 'Open the bags. This is what the traveller carried home.', night: "By lantern light, the traveller lays out the year's treasures.", holds: 'What got made, and how the way of making it changed.' },
+  { id: 'glimmers', name: 'Glimmers', day: 'Some moments caught the sun.', night: 'Hold still. The fireflies are coming out.', holds: 'Times the work went well, each told as a story.' },
+  { id: 'stumbles', name: 'Stumbles', day: 'Not every step was a good one.', night: 'Mind the roots. The traveller fell here.', holds: 'Times it went wrong, what that cost and how to notice early.' },
+  { id: 'wisdom', name: 'Wisdom', day: 'What the road taught.', night: 'What the forest whispered.', holds: 'Three lessons, each with steps to fix one problem.' },
+  { id: 'character', name: 'Character', day: 'Who walked this road?', night: 'Look into the water. Who looks back?', holds: 'What kind of person works with the AI, with strong and weak points.' },
 ]
 
 // Less than 11 months is not called a year.
@@ -50,14 +50,14 @@ export const companion = code => [...code.slice(0, 3)].map(l => OTHER[l]).join('
 
 // Each side is a style. Neither way is better. `ask` is put to the person when the history cannot answer.
 export const SIDES = {
-  begin: { question: 'How do you begin a task?', measure: 'Messages that plan before the work', line: 'Map from 8 of 100 messages', ask: 'Before you start, do you plan the way or start working straight away?',
-    ways: { M: { name: 'Map', means: 'Plans the way before working' }, P: { name: 'Path', means: 'Starts working straight away' } } },
-  lead: { question: 'How do you hand work to the AI?', measure: 'Steps the AI takes by itself after each message', line: 'Free from 8 steps', ask: 'Do you guide the AI step by step, or let it work in one long run?',
-    ways: { C: { name: 'Close', means: 'Checks with the AI step by step' }, F: { name: 'Free', means: 'Lets the AI work in one long run' } } },
-  look: { question: 'What do you want from the work?', measure: 'Messages that ask to understand', line: 'Wonder from 20 of 100 messages', ask: 'Do you often ask why and how, or is the result enough?',
-    ways: { W: { name: 'Wonder', means: 'Asks why along the way' }, H: { name: 'Harvest', means: 'Goes straight for the result' } } },
-  move: { question: 'How many things do you do in a day?', measure: 'Projects worked on each day', line: 'River up to 2 projects', ask: 'On a normal day, do you work on one project or many?',
-    ways: { R: { name: 'River', means: 'One project at a time' }, B: { name: 'Breeze', means: 'Several projects at once' } } },
+  begin: { question: 'How do you begin a task?', measure: 'Messages that plan before the work', line: 'From 8 of 100 messages it counts as “Plan first”', ask: 'Before you start, do you plan the way or start working straight away?',
+    ways: { M: { name: 'Map', end: 'Plan first', means: 'Plans the way before working' }, P: { name: 'Path', end: 'Start right away', means: 'Starts working straight away' } } },
+  lead: { question: 'How do you hand work to the AI?', measure: 'Steps the AI takes by itself after each message', line: 'From 8 steps by itself it counts as “Let the AI run”', ask: 'Do you guide the AI step by step, or let it work in one long run?',
+    ways: { C: { name: 'Close', end: 'Step by step with the AI', means: 'Checks with the AI step by step' }, F: { name: 'Free', end: 'Let the AI run', means: 'Lets the AI work in one long run' } } },
+  look: { question: 'What do you want from the work?', measure: 'Messages that ask to understand', line: 'From 20 of 100 messages it counts as “Ask to understand”', ask: 'Do you often ask why and how, or is the result enough?',
+    ways: { W: { name: 'Wonder', end: 'Ask to understand', means: 'Asks why along the way' }, H: { name: 'Harvest', end: 'Just get the result', means: 'Goes straight for the result' } } },
+  move: { question: 'How many things do you do in a day?', measure: 'Projects worked on each day', line: 'Up to 2 projects a day counts as “One at a time”', ask: 'On a normal day, do you work on one project or many?',
+    ways: { R: { name: 'River', end: 'One at a time', means: 'One project at a time' }, B: { name: 'Breeze', end: 'Many at once', means: 'Several projects at once' } } },
 }
 
 export const SKY = {
@@ -73,8 +73,8 @@ const habit = (name, short, question, said, advice) => ({ name, short, question,
 export const HABITS = {
   clear: habit('Saying what you want', 'Clear requests', 'Do the messages give a result, a limit or a reason?',
     v => `${v} of 100 messages give a result, a limit or a reason.`, 'In your next request, write one sentence about the result you want to see.'),
-  proof: habit('Asking to see proof', 'Asking for proof', 'Do they ask for a test or a check?',
-    v => `${v} of 100 messages ask the AI to test or check.`, 'When the AI says done, ask it to run a test and paste the result.'),
+  proof: habit('Asking for a test run', 'Asking for tests', 'Do they ask for a test or a check?',
+    v => `${v} of 100 messages ask the AI to test or check.`, 'When the AI says done, ask it to try it and show you what came out.'),
   understand: habit('Asking why', 'Asking why', 'Do they ask why and how?',
     v => `${v} of 100 messages ask why or how.`, 'When the AI finishes a job, ask it why it chose that way.'),
   plan: habit('Planning before the work', 'Planning first', 'Is there a plan before the work starts?',
@@ -105,6 +105,8 @@ export const SENTENCES = {
   endsAdvice: 'Before you close a chat, ask the AI what is still not done.',
   questionsIntro: 'Nobody gives a score. An honest answer to yourself is enough.',
   warning: 'Do this today',
+  youAre: 'The traveller on this page is you.',
+  theyAre: 'The traveller is the person who sent you this page.',
 }
 // Every chart has two lines that are always there: `say`, what it shows about this traveller (12 words at most), and
 // `read`, how to read it (10 words at most). `n` holds the numbers, and `short` (less than 11 months) or `shared`.
@@ -115,10 +117,10 @@ const s_ = (v, one, more = one + 's') => `${n0(v)} ${v === 1 ? one : more}`
 const inside = t => /^.\p{Ll}/u.test(t) ? t[0].toLowerCase() + t.slice(1) : t
 const most = l => l.trim().split(/\s+/).length <= 12
 const verdict = () => ({ say: n => n.text, read: () => '' })
-const habitsSay = n => !n.lit && !n.weak ? 'No habit could be scored yet.' : [n.start !== false && n.grew != null ? `${n.grew} of ${n.lit} habits are better than at the start.` : '', n.weak ? `Weakest: ${inside(n.weak)}.` : ''].filter(Boolean).join(' ')
+const habitsSay = n => !n.lit && !n.weak ? 'No habit could be scored yet.' : [n.start !== false && n.grew != null ? `${n.grew} of ${n.lit} habits are better than at the start.` : '', n.weak ? `Practise more: ${inside(n.weak)}.` : ''].filter(Boolean).join(' ')
 export const CHARTS = {
   sun: { say: n => n.shared ? (n.short ? 'This shows when the traveller worked more and when less.' : `${n.quiet} was the month the traveller worked with AI least.`) : n.short ? `So far the traveller worked with AI on ${n0(n.on)} of ${n0(n.total)} days.` : `The traveller worked with AI on ${n0(n.on)} of ${n0(n.total)} days. ${n.quiet} was quietest.`,
-    read: () => 'Each ray is a day. Longer means more messages and saves.' },
+    read: () => 'Each ray is a day. A longer ray had more work.' },
   good: verdict(), gap: verdict(), next: verdict(),
   hours: { say: n => n.shared ? `The traveller wrote to the AI most around ${n.peak}:00.` : `${n.short ? 'So far the' : 'The'} traveller wrote most around ${n.peak}:00. Of 100 messages, ${n.night} came after midnight.`,
     read: () => 'Each spoke is an hour. A longer spoke had more messages.' },
@@ -126,7 +128,7 @@ export const CHARTS = {
     read: () => 'A taller column is a busier day of the week.' },
   months: { say: n => n.shared ? `${n.best} was the month the traveller got the most done.` : `${n.short ? 'So far the' : 'The'} busiest month was ${n.best}, with ${TEXT.count(n.what, n.value)}.`,
     read: n => `Each column is a month. Taller means more ${n.what}.` },
-  endings: { say: n => `Of ${n0(n.chats)} chats with the AI, ${n0(n.done)} ended done. ${n0(n.waiting)} still wait for an answer.`,
+  endings: { say: n => `${n0(n.chats)} chats were read closely${n.all > n.chats ? ` out of ${n0(n.all)}` : ''}. ${n0(n.done)} ended done. In ${n0(n.waiting)}, the AI still waits for you.`,
     read: () => 'Each dot is a chat. Its shape shows how it ended.' },
   habits: { say: habitsSay,
     read: n => n.start ? 'Farther out is better. The dashed line is the start.' : 'Farther out is a stronger habit.' },
@@ -138,15 +140,15 @@ export const CHARTS = {
     read: () => 'Filled dots are work days, open dots are rest.' },
   turns: { say: n => `The way of working changed clearly ${s_(n.count, 'time')}${n.short ? ' so far' : ' in the year'}, first in ${n.month}.`,
     read: () => 'The line is messages each week. Flag numbers match the list below.' },
-  made: { say: n => !n.code ? `The traveller opened ${s_(n.chats, 'chat')} with the AI over ${s_(n.months, 'month')}.` : n.shared ? 'This shows how much the traveller got done each month.' : `The traveller added ${s_(n.features, 'feature')} in ${s_(n.commits, 'saved change')} of code.`,
-    read: n => n.code ? 'Taller added more, not always more value. Tap a month.' : 'A taller column had more. Tap a month for its story.' },
-  ends: { say: n => `Of 100 chats with the AI, ${n.pct} ended done or mostly done.`,
+  made: { say: n => !n.code ? `The traveller opened ${s_(n.chats, 'chat')} with the AI over ${s_(n.months, 'month')}.` : n.shared ? 'This shows how much the traveller got done each month.' : `The traveller added ${s_(n.features, 'feature')} in ${s_(n.commits, 'saved change')} to the software.`,
+    read: n => n.code ? 'Taller wrote more, not always better. Tap a month.' : 'A taller column had more. Tap a month for its story.' },
+  ends: { say: n => n.read ? `${n0(n.ok)} of ${n0(n.read)} chats read closely${n.all > n.read ? ` (${n0(n.all)} in all)` : ''} ended done or mostly done.` : `Of 100 chats with the AI, ${n.pct} ended done or mostly done.`,
     read: () => 'The bar is all chats. A longer part has more of them.' },
-  craft: { say: n => n.to == null ? 'This shows how the way of changing code moved each quarter.' : `Of 100 code changes, those with tests ${n.to < n.from ? 'fell' : 'rose'} from ${n.from} to ${n.to}.`,
-    read: () => 'Each line runs from the first quarter to the latest.' },
+  craft: { say: n => n.to == null ? 'This shows how software changes were made, quarter by quarter.' : `Of 100 software changes, those with a self-test ${n.to < n.from ? 'fell' : 'rose'} from ${n.from} to ${n.to}.`,
+    read: () => 'Each line runs from the first three months to the last three.' },
   kind: { say: n => n.family ? `${n.name || 'This'} is one of 16 kinds. This kind ${n.about}.` : n.first ? 'The kind of traveller shows after 14 days of work.' : 'The kind is not known yet. Some questions need an answer.',
     read: () => '' },
-  sides: { say: n => n.close ? `${4 - n.close} of 4 ways of working are clear. ${n.name} is near the line.` : 'All 4 of the traveller\'s ways of working are clear.',
+  sides: { say: n => n.close ? `${4 - n.close} of 4 ways of working are clear. “${end(n.name)}” is almost in the middle.` : 'All 4 of the traveller\'s ways of working are clear.',
     read: () => 'A dot farther from the middle leans harder that way.' },
   habitlines: { say: habitsSay,
     read: n => n.start ? 'The ring is the start, the dot is now. Right is better.' : 'Farther right is a better habit.' },
@@ -165,6 +167,7 @@ export const CHARTS = {
     read: n => n.ways ? 'No kind is better than another.' : 'The kind shows how you work with AI.' },
 }
 const meaning = name => Object.values(SIDES).flatMap(s => Object.values(s.ways)).find(w => w.name === name)?.means || name
+const end = name => Object.values(SIDES).flatMap(s => Object.values(s.ways)).find(w => w.name === name)?.end || name
 // The companion begins differently: say where one jumps in and the other plans.
 export const fits = (mate, name) => `This kind is strong where ${name.replace(/^The /, 'the ')} is still weak. Work with them or learn from them.`
 
@@ -172,15 +175,15 @@ export const fits = (mate, name) => `This kind is strong where ${name.replace(/^
 export const ENDS = {
   recap: () => '', journey: () => '', achievements: () => '', glimmers: () => '', stumbles: () => '', wisdom: () => '',
   character: n => n.guess ? 'A first guess until 200 messages. This is not a personality test.' : n.unlit ? 'Not a personality test. The full reading lights the other habits.'
-    : 'Not a personality test. The habit lines were chosen for this review.',
+    : 'Not a personality test. We chose the marks for each habit ourselves.',
 }
 export const OUTCOMES = { done: 'Done', mostly: 'Mostly', notDone: 'Unfinished', talk: 'Talk', waiting: 'Waiting' }
 
 // What a part says when it has nothing to show, and what would fill it.
 export const EMPTY = {
   story: 'The story is not written yet. Ask your AI to write it.',
-  code: 'No saved code was found. Run the code count in a folder with git to fill this.',
-  craft: 'There is not enough code to compare yet. More saved changes will fill this.',
+  code: 'No saved software was found. Run the count again in a code folder with git.',
+  craft: 'There is not enough to compare yet. More saved changes will fill this.',
   quests: 'No chats have been read yet. The full reading fills this.',
   habits: 'The habits are not lit yet. Ask for the full reading to light them.',
   type: 'There is no type yet. Answer the questions about the missing sides to get one.',
@@ -194,7 +197,7 @@ export const EMPTY = {
 }
 
 // The summary on top of Recap, from `conclusion` in story.json.
-export const CONCLUSION = { good: 'Going best', gap: 'Weakest point', next: 'What to do next' }
+export const CONCLUSION = { good: 'Going best', gap: 'Most often in the way', next: 'What to do next' }
 
 // The main finding of a tab in one plain sentence. `n` holds the counts.
 const many = (n, one, more = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : more}`
@@ -214,9 +217,9 @@ export const FINDINGS = {
     advice: 'After a long run of work, keep one day free to rest.',
   }),
   achievements: n => n.code ? {
-    advice: 'When you ask the AI for a new feature, ask for tests with it.',
+    advice: 'When you ask the AI for a new feature, ask for a self-test with it.',
     title: `${s_(n.features, 'new feature')} added`,
-    text: `The traveller saved code ${s_(n.commits, 'time')}.${n.from == null ? '' : ` Of 100 code changes, those with tests were ${n.from} at the start and ${n.to} now.`}`,
+    text: `The traveller saved ${s_(n.commits, 'change')} to the software.${n.from == null ? '' : ` Of 100 changes, those with a self-test were ${n.from} at the start and ${n.to} now.`}`,
   } : {
     advice: 'Before you close a chat, note what it got done.',
     title: `${s_(n.chats, 'chat')} with the AI`,
@@ -230,8 +233,8 @@ const known = (...v) => v.every(x => x != null && !Number.isNaN(x))
 export const READS = {
   sun: ({ on, total }) => !known(on, total) || total < 14 ? few : on >= total * .7 ? 'Working with AI has become something the traveller does almost every day.'
     : on >= total * .4 ? 'The traveller turns to AI often, with other work or rest in between.' : 'The traveller turns to AI when a job needs it, not yet as a daily habit.',
-  hours: ({ peak, night }) => !known(peak) ? few : night > 15 ? 'Much of the work happens late. Keep changes that are hard to undo for another hour.'
-    : peak >= 18 ? 'The evening is when the traveller works most. Save the hard jobs for then.' : 'The traveller works mainly in the daytime. Put the hard jobs in the usual hours.',
+  hours: ({ peak, night }) => !known(peak) ? few : night > 15 ? 'Many messages go out late. Leave anything easy to break for the morning.'
+    : peak >= 18 ? 'The evening is when the traveller works most. A hard job fits there.' : 'The traveller works mostly in the daytime. A hard job fits the hour that comes easiest.',
   week: ({ bestValue, lowValue }) => !known(bestValue, lowValue) || !bestValue ? few : bestValue >= 2 * lowValue ? 'The week has heavy days and light ones. Start big jobs on a heavy day.'
     : 'The traveller keeps an even pace through the week, so work rarely goes cold.',
   months: ({ value, total, months }) => !known(value, total, months) || months < 2 ? few : value >= 2 * total / months ? 'The traveller works in pushes: a hard stretch, then a slower one.'
@@ -246,12 +249,12 @@ export const READS = {
     : rest >= 7 ? 'The traveller works in pushes and is willing to stop fully between them.' : 'The traveller mixes work and rest in short turns.',
   turns: ({ count }) => !known(count) ? few : count >= 4 ? 'The traveller tries new ways and lets go of one that no longer fits.'
     : count >= 1 ? 'The traveller keeps a familiar way and changes only for a clear reason.' : 'The way of working hardly changed. Try changing one small habit.',
-  made: ({ code, features, commits, chats, months }) => !code ? known(chats, months) && months ? 'The traveller uses AI more to ask and discuss than to write code.' : few
-    : !known(features, commits) || !features ? few : commits >= 3 * features ? 'The traveller moves in small steps, saving often before a feature is whole.' : 'The traveller works in big blocks. Smaller ones are easier to undo.',
+  made: ({ code, features, commits, chats, months }) => !code ? known(chats, months) && months ? 'The traveller uses AI more to ask and discuss than to build software.' : few
+    : !known(features, commits) || !features ? few : commits >= 3 * features ? 'The traveller takes small steps and saves often, so a fault is easy to find.' : 'The traveller does a big piece at a time. Smaller pieces are easier to fix.',
   ends: ({ pct }) => !known(pct) ? few : pct >= 80 ? 'Once the traveller starts a job, they usually stay until there is a result.'
     : pct >= 50 ? 'More than half the jobs reach the end. Smaller, clearer jobs would close more.' : 'Many jobs stop halfway. Open one at a time.',
-  craft: ({ from, to }) => !known(from, to) ? few : to - from >= 10 ? 'More and more, the traveller makes the work prove that it runs.'
-    : from - to >= 10 ? 'Lately the work moves faster than it is checked. Bring the tests back.' : 'The way code is checked stayed much the same all along.',
+  craft: ({ from, to }) => !known(from, to) ? few : to - from >= 10 ? 'More and more, the traveller has the AI show that the software runs.'
+    : from - to >= 10 ? 'Lately the work moves faster than it is checked. Ask for self-tests again.' : 'The way the software is checked hardly changed.',
   sides: ({ close }) => !known(close) ? few : close ? 'The traveller has a style of their own but can switch when a job asks.' : 'The traveller has a very clear style. On an unusual job, try the other way once.',
   habitlines: ({ grew, lit }) => !known(grew, lit) || !lit ? few : grew > lit / 2 ? 'The traveller learns from their own work: most habits are moving up.'
     : grew ? 'Some habits moved and the rest stayed. Practise one at a time.' : 'The habits have not moved much. Pick one and practise it for a month.',
@@ -276,6 +279,10 @@ const counts = (m, c) => [m && count('messages', m), c && count('changes', c)].f
 const both = (m, c) => c == null ? count('messages', m) : `${count('messages', m)}, ${count('changes', c)}`
 export const TEXT = {
   count,
+  pictured: (v, kind) => `${compact(v).replace('k', ' thousand')} ${unit(v, NOUNS[kind])}`,
+  nightShare: pct => `${num(pct)}% sent after midnight`,
+  sunTurns: n => n > 1 ? `Numbers 1 to ${num(n)} are the times the way of working changed.` : 'Number 1 is where the way of working changed.',
+  sunRing: 'The gold glow shows the busy stretches and the quiet ones.',
   tip: (name, what) => `${name}: ${what}`,
   sentence: (name, what) => `${name}: ${what}.`,
   lead: name => `${name}: `,
@@ -313,12 +320,12 @@ export const TEXT = {
   aWeek: n => `Busiest week: ${num(n)} messages`,
   startAt: (v, what) => `At the start: ${num(v)} ${what}`,
   nowAt: (v, what) => `Now: ${num(v)} ${what}`,
-  todayAt: (v, what) => `Today: ${num(v)} ${what}`,
+  todayAt: (v, what) => `Now: ${num(v)} ${what}`,
   targetAt: (v, what) => `Aim: ${num(v)} ${what}`,
   part: (v, words) => `${num(v)} ${words}`,
   ended: (kind, n) => `${count('chats', n)}: ${OUTCOMES[kind].toLowerCase()}.`,
-  waiting: n => `${num(n)} ${OUTCOMES.waiting.toLowerCase()}`,
-  stillWaiting: n => `${count('chats', n)} waiting for you.`,
+  waiting: n => `${num(n)} waiting`,
+  stillWaiting: n => `In ${num(n)} of them the AI still waits for you.`,
   month: (name, what, story) => `${name}: ${what}.${story ? ` ${story}` : ''}`,
   craft: (name, share, values) => `${name}${share ? ', of 100' : ''}: ${values.map(([p, v]) => `${p} ${v}`).join(', ') || SENTENCES.notMeasured}.`,
   habit: (name, id, first, value, points, max) => `${name}: ${first == null ? value : `${first} to ${value}`} ${unit(value, UNITS[id])}. ${points} of ${max} points.`,
@@ -326,11 +333,11 @@ export const TEXT = {
   habitRow: (name, points, said) => `${name}: ${points ? `${points}. ` : ''}${said}.`,
   side: (measure, v, percent) => `${measure}: ${v}${percent ? ' of 100 messages' : ''}`,
   letter: way => `${way.name}: ${inside(way.means)}`,
-  todayIs: m => `Today: ${num(m.today)} of ${num(m.of)} ${m.what}`,
+  todayIs: m => `Now: ${num(m.today)} of ${num(m.of)} ${m.what}`,
   oneThing: (title, step) => `If you do only one thing: ${inside(title)}. ${step}`,
   sparks: (value, all) => `${num(value)} of the year\'s ${num(all)} chats did this.`,
   goalIs: m => `Better when: ${num(m.goal)} of ${num(m.of)}`,
-  sideSaid: (question, way, value, line, close) => `${question} ${way}. ${value}. ${line}.${close ? ' Close call.' : ''}`,
+  sideSaid: (question, way, value, line, close) => `${question} ${way}. ${value}. ${line}.${close ? ' Almost in the middle.' : ''}`,
   goal: (title, today, goal) => `${title}: today ${today}, goal ${goal}.`,
 }
 
@@ -340,23 +347,26 @@ export const ONE = { messages: 'message', 'saved changes': 'saved change', chats
 export const unit = (n, label) => Number(n) === 1 ? ONE[label] || label : label
 
 // What "of 100" counts on the Craft pictures.
-export const CRAFT_UNITS = { per_active_day: 'saved changes a day', with_tests_pct: 'of 100 code changes', fix_pct: 'of 100 changes', undo_pct: 'of 100 changes' }
+export const CRAFT_UNITS = { per_active_day: 'saved changes a day', with_tests_pct: 'of 100 changes', fix_pct: 'of 100 changes', undo_pct: 'of 100 changes' }
+
+// The noun after a number on a picture itself.
+export const NOUNS = { messages: 'messages', changes: 'saved changes', chats: 'chats', lines: 'lines', added: 'features' }
 
 // Short labels on the pictures.
 export const LABELS = {
   of100: 'of 100', walked: 'days on the road', messages: 'messages', changes: 'saved changes', chats: 'chats',
-  turn: 'A change in the way of working', busyDay: 'a busy day', quietDay: 'a quiet day', busyWeekday: 'busier weekday', quietWeekday: 'quieter weekday', waiting: 'waiting for you', more: 'Open', to: 'to', points: 'points',
-  sun: 'One ray for each day.', week: 'Days of the week:', saved: 'Saved changes of code', chatsName: 'Chats with the AI', habits: 'Seven habits in working with AI', type: 'The kind of traveller',
+  turn: 'A change in the way of working', busyDay: 'a busy day', quietDay: 'a quiet day', busyWeekday: 'busier weekday', quietWeekday: 'quieter weekday', waiting: 'the AI waits for you', more: 'Open', to: 'to', points: 'points',
+  sun: 'One ray for each day.', week: 'Days of the week:', saved: 'Changes to the software, saved', chatsName: 'Chats with the AI', habits: 'Seven habits in working with AI', type: 'The kind of traveller',
   calendar: 'Work days and rest days', rest: 'rest', quiet: 'less work', busy: 'more work',
   busyHours: 'Busy hours of the week', walkRest: 'Runs of work and rest', aWeek: 'messages a week',
   clock: 'Hours of the day', night: 'night', atNight: 'from 0:00 to 6:00',
   walks: 'Longest run of work', rests: 'Longest rest', days: 'days', day: 'day', turns: 'When the way of working changed', previous: 'Previous', next: 'Next',
-  months: 'What got done each month', year: 'The days worked', hours: 'Messages by hour', weekName: 'Work by day of the week', who: 'The kind of traveller', code: 'Code written', features: 'New features', lines: 'lines of code added', added: 'features added',
+  months: 'What got done each month', year: 'The days worked', hours: 'Messages by hour', weekName: 'Work by day of the week', who: 'The kind of traveller', code: 'Software written', features: 'New features', lines: 'lines of software added', added: 'features added',
   outcomes: 'How the chats ended', done: 'Done', mostly: 'Mostly done', notDone: 'Not done', talk: 'Talk only',
-  craft: 'How the code work changed', per_active_day: 'Saved changes a day', with_tests_pct: 'Changes that have tests', fix_pct: 'Changes that fix bugs', undo_pct: 'Changes that were undone',
-  sides: 'Four ways of working', closeCall: 'Near the line', told: 'You answered this', line: 'Where it splits', companion: 'The kind that balances yours', gift: 'What this kind does well', shadow: 'Where this kind can trip',
+  craft: 'How software changes were made', per_active_day: 'Saved changes a day', with_tests_pct: 'Changes with a self-test', fix_pct: 'Changes that fix a fault', undo_pct: 'Changes later thrown away',
+  sides: 'Four ways of working', closeCall: 'Almost in the middle', told: 'You answered this', line: 'Where the two sides meet', companion: 'The kind that balances yours', gift: 'What this kind does well', shadow: 'Where this kind can trip',
   you: 'How this year\'s work was done', then: 'Seven habits in working with AI', proof: 'The numbers behind this', lights: 'Moments that went well', stones: 'Falls to remember', wasThen: 'start of year', strengths: 'Strengths', shadows: 'What to fix and how', strength: 'Strength', weakness: 'Weakness', advice: 'Advice', weak: 'weak', strong: 'strong', before: 'start of year', now: 'now', start: 'start of year', unlit: 'not lit', of: 'of', questions: 'Three questions to think about', ask: 'To find the type, answer these',
-  lesson: 'Lesson', happened: 'What happened', why: 'Why fix it', steps: 'How to fix it', instead: 'Instead of', write: 'Write', paste: 'Copy this and paste it at the end of your next request', better: 'When it is better', check: 'Look again in', doing: 'Doing well', practise: 'Practise more', todo: 'What to do', maybe: 'Maybe because', learn: 'What to learn from them', scene: 'What was going on', did: 'What the traveller did', result: 'What came of it', keep: 'Why it is worth keeping', again: 'How to do it again', cost: 'What it cost', sign: 'How to notice it early', conclusion: 'Conclusion', allInAll: 'All in all', lessons: 'Three lessons and how to fix', goals: 'Numbers to reach', today: 'Today', goal: 'When it is better', carry: 'Sentences to copy and use', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
+  lesson: 'Lesson', happened: 'What happened', why: 'Why fix it', steps: 'How to fix it', instead: 'Instead of', write: 'Write', paste: 'Copy this and paste it at the end of your next request', better: 'When it is better', check: 'Look again in', doing: 'Doing well', practise: 'Practise more', todo: 'What to do', maybe: 'Maybe because', learn: 'What to learn from them', scene: 'What was going on', did: 'What the traveller did', result: 'What came of it', keep: 'Why it is worth keeping', again: 'How to do it again', cost: 'What it cost', sign: 'How to notice it early', conclusion: 'Conclusion', allInAll: 'All in all', lessons: 'Three lessons and how to fix', goals: 'Numbers to reach', today: 'Now', goal: 'When it is better', carry: 'Sentences to copy and use', copy: 'Copy', copied: 'Copied', byHand: 'Select the text and copy it by hand',
 }
 export const UNITS = { clear: 'of 100 messages', proof: 'of 100 messages', understand: 'of 100 messages', plan: 'of 100 messages', wrong: 'of 100 messages', control: 'stops or corrections per 100 messages', focus: 'projects a day' }
 

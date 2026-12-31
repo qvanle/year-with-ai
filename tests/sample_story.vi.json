@@ -50,7 +50,7 @@
    "date": "2026-03-04",
    "week": "2026-03-02",
    "title": "Xây lại một phần lớn",
-   "text": "Trong 100 thay đổi của tháng 3, có 40 thay đổi là gỡ mã cũ.",
+   "text": "Trong 100 lần sửa phần mềm của tháng 3, có 40 lần là bỏ bớt phần cũ.",
    "reason": "bản đầu đã quá khó sửa.",
    "advice": "Trước khi xây lại, hãy hỏi AI phần nào còn giữ được."
   },
@@ -59,7 +59,7 @@
    "date": "2026-05-18",
    "week": "2026-05-18",
    "title": "Trang đặt chỗ lên mạng",
-   "text": "Khách bắt đầu dùng được trang, sau 102 lần lưu mã trong tháng 5.",
+   "text": "Khách bắt đầu dùng được trang, sau 102 lần sửa được lưu trong tháng 5.",
    "reason": "các phần chính đã xong và đã chạy thử.",
    "advice": "Cứ đưa lên từng bước nhỏ và kiểm tra từng bước."
   },
@@ -68,7 +68,7 @@
    "date": "2026-07-09",
    "week": "2026-07-06",
    "title": "Bắt đầu lên kế hoạch trước",
-   "text": "Từ tháng 7, số tin bàn kế hoạch tăng từ 4 lên 12 trong 100 tin.",
+   "text": "Từ tháng 7, số tin hỏi cách làm trước khi bắt tay vào tăng từ 4 lên 12 trong 100 tin.",
    "reason": "lần xây lại cho thấy đoán mò rất tốn công.",
    "advice": "Việc lớn thì tiếp tục bảo AI viết kế hoạch ngắn trước."
   },
@@ -76,7 +76,7 @@
    "id": "t4",
    "date": "2026-09-21",
    "week": "2026-09-21",
-   "title": "Bắt đầu đòi bằng chứng",
+   "title": "Bắt đầu bảo AI chạy thử",
    "text": "Số tin bảo AI chạy thử tăng từ 6 lên 12 trong 100 tin.",
    "reason": "lỗi cứ quay lại sau khi AI báo đã xong.",
    "advice": "Giữ thói quen này, và tự mở kết quả ra xem nữa."
@@ -86,7 +86,7 @@
    "date": "2026-11-10",
    "week": "2026-11-09",
    "title": "Một tháng toàn sửa lỗi",
-   "text": "Trong 100 thay đổi của tháng 11, có 34 thay đổi là sửa lỗi.",
+   "text": "Trong 100 lần sửa phần mềm của tháng 11, có 34 lần là để chữa lỗi.",
    "reason": "nhiều phần mới lên mạng và lỗi lộ ra.",
    "advice": "Gặp lỗi thì hỏi nguyên nhân trước rồi mới sửa."
   }
@@ -94,27 +94,27 @@
  "months": [
   {
    "month": "2026-01",
-   "text": "Trang đầu của một trang đặt chỗ nhỏ, 132 lần lưu trong 26 ngày."
+   "text": "Trang đầu của một trang đặt chỗ nhỏ, 132 lần sửa được lưu trong 26 ngày."
   },
   {
    "month": "2026-02",
-   "text": "Làm xong đăng ký và đăng nhập, kèm 18 bài kiểm thử."
+   "text": "Làm xong đăng ký và đăng nhập, kèm 18 bài tự kiểm tra."
   },
   {
    "month": "2026-03",
-   "text": "Bắt đầu xây lại lớn, 40 trong 100 thay đổi là gỡ mã cũ."
+   "text": "Bắt đầu xây lại lớn, 40 trong 100 lần sửa là bỏ bớt phần cũ."
   },
   {
    "month": "2026-04",
-   "text": "Thêm trả tiền trên mạng, kèm 27 bài kiểm thử."
+   "text": "Thêm trả tiền trên mạng, kèm 27 bài tự kiểm tra."
   },
   {
    "month": "2026-05",
-   "text": "Trang đặt chỗ lên mạng sau 102 lần lưu."
+   "text": "Trang đặt chỗ lên mạng sau 102 lần sửa được lưu."
   },
   {
    "month": "2026-06",
-   "text": "Tháng lặng hơn, 45 lần lưu và vài chỗ sửa nhỏ."
+   "text": "Tháng lặng hơn, 45 lần sửa được lưu, phần lớn là chỗ nhỏ."
   },
   {
    "month": "2026-07",
@@ -134,7 +134,7 @@
   },
   {
    "month": "2026-11",
-   "text": "Phần lớn là sửa: 34 trong 100 thay đổi chữa một lỗi."
+   "text": "Phần lớn là sửa: 34 trong 100 lần sửa là chữa lỗi."
   },
   {
    "month": "2026-12",
@@ -147,10 +147,10 @@
    "date": "2026-09-21",
    "title": "Đòi chạy thử và tìm ra lỗi",
    "scene": "Trang đặt chỗ sắp mở cho khách. AI vừa báo phần gửi thư xác nhận đã xong.",
-   "did": "Người lữ hành chưa tin ngay. Họ bảo AI đặt thử một chỗ bằng địa chỉ thư của mình và dán kết quả ra.",
+   "did": "Người lữ hành chưa tin ngay. Họ bảo AI đặt thử một chỗ bằng địa chỉ thư của mình rồi cho xem thư đã tới chưa.",
    "result": "Thư không tới. Lỗi nằm ở chỗ địa chỉ gửi còn để trống, và được sửa ngay trong cuộc trò chuyện đó.",
    "why": "Một lần chạy thử tốn vài phút. Khách không nhận được thư thì sẽ gọi hỏi hoặc bỏ đi.",
-   "again": "Khi AI báo xong một phần khách dùng tới, hãy bảo nó làm thử đúng như khách làm và dán kết quả.",
+   "again": "Khi AI báo xong một phần khách dùng tới, hãy bảo nó làm thử đúng như khách làm rồi cho bạn xem.",
    "chart": {
     "kind": "count",
     "value": 48,
@@ -161,9 +161,9 @@
    "id": "g2",
    "date": "2026-03-11",
    "title": "Dừng AI khi nó định xóa phần đang chạy",
-   "scene": "Giữa đợt xây lại, AI đang gỡ mã cũ. Trong danh sách file sắp xóa có cả phần nhận tiền đang chạy tốt.",
-   "did": "Người lữ hành đọc từng bước, thấy tên phần đó thì dừng AI và bảo giữ lại, chỉ gỡ phần đã có bản thay.",
-   "result": "Phần nhận tiền còn nguyên, và đợt gỡ mã tiếp tục với danh sách ngắn hơn.",
+   "scene": "Giữa đợt xây lại, AI đang dọn phần cũ. Trong danh sách sắp xóa có cả phần nhận tiền đang chạy tốt.",
+   "did": "Người lữ hành đọc từng bước, thấy tên phần đó thì dừng AI và bảo giữ lại, chỉ bỏ phần đã có bản thay.",
+   "result": "Phần nhận tiền còn nguyên, và việc dọn dẹp đi tiếp với danh sách ngắn hơn.",
    "why": "Xóa nhầm phần đang chạy thì khó nhận ra ngay, và lấy lại tốn công hơn dừng sớm.",
    "again": "Trước khi AI xóa gì, hãy bảo nó liệt kê ra và đọc danh sách rồi mới đồng ý.",
    "chart": {
@@ -176,10 +176,10 @@
    "id": "g3",
    "date": "2026-07-14",
    "title": "Hỏi vì sao rồi đổi cách làm",
-   "scene": "Người lữ hành muốn thêm trang quản trị. AI đề nghị viết một hệ đăng nhập mới riêng cho trang đó.",
+   "scene": "Người lữ hành muốn thêm trang quản trị. AI đề nghị làm thêm một chỗ đăng nhập riêng cho trang đó.",
    "did": "Họ hỏi vì sao không dùng lại phần đăng nhập đã có, và bảo AI so hai cách trước khi làm.",
-   "result": "Họ chọn dùng lại phần cũ. Trang quản trị làm xong mà không phải giữ hai hệ đăng nhập.",
-   "why": "Hai hệ đăng nhập là hai chỗ phải sửa mỗi khi có lỗi.",
+   "result": "Họ chọn dùng lại phần cũ. Trang quản trị làm xong mà không phải lo hai chỗ đăng nhập.",
+   "why": "Có hai chỗ đăng nhập thì mỗi lần hỏng phải sửa cả hai.",
    "again": "Khi AI đề nghị viết mới một thứ đã có, hãy hỏi vì sao và xin so hai cách.",
    "chart": {
     "kind": "count",
@@ -248,7 +248,7 @@
    "better": "Sửa trang đặt chỗ để khách chọn được ngày và nhận thư xác nhận. Đừng đổi phần trả tiền.",
    "say": "Việc này xong khi tôi tự mở lên, dùng thử và thấy đúng điều tôi vừa tả; hãy chỉ tôi cách thử.",
    "measure": {
-    "what": "yêu cầu nói rõ kết quả mong muốn",
+    "what": "yêu cầu tả được thế nào là xong",
     "today": 29,
     "goal": 40,
     "of": 100,
@@ -267,13 +267,13 @@
    "steps": [
     "Khi thấy lỗi, dán nguyên thông báo lỗi và kể bạn đã bấm gì.",
     "Bảo AI nói nguyên nhân và chứng minh, chưa được sửa gì.",
-    "Sửa xong, bảo AI thêm một bài kiểm tra bắt đúng lỗi đó."
+    "Sửa xong, bảo AI viết một bài tự kiểm tra, để lỗi đó quay lại là biết."
    ],
    "weak": "Lại lỗi trả tiền rồi, sửa đi.",
    "better": "Bấm trả tiền thì trang báo lỗi. Hãy tìm nguyên nhân và cho tôi xem vì sao bạn chắc, rồi mới sửa.",
    "say": "Trước khi sửa, hãy nói nguyên nhân gốc và cách bạn biết điều đó, rồi đợi tôi đồng ý.",
    "measure": {
-    "what": "cuộc trò chuyện gặp lại đúng một lỗi cũ",
+    "what": "cuộc được đọc kỹ gặp lại một lỗi cũ",
     "today": 7,
     "goal": 2,
     "of": 90,
@@ -283,22 +283,22 @@
   },
   {
    "id": "l3",
-   "title": "Xem bằng chứng rồi mới đồng ý",
+   "title": "Xem chạy thật rồi mới đồng ý",
    "about": [
     "s3"
    ],
-   "happened": "Có 9 cuộc trò chuyện khép lại khi câu trả lời chưa được kiểm tra.",
+   "happened": "Trong 90 cuộc được đọc kỹ, có 9 cuộc khép lại khi chưa ai kiểm tra câu trả lời.",
    "why": "Lỗi lọt qua sẽ hiện ra muộn hơn, lúc đó khó tìm và mất công hơn.",
    "steps": [
-    "Khi giao việc, nói luôn bạn muốn thấy bằng chứng gì khi xong.",
-    "Khi AI báo xong, bảo nó chạy thử và dán kết quả thật.",
+    "Khi giao việc, nói luôn bạn muốn được cho xem gì khi xong.",
+    "Khi AI báo xong, bảo nó chạy thử và cho bạn xem kết quả thật.",
     "Tự mở kết quả, thử một trường hợp dễ sai, rồi mới đồng ý."
    ],
    "weak": "Ổn rồi, làm tiếp đi.",
-   "better": "Chạy thử đăng ký với một địa chỉ thư sai và dán kết quả cho tôi xem, rồi mình làm tiếp.",
-   "say": "Trước khi báo xong, hãy chạy thử và dán cho tôi đúng những gì máy in ra.",
+   "better": "Thử đăng ký bằng một địa chỉ thư sai, cho tôi xem chuyện gì xảy ra, rồi mình làm tiếp.",
+   "say": "Trước khi báo xong, hãy chạy thử và chép cho tôi đúng những gì máy hiện ra.",
    "measure": {
-    "what": "tin nhắn bảo AI chạy thử hay kiểm tra",
+    "what": "tin nhắn bảo AI chạy thử hoặc kiểm tra",
     "today": 12,
     "goal": 20,
     "of": 100,
@@ -334,8 +334,8 @@
   "strengths": [
    {
     "id": "k1",
-    "title": "Nói rõ điều mình cần",
-    "text": "Trong 100 tin nhắn, số tin nói kết quả, giới hạn hay lý do tăng từ 30 lên 55. Nhờ vậy AI ít phải đoán hơn.",
+    "title": "Cho AI biết thêm lý do",
+    "text": "Trong 100 tin nhắn, số tin có nêu kết quả, giới hạn hoặc lý do tăng từ 30 lên 55. Riêng việc tả thế nào là xong thì còn thiếu.",
     "chart": {
      "kind": "change",
      "from": 30,
@@ -345,7 +345,7 @@
    },
    {
     "id": "k2",
-    "title": "Đòi xem bằng chứng",
+    "title": "Bảo AI chạy thử",
     "text": "Trong 100 tin nhắn, số tin bảo AI chạy thử tăng từ 6 lên 12. Lỗi được thấy sớm, khi còn dễ sửa.",
     "chart": {
      "kind": "change",
@@ -357,7 +357,7 @@
    {
     "id": "k3",
     "title": "Lên kế hoạch trước khi làm",
-    "text": "Trong 100 tin nhắn, số tin bàn kế hoạch tăng từ 4 lên 12. Việc lớn nhờ đó ít phải làm lại.",
+    "text": "Trong 100 tin nhắn, số tin hỏi cách làm trước khi bắt tay vào tăng từ 4 lên 12. Việc lớn nhờ đó ít phải làm lại.",
     "chart": {
      "kind": "change",
      "from": 4,
@@ -424,15 +424,15 @@
    {
     "id": "a3",
     "title": "Thử rồi mới gật",
-    "text": "Khi AI báo xong, hãy bảo nó chạy thử, theo bài học “Xem bằng chứng rồi mới đồng ý”.",
+    "text": "Khi AI báo xong, hãy bảo nó chạy thử, theo bài học “Xem chạy thật rồi mới đồng ý”.",
     "for": "w3"
    }
   ]
  },
  "findings": {
   "habits": {
-   "title": "Tập trung và biết mình muốn gì, nhưng ít hỏi vì sao",
-   "text": "Đầu năm người lữ hành làm 3 dự án một ngày, bây giờ chỉ 1, nên đỡ phải kể lại từ đầu cho AI. Số tin nhắn nói rõ điều cần tăng từ 30 lên 55 trong 100 tin. Chỉ 18 trong 100 tin hỏi vì sao, nên khó biết vì sao một lỗi cứ quay lại.",
+   "title": "Làm gọn từng việc, nhưng nên hỏi vì sao nhiều hơn",
+   "text": "Đầu năm người lữ hành làm 3 dự án một ngày, bây giờ chỉ 1, nên đỡ phải kể lại từ đầu cho AI. Số tin nêu kết quả, giới hạn hoặc lý do tăng từ 30 lên 55 trong 100 tin. Chỉ 18 trong 100 tin hỏi vì sao, nên khó biết vì sao một lỗi cứ quay lại.",
    "advice": "Khi AI sửa xong một lỗi, hãy hỏi nó vì sao lỗi đó xảy ra."
   },
   "journey": {
@@ -442,13 +442,13 @@
   },
   "achievements": {
    "title": "Thêm nhiều tính năng, và cách làm chắc tay dần",
-   "text": "Người lữ hành đã thêm 278 tính năng qua 1.131 lần lưu mã. Trong 100 thay đổi mã, số có bài kiểm tra tăng từ 22 lên 61, còn số phải sửa lỗi giảm từ 31 xuống 15.",
-   "advice": "Khi thêm tính năng mới, hãy bảo AI viết kèm bài kiểm tra ngay từ đầu."
+   "text": "Người lữ hành đã thêm 278 tính năng qua 1.131 lần sửa được lưu. Trong 100 lần sửa, số có kèm bài tự kiểm tra tăng từ 22 lên 61, còn số để chữa lỗi giảm từ 31 xuống 15.",
+   "advice": "Khi thêm tính năng mới, hãy bảo AI viết kèm bài tự kiểm tra ngay từ đầu."
   },
   "glimmers": {
-   "title": "Làm tốt nhất khi dừng lại trước một bước khó lùi",
-   "text": "Cả ba khoảnh khắc đều giống nhau ở một điểm: người lữ hành dừng lại trước khi đi tiếp. Họ đòi chạy thử, đọc danh sách sắp xóa và hỏi vì sao.",
-   "advice": "Trước một bước khó lùi, hãy dừng lại và xin AI cho xem nó sắp làm gì."
+   "title": "Làm tốt nhất khi dừng lại trước việc làm rồi khó lấy lại",
+   "text": "Cả ba khoảnh khắc đều giống nhau ở một điểm: người lữ hành dừng lại trước khi đi tiếp. Họ bảo AI chạy thử, đọc danh sách sắp xóa và hỏi vì sao.",
+   "advice": "Trước việc làm rồi khó lấy lại, hãy dừng và xin AI cho xem nó sắp làm gì."
   },
   "stumbles": {
    "title": "Hay đi tiếp khi mọi thứ còn chưa rõ",
@@ -458,17 +458,17 @@
  },
  "reads": {
   "sun": "Người lữ hành làm cùng AI theo nhịp đều, nên việc dở dang thường được nối lại sớm, ít phải nhớ lại từ đầu.",
-  "hours": "Người lữ hành làm trong giờ ban ngày và hiếm khi làm sau nửa đêm. Buổi quen làm nhất là chỗ hợp cho việc khó.",
-  "week": "Người lữ hành giữ nhịp đi làm trong tuần và để cuối tuần nhẹ hơn hẳn.",
+  "hours": "Người lữ hành làm trong giờ ban ngày và hiếm khi làm sau nửa đêm. Có việc khó thì làm vào giờ quen tay nhất.",
+  "week": "Người lữ hành làm chính vào ngày thường, cuối tuần nghỉ nhiều hơn hẳn.",
   "months": "Người lữ hành có lúc chậm hẳn giữa năm rồi lấy lại đà, và cuối năm là lúc làm nhiều việc nhất.",
   "endings": "Phần lớn việc được theo đến cùng, nhưng vẫn còn vài cuộc bị bỏ lửng khi chưa trả lời.",
-  "calendar": "Người lữ hành làm đều chứ không dồn, và khi nghỉ thì nghỉ thành một quãng rõ ràng.",
-  "weekhours": "Ngày làm việc thường chia hai buổi sáng và chiều, có quãng nghỉ giữa trưa. Đầu mỗi buổi là chỗ tốt để lên kế hoạch.",
-  "walks": "Người lữ hành đi từng quãng vừa sức, rồi có một lần dừng hẳn để lấy lại hơi.",
-  "turns": "Cách làm đổi nhiều lần theo một hướng: tính trước hơn và đòi bằng chứng nhiều hơn.",
-  "made": "Người lữ hành ghép sản phẩm từ nhiều bước nhỏ, nên chỗ nào hỏng cũng dễ lần lại.",
+  "calendar": "Người lữ hành làm đều tay, và khi nghỉ thì nghỉ hẳn mấy ngày liền.",
+  "weekhours": "Ngày làm việc thường chia hai buổi sáng và chiều, có quãng nghỉ giữa trưa. Vừa ngồi vào bàn thì nên tính trước việc sẽ làm.",
+  "walks": "Người lữ hành làm mỗi đợt vừa sức, và có một lần nghỉ hẳn để lấy lại hơi.",
+  "turns": "Cách làm đổi nhiều lần theo một hướng: tính trước hơn và bảo AI chạy thử nhiều hơn.",
+  "made": "Người lữ hành ghép sản phẩm từ nhiều bước nhỏ, nên hỏng chỗ nào cũng dễ tìm ra.",
   "ends": "Đã mở việc gì thì người lữ hành thường đưa được nó tới một kết quả dùng được.",
-  "craft": "Người lữ hành dần để bài kiểm tra canh chừng giúp mình, thay vì tin vào lời báo đã xong.",
+  "craft": "Người lữ hành dần để bài tự kiểm tra canh chừng giúp mình, thay vì tin vào lời báo đã xong.",
   "sides": "Người lữ hành thích biết đường rồi mới đi, đi sát bên AI và lo một việc cho xong.",
   "habitlines": "Người lữ hành học ngay trong lúc làm: điều rõ nhất là nói yêu cầu cụ thể hơn và biết cầm lái."
  }

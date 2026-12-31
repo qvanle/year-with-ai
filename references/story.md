@@ -18,6 +18,15 @@ Read `journey.json` first. Then read the archive (the command is in SKILL.md, st
 - Glimmers say **how** the traveller worked. What was **made** belongs to the month lines (the Achievements tab).
 - More code is not more value. Never say how much time was saved.
 
+## Words for someone who is no programmer
+The reader may run a shop and never have seen code. These rules hold for every line of the story.
+- Say the plain thing at the place itself. "168 saved changes to the software", not "168 commits" or "lines of code". "A change that was thrown away later", not "undone". "A change that comes with a self-test", not "tests" alone. In Vietnamese: "lần sửa phần mềm được lưu lại", "sửa xong phải bỏ đi", "sửa có kèm bài tự kiểm tra"; never "lần lưu mã", "gỡ mã cũ", "gỡ lại".
+- One word for one thing on all tabs. Write "asked for a test run" ("bảo AI chạy thử"), not "asked for proof" in one place and "a check" in another.
+- A number always has its noun, and its total says which total it is: "of 90 chats read closely (285 in the year)". Do not mix two totals in one sentence, and never put a per cent beside counts.
+- The Recap card for `gap` and the habits finding must not both name a different weakest thing. `gap` is what most often gets in the way; `findings.habits` says what to practise more, and no sentence anywhere else claims to be the weakest.
+- A strength and a weakness never read as the same thing done both well and badly. When two numbers are close in meaning, say in the strength what is still missing.
+- Write the way you would say it aloud. Read each conclusion out: if a shop owner would ask "meaning what?", write it again.
+
 ## What never goes in
 - Names of clients, projects, systems, people or files. RotexAI may be named. Write "a client's website" or "the login service".
 - Quotes of messages.
@@ -129,7 +138,7 @@ No names, quotes or clients: "a booking page", "a payment that failed". What was
 **Good, in Vietnamese**
 - title: "Đòi chạy thử và tìm ra lỗi"
 - scene: "Trang đặt chỗ sắp mở cho khách. AI vừa báo phần gửi thư xác nhận đã xong."
-- did: "Người lữ hành chưa tin ngay. Họ bảo AI đặt thử một chỗ bằng địa chỉ thư của mình và dán kết quả ra."
+- did: "Người lữ hành chưa tin ngay. Họ bảo AI đặt thử một chỗ bằng địa chỉ thư của mình rồi cho bạn xem kết quả."
 - result: "Thư không tới. Lỗi nằm ở chỗ địa chỉ gửi còn để trống, và được sửa ngay trong cuộc trò chuyện đó."
 - why: "Một lần chạy thử tốn vài phút. Khách không nhận được thư thì sẽ gọi hỏi hoặc bỏ đi."
 - again: "Khi AI báo xong một phần khách dùng tới, hãy bảo nó làm thử đúng như khách làm và dán kết quả."
@@ -238,7 +247,7 @@ Three pairs, a stiff sentence first and the natural one after it:
 2. Stiff: "Đây là một sự cải thiện đáng kể trong cách thức lập kế hoạch của người dùng."
    Natural: "Giờ họ lên kế hoạch trước khi làm: 14 trong 100 tin nhắn, trước đó là 3."
 3. Stiff: "Không chỉ hoàn thành nhiều công việc mà còn duy trì được chất lượng."
-   Natural: "Họ làm xong nhiều việc, và việc nào cũng có bài kiểm tra: 41 bài."
+   Natural: "Họ làm xong nhiều việc, và kèm 41 bài tự kiểm tra."
 
 Conclusions read like talk between friends:
 - Chưa được: "Người dùng có xu hướng tiếp tục khi thông tin chưa được làm rõ."
