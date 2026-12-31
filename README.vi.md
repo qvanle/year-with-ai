@@ -1,11 +1,74 @@
+<div align="center">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-vi-night.webp">
   <img src="docs/images/hero-vi-day.webp" width="100%" alt="Năm nay, bạn là ai khi làm với AI? Bốn người lữ hành trên đường, mỗi người trong thế giới của mình.">
 </picture>
 
-**year-with-ai** là một kỹ năng cho trợ lý AI của bạn. Nó đọc lại các cuộc trò chuyện đã có trên máy, rồi cho bạn thấy cả năm qua mình làm việc với AI ra sao.
+# year-with-ai
 
-[Trang web](https://year-with-ai.rotexai.com/) · [Bắt đầu](#bắt-đầu) · [English](README.md)
+**Kỹ năng cho trợ lý AI của bạn: đọc lại các cuộc trò chuyện trên máy, rồi cho bạn thấy cả năm qua mình làm việc với AI ra sao.**
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badge-licence-vi-dark.svg"><img src="docs/images/badge-licence-vi-light.svg" height="24" alt="Giấy phép MIT"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badge-python-vi-dark.svg"><img src="docs/images/badge-python-vi-light.svg" height="24" alt="Python 3.9 trở lên"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badge-deps-vi-dark.svg"><img src="docs/images/badge-deps-vi-light.svg" height="24" alt="Không cần cài thư viện"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badge-local-vi-dark.svg"><img src="docs/images/badge-local-vi-light.svg" height="24" alt="Chạy trên máy bạn"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badge-langs-vi-dark.svg"><img src="docs/images/badge-langs-vi-light.svg" height="24" alt="Tiếng Anh và tiếng Việt"></picture>
+<a href="https://github.com/qvanle/year-with-ai/actions/workflows/tests.yml"><img src="https://github.com/qvanle/year-with-ai/actions/workflows/tests.yml/badge.svg" height="24" alt="Tình trạng kiểm thử"></a>
+</p>
+
+<p>
+<a href="https://year-with-ai.rotexai.com/">Trang web</a> ·
+<a href="#bắt-đầu-nhanh">Bắt đầu nhanh</a> ·
+<a href="#16-người-lữ-hành">Người lữ hành</a> ·
+<a href="#riêng-tư">Riêng tư</a> ·
+<a href="#hỏi-đáp">Hỏi đáp</a> ·
+<a href="README.md">English</a>
+</p>
+
+<img src="docs/images/film-vi.webp" width="100%" alt="Trang của một người lữ hành tưởng tượng: đi xuống tab Nhìn lại, qua cổng, tới Đúc kết và tấm gương ở cuối đường">
+
+</div>
+
+## Bắt đầu nhanh
+
+Gửi câu này cho AI của bạn: *"Cài giúp tôi skill này: https://github.com/qvanle/year-with-ai"*
+
+Hoặc bạn tự cài. Máy cần có Python 3.9 trở lên và git.
+
+<details>
+<summary>Claude Code</summary>
+
+```bash
+git clone https://github.com/qvanle/year-with-ai ~/.claude/skills/year-with-ai
+```
+
+</details>
+
+<details>
+<summary>Codex</summary>
+
+```bash
+git clone https://github.com/qvanle/year-with-ai ~/.codex/skills/year-with-ai
+```
+
+</details>
+
+<details>
+<summary>Công cụ khác</summary>
+
+Tải về đâu cũng được, rồi nói với AI: *"Đọc ~/year-with-ai/SKILL.md và cho tôi xem một năm của tôi với AI."*
+
+```bash
+git clone https://github.com/qvanle/year-with-ai ~/year-with-ai
+```
+
+</details>
+
+Cài xong, nói với AI: *"Dùng skill year-with-ai, cho tôi xem một năm của tôi với AI."*
+
+Kỹ năng chạy với những công cụ AI cài trên máy bạn và lưu lịch sử ngay trên máy; trò chuyện trên trang web như claude.ai hay chatgpt.com thì không đọc được. Xem thêm trên trang web: [cách bắt đầu](https://year-with-ai.rotexai.com/#start).
 
 ## Để làm gì
 
@@ -13,112 +76,166 @@ Một năm làm với AI để lại hàng nghìn tin nhắn, mà bạn vẫn kh
 
 ## Bạn nhận được gì
 
-Một trang nằm ngay trên máy bạn, có bảy tab, có bản ngày và bản đêm, đọc bằng tiếng Việt hoặc tiếng Anh.
+Một trang nằm ngay trên máy bạn, có bảy tab, có bản ngày và bản đêm. Hình dưới đây là của một người lữ hành tưởng tượng.
 
-| Bạn muốn biết | Xem ở tab |
-| --- | --- |
-| Mình làm lúc nào, nhiều đến đâu? | **Nhìn lại** |
-| Cả năm đã có những chuyện gì? | **Hành trình** |
-| Mình đã làm xong được gì? | **Mang về** |
-| Có những lúc nào đáng nhớ? | **Đốm sáng** |
-| Chỗ nào mình vấp nhiều lần? | **Vấp ngã** |
-| Sửa bằng cách nào? | **Đúc kết** |
-| Trong câu chuyện này, mình là ai? | **Chân dung** |
-
-Các hình dưới đây là của một người lữ hành tưởng tượng.
-
-<img src="docs/images/recap-vi.webp" width="100%" alt="Tab Nhìn lại: mặt trời của năm, mỗi tia là một ngày">
-
-<img src="docs/images/glimmers-vi.webp" width="100%" alt="Tab Đốm sáng: những lúc đáng nhớ trong năm, kể lại đúng như đã xảy ra">
-
-<img src="docs/images/wisdom-vi.webp" width="100%" alt="Tab Đúc kết: một bài học gồm chuyện đã xảy ra, cách sửa và một câu để chép">
-
-<img src="docs/images/mirror-vi.webp" width="100%" alt="Cuối tab Chân dung: tấm gương soi ra người lữ hành, Người Vững Bước">
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/cell-recap-vi.webp" width="100%" alt="Mặt trời của năm, mỗi tia là một ngày"><br><b>Bạn làm lúc nào</b><br>Ngày, giờ và tuần trong năm, nhìn một cái là thấy.</td>
+<td width="50%" valign="top"><img src="docs/images/cell-journey-vi.webp" width="100%" alt="Bảng giờ trong tuần, giờ nào làm nhiều thì chấm to"><br><b>Chuyện gì đã xảy ra</b><br>Con đường từ tuần đầu tiên đến tuần cuối cùng.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/cell-glimmers-vi.webp" width="100%" alt="Một lúc đáng nhớ trong năm, kể từng bước"><br><b>Lúc làm tốt</b><br>Kể lại đúng như đã xảy ra, và cách làm lại lần nữa.</td>
+<td width="50%" valign="top"><img src="docs/images/cell-stumbles-vi.webp" width="100%" alt="Một lỗi quay lại, kèm cái giá của nó"><br><b>Chỗ hay vấp</b><br>Những lỗi cứ quay lại, và cách nhận ra sớm.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/cell-wisdom-vi.webp" width="100%" alt="Một bài học gồm chuyện đã xảy ra, vì sao và cách sửa"><br><b>Sửa thế nào</b><br>Bài học kèm câu chép được vào yêu cầu lần sau.</td>
+<td width="50%" valign="top"><img src="docs/images/cell-character-vi.webp" width="100%" alt="Tấm gương soi ra người lữ hành của năm"><br><b>Bạn là ai</b><br>Một trong 16 người lữ hành, đợi sẵn trong tấm gương cuối đường.</td>
+</tr>
+</table>
 
 ## 16 người lữ hành
 
 Cách bạn làm việc sẽ chỉ ra một người trong số này. Bấm vào để đọc truyện của họ.
 
-<p><b>Hội Ngắm Trời</b>: tính đường trước và hay hỏi vì sao.<br>
-<a href="https://year-with-ai.rotexai.com/mcwr/"><img src="docs/images/mcwr.svg" width="80" alt="Người Giữ Chuyện Xưa"></a>
-<a href="https://year-with-ai.rotexai.com/mcwb/"><img src="docs/images/mcwb.svg" width="80" alt="Người Vẽ Núi Sông"></a>
-<a href="https://year-with-ai.rotexai.com/mfwr/"><img src="docs/images/mfwr.svg" width="80" alt="Người Đọc Sao"></a>
-<a href="https://year-with-ai.rotexai.com/mfwb/"><img src="docs/images/mfwb.svg" width="80" alt="Người Thắp Hải Đăng"></a><br>
-<a href="https://year-with-ai.rotexai.com/mcwr/">Người Giữ Chuyện Xưa</a> ·
-<a href="https://year-with-ai.rotexai.com/mcwb/">Người Vẽ Núi Sông</a> ·
-<a href="https://year-with-ai.rotexai.com/mfwr/">Người Đọc Sao</a> ·
-<a href="https://year-with-ai.rotexai.com/mfwb/">Người Thắp Hải Đăng</a></p>
+<p align="center"><b>Hội Ngắm Trời</b> · tính đường trước và hay hỏi vì sao<br>
+<a href="https://year-with-ai.rotexai.com/mcwr/"><img src="docs/images/card-mcwr-vi.svg" width="23%" alt="Người Giữ Chuyện Xưa"></a>
+<a href="https://year-with-ai.rotexai.com/mcwb/"><img src="docs/images/card-mcwb-vi.svg" width="23%" alt="Người Vẽ Núi Sông"></a>
+<a href="https://year-with-ai.rotexai.com/mfwr/"><img src="docs/images/card-mfwr-vi.svg" width="23%" alt="Người Đọc Sao"></a>
+<a href="https://year-with-ai.rotexai.com/mfwb/"><img src="docs/images/card-mfwb-vi.svg" width="23%" alt="Người Thắp Hải Đăng"></a>
+</p>
 
-<p><b>Hội Đắp Đường</b>: tính đường trước, rồi làm cho đến cùng.<br>
-<a href="https://year-with-ai.rotexai.com/mchr/"><img src="docs/images/mchr.svg" width="80" alt="Người Vững Bước"></a>
-<a href="https://year-with-ai.rotexai.com/mchb/"><img src="docs/images/mchb.svg" width="80" alt="Người Giữ Chìa Khóa"></a>
-<a href="https://year-with-ai.rotexai.com/mfhr/"><img src="docs/images/mfhr.svg" width="80" alt="Người Bắc Cầu"></a>
-<a href="https://year-with-ai.rotexai.com/mfhb/"><img src="docs/images/mfhb.svg" width="80" alt="Người Gọi Đoàn Xe"></a><br>
-<a href="https://year-with-ai.rotexai.com/mchr/">Người Vững Bước</a> ·
-<a href="https://year-with-ai.rotexai.com/mchb/">Người Giữ Chìa Khóa</a> ·
-<a href="https://year-with-ai.rotexai.com/mfhr/">Người Bắc Cầu</a> ·
-<a href="https://year-with-ai.rotexai.com/mfhb/">Người Gọi Đoàn Xe</a></p>
+<p align="center"><b>Hội Đắp Đường</b> · tính đường trước, rồi làm cho đến cùng<br>
+<a href="https://year-with-ai.rotexai.com/mchr/"><img src="docs/images/card-mchr-vi.svg" width="23%" alt="Người Vững Bước"></a>
+<a href="https://year-with-ai.rotexai.com/mchb/"><img src="docs/images/card-mchb-vi.svg" width="23%" alt="Người Giữ Chìa Khóa"></a>
+<a href="https://year-with-ai.rotexai.com/mfhr/"><img src="docs/images/card-mfhr-vi.svg" width="23%" alt="Người Bắc Cầu"></a>
+<a href="https://year-with-ai.rotexai.com/mfhb/"><img src="docs/images/card-mfhb-vi.svg" width="23%" alt="Người Gọi Đoàn Xe"></a>
+</p>
 
-<p><b>Hội Rong Chơi</b>: bắt tay làm ngay và hay hỏi vì sao.<br>
-<a href="https://year-with-ai.rotexai.com/pcwr/"><img src="docs/images/pcwr.svg" width="80" alt="Người Gõ Cửa Đá"></a>
-<a href="https://year-with-ai.rotexai.com/pcwb/"><img src="docs/images/pcwb.svg" width="80" alt="Người Hái Lá"></a>
-<a href="https://year-with-ai.rotexai.com/pfwr/"><img src="docs/images/pfwr.svg" width="80" alt="Người Lặn Hồ Sâu"></a>
-<a href="https://year-with-ai.rotexai.com/pfwb/"><img src="docs/images/pfwb.svg" width="80" alt="Người Đuổi Mây"></a><br>
-<a href="https://year-with-ai.rotexai.com/pcwr/">Người Gõ Cửa Đá</a> ·
-<a href="https://year-with-ai.rotexai.com/pcwb/">Người Hái Lá</a> ·
-<a href="https://year-with-ai.rotexai.com/pfwr/">Người Lặn Hồ Sâu</a> ·
-<a href="https://year-with-ai.rotexai.com/pfwb/">Người Đuổi Mây</a></p>
+<p align="center"><b>Hội Rong Chơi</b> · bắt tay làm ngay và hay hỏi vì sao<br>
+<a href="https://year-with-ai.rotexai.com/pcwr/"><img src="docs/images/card-pcwr-vi.svg" width="23%" alt="Người Gõ Cửa Đá"></a>
+<a href="https://year-with-ai.rotexai.com/pcwb/"><img src="docs/images/card-pcwb-vi.svg" width="23%" alt="Người Hái Lá"></a>
+<a href="https://year-with-ai.rotexai.com/pfwr/"><img src="docs/images/card-pfwr-vi.svg" width="23%" alt="Người Lặn Hồ Sâu"></a>
+<a href="https://year-with-ai.rotexai.com/pfwb/"><img src="docs/images/card-pfwb-vi.svg" width="23%" alt="Người Đuổi Mây"></a>
+</p>
 
-<p><b>Hội Phi Ngựa</b>: bắt tay làm ngay, rồi làm cho đến cùng.<br>
-<a href="https://year-with-ai.rotexai.com/pchr/"><img src="docs/images/pchr.svg" width="80" alt="Người Mở Đường"></a>
-<a href="https://year-with-ai.rotexai.com/pchb/"><img src="docs/images/pchb.svg" width="80" alt="Người Nhóm Lửa"></a>
-<a href="https://year-with-ai.rotexai.com/pfhr/"><img src="docs/images/pfhr.svg" width="80" alt="Người Thả Buồm"></a>
-<a href="https://year-with-ai.rotexai.com/pfhb/"><img src="docs/images/pfhb.svg" width="80" alt="Người Cưỡi Bão"></a><br>
-<a href="https://year-with-ai.rotexai.com/pchr/">Người Mở Đường</a> ·
-<a href="https://year-with-ai.rotexai.com/pchb/">Người Nhóm Lửa</a> ·
-<a href="https://year-with-ai.rotexai.com/pfhr/">Người Thả Buồm</a> ·
-<a href="https://year-with-ai.rotexai.com/pfhb/">Người Cưỡi Bão</a></p>
+<p align="center"><b>Hội Phi Ngựa</b> · bắt tay làm ngay, rồi làm cho đến cùng<br>
+<a href="https://year-with-ai.rotexai.com/pchr/"><img src="docs/images/card-pchr-vi.svg" width="23%" alt="Người Mở Đường"></a>
+<a href="https://year-with-ai.rotexai.com/pchb/"><img src="docs/images/card-pchb-vi.svg" width="23%" alt="Người Nhóm Lửa"></a>
+<a href="https://year-with-ai.rotexai.com/pfhr/"><img src="docs/images/card-pfhr-vi.svg" width="23%" alt="Người Thả Buồm"></a>
+<a href="https://year-with-ai.rotexai.com/pfhb/"><img src="docs/images/card-pfhb-vi.svg" width="23%" alt="Người Cưỡi Bão"></a>
+</p>
 
-<p><a href="https://year-with-ai.rotexai.com/first/"><img src="docs/images/first.svg" width="72" align="left" alt="Bước Chân Đầu"></a><br><b>Bước Chân Đầu</b>: dành cho người đi chưa đủ 14 ngày.</p>
-<br clear="left">
-
-## Bắt đầu
-
-Kỹ năng chạy với những công cụ AI cài trên máy bạn và lưu lịch sử ngay trên máy; trò chuyện trên trang web như claude.ai hay chatgpt.com thì không đọc được.
-
-Gửi câu này cho AI của bạn: *"Cài giúp tôi skill này: https://github.com/qvanle/year-with-ai"*
-
-Hoặc tự chạy lệnh này (cho Claude Code):
-
-```bash
-git clone https://github.com/qvanle/year-with-ai ~/.claude/skills/year-with-ai
-```
-
-Máy cần có Python 3.9 trở lên và git. Cài xong, nói với AI: *"Dùng skill year-with-ai, cho tôi xem một năm của tôi với AI."*
+<p align="center"><a href="https://year-with-ai.rotexai.com/first/"><img src="docs/images/card-first-vi.svg" width="23%" alt="Bước Chân Đầu"></a><br>
+Dành cho người đi chưa đủ 14 ngày.</p>
 
 ## Nó làm thế nào
 
-1. Đọc lịch sử mà các công cụ AI đã lưu trên máy bạn.
-2. Đếm số ngày, giờ làm và phần mã đã viết. AI của bạn chấm một ít tin nhắn lấy mẫu, chỗ nào lịch sử không cho biết thì hỏi lại bạn.
-3. AI của bạn viết lại một năm ấy thành câu chuyện.
-4. Trang mở ra trên máy bạn. Muốn chia sẻ thì bấm **Chia sẻ**: bạn chọn người khác được thấy gì, đọc lại các câu, rồi lưu ảnh bìa hoặc lưu cả trang thành một tệp.
+<p align="center">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/how-vi-dark-narrow.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/how-vi-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-vi-dark.svg">
+  <img src="docs/images/how-vi-light.svg" width="100%" alt="Bốn bước trên máy bạn: lịch sử, chương trình đếm, AI của bạn chấm mẫu và viết câu chuyện, trang mở ra. Chỉ một mũi tên đi ra khỏi máy: công ty làm ra AI của bạn thấy phần mà AI đọc.">
+</picture>
+</p>
+
+Trên trang có nút **Chia sẻ**. Bạn chọn người khác được thấy gì, đọc lại các câu, rồi lưu ảnh bìa hoặc lưu cả trang thành một tệp.
 
 ## Đưa lên mạng cùng RotexAI
 
 Bạn muốn kết nối với RotexAI thì kết nối, không kết nối thì kỹ năng vẫn chạy đầy đủ. [Cách kết nối](https://year-with-ai.rotexai.com/#connect). Hiện chưa mở được chuyến đi của bạn cho bạn bè xem.
 
-## Riêng tư ngay từ đầu
+## Riêng tư
 
 Trang và mọi tệp đều được tạo và giữ trên máy của bạn, không có gì được gửi cho RotexAI hay dịch vụ nào khác. Công cụ AI của chính bạn đọc một phần các cuộc trò chuyện cũ để viết câu chuyện, nên phần ấy được gửi đến công ty làm ra AI đó, giống như lúc bạn viết chúng. Không có gì được chia sẻ cho đến khi bạn chọn, và bản chia sẻ không chứa tin nhắn, tên dự án hay khóa đăng nhập.
 
-## Đừng hiểu nhầm
-
-Đây không phải bài trắc nghiệm tính cách. Nó không chấm bạn giỏi hay dở, cũng không tính bạn đã tiết kiệm được bao nhiêu thời gian. Đây là phiên bản đầu tiên, ranh giới giữa các kiểu người có thể được chỉnh lại một lần.
+| Thứ gì | Đi đâu |
+| --- | --- |
+| Lịch sử, các con số, điểm chấm, câu chuyện và trang | Nằm lại trên máy bạn |
+| Phần trò chuyện cũ mà AI của bạn đọc | Đến công ty làm ra AI đó, như lúc bạn viết |
+| Tin nhắn, tên dự án, tên khách hàng, khóa, đường dẫn, lời cảnh báo riêng | Không bao giờ có trong bản chia sẻ |
 
 ## Dùng được với
 
-Đã thử với Claude Code (kể cả khi chạy trong ứng dụng như Orca), Codex, Antigravity và Goose. Đang thử nghiệm với Gemini CLI, Cursor, Copilot CLI và một số công cụ khác. Chi tiết (tiếng Anh): [`references/tools.md`](references/tools.md).
+| Công cụ | Tình trạng |
+| --- | --- |
+| Claude Code, kể cả khi chạy trong ứng dụng như Orca | Đã thử |
+| Codex | Đã thử với vài cuộc trò chuyện ngắn |
+| Antigravity CLI | Đã thử với vài cuộc trò chuyện |
+| Goose | Đã thử với vài cuộc trò chuyện rất ngắn |
+| Gemini CLI, Qwen Code, bản ghi agent của Cursor, Copilot CLI, Pi | Đang thử nghiệm |
+| OpenCode, trò chuyện trong ứng dụng Cursor, Windsurf, Cline, Roo, Kilo, Aider | Tìm thấy, chưa đọc được |
+| Công cụ khác trên máy bạn | Qua định dạng nhập |
 
-## Giấy phép
+Công cụ nào đọc được gì, thiếu gì (tiếng Anh): [`references/tools.md`](references/tools.md).
 
-[MIT](LICENSE). Do [RotexAI](https://rotexai.com) làm.
+## Hỏi đáp
+
+<details>
+<summary>Mất bao lâu?</summary>
+
+Bản nhanh cho bạn trang đầu tiên sau vài phút. Bản đầy đủ chấm hết tin nhắn và cuộc trò chuyện nên lâu hơn.
+
+</details>
+
+<details>
+<summary>Có tốn tiền không?</summary>
+
+Kỹ năng miễn phí, giấy phép MIT. Việc đọc và viết do công cụ AI của bạn làm, nên tính vào mức dùng thường ngày của công cụ đó. Bản đầy đủ tốn hơn.
+
+</details>
+
+<details>
+<summary>Có đọc được claude.ai hay chatgpt.com không?</summary>
+
+Không. Chỉ đọc được công cụ chạy trên máy bạn và lưu lịch sử ngay trên máy.
+
+</details>
+
+<details>
+<summary>Đây có phải trắc nghiệm tính cách không?</summary>
+
+Không. Nó đọc thói quen trong cách bạn làm việc, không chấm bạn giỏi hay dở, cũng không tính bạn tiết kiệm được bao nhiêu thời gian. Đây là phiên bản đầu tiên, ranh giới giữa các kiểu người có thể được chỉnh lại một lần.
+
+</details>
+
+<details>
+<summary>Muốn xóa sạch thì làm sao?</summary>
+
+Nếu bạn đã bật chạy định kỳ, chạy `scripts/install_monthly.sh --remove` trước. Sau đó xóa thư mục `~/.year-with-ai/` (hoặc thư mục đặt trong `YEAR_WITH_AI_DATA`), thư mục của kỹ năng, và các trang hay hình bạn đã lưu.
+
+</details>
+
+<details>
+<summary>Chia sẻ mà bỏ phần vấp ngã được không?</summary>
+
+Được. Lúc bấm Chia sẻ, bạn được hỏi trước. Chọn không, thì phần vấp ngã, điểm yếu của riêng bạn và những gì lấy từ đó đều được bỏ ra. Bạn cũng có thể bỏ từng lần vấp.
+
+</details>
+
+<details>
+<summary>Cần AI nào?</summary>
+
+AI chạy trên máy bạn và lưu lịch sử ngay trên máy. Xem bảng ở trên.
+
+</details>
+
+## Sắp làm
+
+- [ ] Đăng chuyến đi của bạn cùng RotexAI và mở cho bạn bè xem
+- [ ] Đọc được thêm công cụ
+- [ ] Đặt hai năm cạnh nhau, từ 2027
+
+## Góp một tay
+
+Rất mong bạn sửa lỗi hay thêm công cụ mới. [CONTRIBUTING.md](CONTRIBUTING.md) (tiếng Anh) chỉ cách chạy kiểm thử, thêm công cụ hay thêm ngôn ngữ. Đừng bao giờ đưa trò chuyện thật vào kiểm thử hay vào issue. Thấy chỗ rò rỉ dữ liệu thì báo riêng theo [SECURITY.md](SECURITY.md).
+
+Nếu trang giúp bạn hiểu thêm một năm của mình, một ngôi sao sẽ giúp người khác tìm thấy nó.
+
+<div align="center">
+
+<img src="docs/images/foot.webp" width="100%" alt="Con đường thắp đèn trong rừng đêm, người lữ hành đang đi trên đó">
+
+Do <a href="https://rotexai.com">RotexAI</a> làm · <a href="LICENSE">Giấy phép MIT</a>
+
+</div>

@@ -1,0 +1,35 @@
+name: A problem
+description: A step stopped, a number looks wrong, or the page does not show right.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste chats, keys or names.** No message text, no project, client or people's names, no file paths, no `journey.json` or `story.json`, nothing from `~/.year-with-ai/`, and no screenshot that shows any of these. Describe the problem in your own words.
+  - type: input
+    id: tool
+    attributes:
+      label: AI tool and version
+      placeholder: Claude Code, Codex, ...
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Python version
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Say at which step it went wrong.
+    validations:
+      required: true
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Before you send
+      options:
+        - label: This report holds no chat text, keys, names or paths.
+          required: true

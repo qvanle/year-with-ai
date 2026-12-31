@@ -1,0 +1,34 @@
+name: A new AI tool
+description: Ask for a tool that runs on your computer and keeps its history there.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only tools that run on your own computer and keep their history there can be read. Chats on a website are not read.
+        **Never paste real chats.** The shape of the files (field names, with invented values) is enough.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name and website
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where does it keep its history?
+      description: The folder or file, and its kind (JSON lines, SQLite, ...). Leave out your user name.
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: An invented example of one record
+      render: json
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Before you send
+      options:
+        - label: Every value here is invented.
+          required: true
