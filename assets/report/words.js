@@ -406,7 +406,7 @@ export const SHARE = {
     go: 'Publish on RotexAI', update: 'Update the page',
     heading: 'Publishing', steps: { signin: 'Signing you in', place: 'Making a place', sending: 'Sending your page', building: 'Building it', ready: 'Ready' },
     signin: 'Sign in on the RotexAI tab that opened. You can make a free account there.', signinOpen: 'Open the sign-in page',
-    away: 'You can close this box. It goes on, and Share shows where it is.', stop: 'Stop', stopping: 'Stopping\u2026', asking: 'RotexAI asks you a question.',
+    away: 'You can close this box. It goes on, and Share shows where it is.', stop: 'Stop', stopping: 'Stopping\u2026', asking: 'RotexAI asks you a question.', preparing: 'RotexAI is preparing your place. This can take a minute or two.',
     asks: {
       access: 'Before the first time, RotexAI asks you to confirm who may do what there. Yes changes nobody\u2019s rights.',
       publish: 'RotexAI asks you before anything goes live.',
@@ -447,6 +447,7 @@ export const SHARE = {
       no_cover: 'The cover picture could not be made. Go back and prepare again.',
       changed: 'The page was prepared again elsewhere. Please look at the preview once more.',
       unreadable: 'RotexAI asked something this page cannot show in full, so the answer was no. Nothing was published by that question.',
+      not_ready: 'Your project is made on RotexAI, but it is not ready yet. Wait a minute and publish again. It goes on with the same project.',
       cancelled: 'You stopped it. If you had already said yes, RotexAI may still finish.',
       failed: 'Something went wrong. Try again.',
     },

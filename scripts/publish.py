@@ -24,11 +24,19 @@ class Stop(Exception):
     """Why publishing stopped: a code the page turns into a sentence, RotexAI's own words, and a link to go on."""
     def __init__(self, code, message="", link=None):
         super().__init__(code)
-        self.code, self.message, self.link = code, message, link
+        self.code, self.message, self.link, self.no_access = code, message, link, False
 
-def refusal(code, message):
-    """RotexAI's refusal as one of our codes."""
+# A "no access" refusal. A project made a moment ago answers so to its own owner for up to about a minute.
+NO_ACCESS = re.compile(r"\b403\b|\bforbidden\b|\bmay not\b|\bno access\b", re.I)
+
+def refusal(code, message, status=None):
+    """RotexAI's refusal as one of our codes; `no_access` marks the kind that a new project gives for a while."""
     message = message if isinstance(message, str) else ""
+    stop = named(code, message)
+    stop.no_access = stop.code in ("failed", "writes_off") and (status == 403 or code == "FORBIDDEN" or bool(NO_ACCESS.search(message)))
+    return stop
+
+def named(code, message):
     low = message.lower()
     if "build hours" in low:
         return Stop("build_hours", message)
@@ -329,7 +337,7 @@ class Mcp:
             if unreachable(status) or status == 404:        # 404: the session is gone, a new run goes on
                 raise Stop("offline")
             error = error if isinstance(error, dict) else {}
-            raise refusal(error.get("code"), error.get("message"))
+            raise refusal(error.get("code"), error.get("message"), status)
         return answer
 
     def request(self, method, params, timeout=60, ask=None):
@@ -450,6 +458,8 @@ BACK = {True: dict(en="Done. You can go back to your page.", vi="Xong. Bạn qua
 
 class Publisher:
     signin_wait, answer_wait, build_wait, build_every, busy_wait = 30 * 60, 175, 10 * 60, 5, 5
+    ready_wait, ready_every = 120, 3                        # for a project this run has just made
+    clock = staticmethod(time.monotonic)
 
     def __init__(self, year, port, address=None):
         self.year, self.port = int(year), port
@@ -459,6 +469,7 @@ class Publisher:
         self.thread, self.inputs, self.sign, self.waiting, self.reply = None, None, None, None, None
         self.cancelled, self.asked, self.lang = False, 0, "en"
         self.owner, self.web, self.unreadable = "", None, False
+        self.new_project, self.ready_until = False, None
         self.view = dict(state="idle")
 
     def kept(self):
@@ -495,6 +506,7 @@ class Publisher:
             if not self.inputs:
                 return False
             self.owner, self.web, self.unreadable = run, Web(self.address), False
+            self.new_project, self.ready_until = False, None
             self.lang = self.inputs["lang"]
             self.cancelled, self.reply, self.waiting = False, None, None
             self.wake.clear()
@@ -611,7 +623,7 @@ class Publisher:
         finally:
             with self.lock:
                 self.waiting = None
-                for k in ("signin", "question", "stopping"):
+                for k in ("signin", "question", "stopping", "preparing"):
                     self.view.pop(k, None)
 
     def forget(self, *keys):
@@ -668,10 +680,35 @@ class Publisher:
                 raise Stop("declined")
         return mark
 
+    def not_ready(self, stop):
+        """A new project refused: wait a little, so that the caller can try again, or give up."""
+        if self.ready_until is None:
+            self.ready_until = self.clock() + self.ready_wait
+        if self.clock() >= self.ready_until:
+            raise Stop("not_ready", stop.message)
+        with self.lock:
+            self.wake.clear()
+            self.check()
+            self.view["preparing"] = True
+        self.pause(self.ready_every)                        # cancel ends it
+        self.check()
+
+    def pause(self, seconds):
+        self.wake.wait(seconds)
+
     def publish(self, mcp, kept, inputs, web, account):
         def call(name, arguments, **more):
-            self.check()
-            return mcp.call(name, arguments, **more)
+            while True:
+                self.check()
+                try:
+                    got = mcp.call(name, arguments, **more)     # each try is a new call with its own id
+                except Stop as e:
+                    if not (self.new_project and e.no_access):
+                        raise
+                    self.not_ready(e)
+                    continue
+                self.show(preparing=False)
+                return got
         def runtime(name, **arguments):
             got = call(name, dict(arguments, object_id=app), timeout=600)
             return got if isinstance(got, dict) else {}
@@ -822,7 +859,9 @@ class Publisher:
             if not reply or not reply[0]:
                 raise Stop("no_place", e.message)
             return use(reply[1])
-        return self.identifier(made, "project")
+        made = self.identifier(made, "project")
+        self.new_project = True                             # from here a refusal may only mean "not yet"
+        return made
 
     def identifier(self, value, key):
         got = field(value.get(key) if isinstance(value, dict) else None, "id")
@@ -891,6 +930,9 @@ class Publisher:
             raise Stop("pending", link=got.get("link"))
         items = got.get("items")
         item = next((i for i in items if isinstance(i, dict) and i.get("id") == app), {}) if isinstance(items, list) else {}
+        if self.new_project and item.get("status") == "failed" and NO_ACCESS.search(str(item.get("message"))):
+            self.not_ready(refusal(None, item["message"]))  # nothing went live: ask again
+            return self.go_live(call, app, project, tag, kept, save)
         state, said, url = item.get("status"), item.get("message"), item.get("url")
         if not got.get("building"):
             if state not in ("published", "current"):

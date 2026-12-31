@@ -315,7 +315,7 @@ svg text.mid-hour{font-size:22px;font-weight:800}
 .share-steps{list-style:none;padding:0;counter-reset:step}.share-steps li{display:flex;align-items:center;gap:12px;padding:6px 0;color:var(--text-2);counter-increment:step}
 .share-steps li::before{content:counter(step);flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--quiet);font-size:14px;font-weight:700;line-height:25px;text-align:center}
 .share-steps li.past::before{content:'\2713';border-color:var(--accent);color:var(--accent)}.share-steps li[aria-current]{color:var(--text);font-weight:700}.share-steps li[aria-current]::before{background:var(--accent);border-color:var(--accent);color:var(--page)}
-.share-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.share-signin[hidden]{display:none}
+.share-preparing:empty{display:none}.share-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.share-signin[hidden]{display:none}
 .share-ask{border:1.5px solid var(--accent);border-radius:14px;padding:14px 16px}.share-ask>*{margin:0}.share-ask>*+*{margin-top:12px}
 .share-said{white-space:pre-line;overflow-wrap:anywhere;background:var(--panel);border-radius:10px;padding:10px 12px;line-height:1.5}
 .share-body a{overflow-wrap:anywhere}.share a.go{display:inline-block;text-decoration:none}

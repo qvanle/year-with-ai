@@ -159,6 +159,7 @@ export function publishing({ el, button, show, dialog, body, traveller }) {
       // A question stands first, above the steps.
       show(P.heading, [beside([box, marker,
         el('p', { class: 'share-now share-hidden', role: 'status' }),
+        el('p', { class: 'share-preparing', role: 'status' }),
         el('div', { class: 'share-signin' }, el('p', {}, P.signin), el('p', {}, el('a', { target: '_blank', rel: 'noopener noreferrer' }, P.signinOpen))),
         !v.mine && el('p', {}, P.elsewhere),
         el('p', { class: 'share-note' }, v.stopping ? P.stopping : P.away),
@@ -175,6 +176,8 @@ export function publishing({ el, button, show, dialog, body, traveller }) {
     })
     const said = body.querySelector('.share-now'), words = v.question ? P.asking : P.steps[v.step]
     if (said.textContent !== words) said.textContent = words
+    const preparing = body.querySelector('.share-preparing'), wait = v.preparing ? P.preparing : ''
+    if (preparing.textContent !== wait) preparing.textContent = wait
     const signin = body.querySelector('.share-signin')
     signin.hidden = !v.signin
     if (v.signin) signin.querySelector('a').href = v.signin

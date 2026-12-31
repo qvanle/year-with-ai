@@ -233,7 +233,11 @@ def refusals():
     fresh(hours="runtime_workspace_open")
     view = failed("build_hours")
     assert "1 February" in view["message"]
-    fresh(writes_off=True); failed("writes_off")
+    fresh(); done()                                         # in a project that was there before
+    rotexai.mode["writes_off"] = True
+    del rotexai.calls[:]
+    failed("writes_off")
+    assert rotexai.calls.count("runtime_workspace_open") == 1
     fresh(build_ends="failed")
     assert failed("build_failed")["message"] == "esbuild stopped"
     fresh(build_ends="live")
@@ -514,6 +518,55 @@ def who_is_signed_in():
     assert view["code"] == "declined" and rotexai.calls == [] and rotexai.objects == []
     assert "pp@example.test" not in open(KEPT).read()
 
+def new_project():
+    """A project made a moment ago refuses its owner for a while: wait for it, and never make a second one."""
+    now, waits = [1000.0], []
+    def pause(seconds):
+        waits.append(seconds); now[0] += seconds
+        time.sleep(0.005)
+    worker.clock, worker.pause = lambda: now[0], pause
+    try:
+        for seconds in (0, 20):
+            fresh(not_ready=seconds, clock=worker.clock); del waits[:]
+            view, asked = done()
+            assert asked == ["access", "publish"] and len(rotexai.projects) == 1 and len(rotexai.objects) == 1
+            assert sum(waits) == (21 if seconds else 0) and set(waits) <= {3} and "preparing" not in view, waits
+
+        fresh(not_ready=10 ** 9, clock=worker.clock); del waits[:]
+        view = failed("not_ready")
+        assert sum(waits) == 120 and len(rotexai.projects) == 1 and rotexai.objects == [] and "preparing" not in view
+        assert kept()["project_id"] == rotexai.projects[0]["project_id"]
+        rotexai.mode.pop("not_ready")                       # the second press, a minute later
+        del rotexai.calls[:]
+        done()
+        assert "catalog_create_project" not in rotexai.calls and len(rotexai.projects) == 1
+
+        fresh(clock=worker.clock); done()                   # a project that was there: no second try
+        rotexai.mode["not_ready"] = 10 ** 9
+        rotexai.made_at = now[0]
+        del rotexai.calls[:], waits[:]
+        failed("failed")
+        assert waits == [] and rotexai.calls.count("catalog_get_object") == 1, rotexai.calls
+
+        fresh(full=True, clock=worker.clock); failed("plan_limit")
+        assert waits == [] and rotexai.calls.count("catalog_create_project") == 1
+        fresh(not_ready=0.1, clock=worker.clock); failed("declined", yes=("access",))
+        assert rotexai.calls.count("catalog_publish_app") == 1      # a no is not asked again
+        assert len(rotexai.answers) == 2
+
+        fresh(not_ready=10 ** 9, clock=worker.clock); del waits[:]
+        worker.pause = lambda seconds: worker.wake.wait(seconds)    # a real wait, which Stop ends
+        post("start", START)
+        q = until(lambda v: "question" in v)["question"]
+        post("answer", dict(id=q["id"], yes=True))          # the account
+        until(lambda v: v.get("preparing"))
+        began = time.time()
+        post("cancel"); worker.thread.join(10)
+        view = post("status")[1]
+        assert view["code"] == "cancelled" and "preparing" not in view and time.time() - began < 2, view
+    finally:
+        del worker.clock, worker.pause
+
 def main():
     global server, worker, HOST, GOOD
     make(DATA, "full")
@@ -534,7 +587,7 @@ def main():
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             for part in (first_and_second, refusals, signing_in, other_websites, hostile, who_reads, whose_project, what_was_seen,
-                         ending, unreadable, another_app, who_is_signed_in):
+                         ending, unreadable, another_app, who_is_signed_in, new_project):
                 part()
     finally:
         sys.stdout.write(out.getvalue())

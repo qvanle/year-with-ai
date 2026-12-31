@@ -175,7 +175,7 @@ class Pretend:
         self.mode = mode or {}
         self.projects, self.objects, self.codes, self.done, self.asked = [], [], {}, {}, {}
         self.calls, self.answers, self.revoked, self.issued, self.tokens = [], [], [], [], set()
-        self.current = None
+        self.current, self.made_at = None, None
         self.cover, self.registered, self.signed_out = None, 0, False
 
     def token(self, form):
@@ -200,6 +200,11 @@ class Pretend:
 
     def tool(self, name, args, ask):
         mode = self.mode
+        # A project made a moment ago refuses its own owner for `not_ready` seconds of the test's clock.
+        wait = mode.get("not_ready")
+        if wait and self.made_at is not None and name not in ("catalog_list_projects", "catalog_create_project", "catalog_use_project") \
+                and mode["clock"]() - self.made_at < wait:
+            raise Refuse("FORBIDDEN", "You have no access to this project")
         if name == "catalog_list_projects":
             return [dict({k: v for k, v in p.items() if k not in ("others", "kind", "invites")}, current=False) for p in self.projects + mode.get("theirs", [])]
         if name == "catalog_create_project":
@@ -207,6 +212,7 @@ class Pretend:
                 raise Refuse("PLAN_LIMIT", "Your plan has 3 projects")
             made = dict(project_id=f"p{next(self.number)}", name=args["name"], coding_agents_may_write=True)
             self.projects.append(made); self.current = made["project_id"]
+            self.made_at = mode["clock"]() if "clock" in mode else None
             return dict(project=dict(id=made["project_id"], name=args["name"]), current=True)
         if name == "catalog_use_project":
             self.current = args["project_id"]

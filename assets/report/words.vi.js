@@ -393,7 +393,7 @@ export const SHARE = {
     go: 'Đăng lên RotexAI', update: 'Cập nhật trang',
     heading: 'Đang đăng', steps: { signin: 'Đăng nhập', place: 'Tạo chỗ cho trang', sending: 'Gửi trang lên', building: 'Dựng trang', ready: 'Xong' },
     signin: 'Đăng nhập ở thẻ RotexAI vừa mở. Bạn có thể lập tài khoản miễn phí ở đó.', signinOpen: 'Mở trang đăng nhập',
-    away: 'Bạn đóng khung này cũng được. Việc đăng vẫn chạy, bấm Chia sẻ để xem tới đâu.', stop: 'Dừng lại', stopping: 'Đang dừng\u2026', asking: 'RotexAI hỏi bạn một câu.',
+    away: 'Bạn đóng khung này cũng được. Việc đăng vẫn chạy, bấm Chia sẻ để xem tới đâu.', stop: 'Dừng lại', stopping: 'Đang dừng\u2026', asking: 'RotexAI hỏi bạn một câu.', preparing: 'RotexAI đang chuẩn bị chỗ cho trang của bạn. Có thể mất một hai phút.',
     asks: {
       access: 'Trước lần đăng đầu tiên, RotexAI nhờ bạn xác nhận ai được làm gì ở đó. Chọn Có không đổi quyền của ai.',
       publish: 'RotexAI hỏi bạn trước khi đưa bất cứ gì lên.',
@@ -434,6 +434,7 @@ export const SHARE = {
       no_cover: 'Chưa vẽ được hình bìa. Hãy quay lại và chuẩn bị lại.',
       changed: 'Trang đã được chuẩn bị lại ở nơi khác. Hãy xem lại bản xem trước một lần nữa.',
       unreadable: 'RotexAI hỏi một câu trang này không hiện được đầy đủ, nên đã trả lời Không. Câu đó chưa đăng gì cả.',
+      not_ready: 'Dự án đã được tạo trên RotexAI nhưng chưa sẵn sàng. Chờ một phút rồi đăng lại, việc đăng sẽ làm tiếp với đúng dự án đó.',
       cancelled: 'Bạn đã dừng. Nếu bạn đã đồng ý trước đó thì RotexAI có thể vẫn làm xong.',
       failed: 'Có gì đó trục trặc. Hãy thử lại.',
     },
