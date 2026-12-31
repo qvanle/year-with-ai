@@ -262,7 +262,7 @@ function draw(fade) {
   points.push({ x: road.end[0], y: road.end[1] }); path.remove()
   const wide = W < 700 ? 15 : 30, line = (color, width, more = '') => `<path d="${road.d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`
   const under = country(C, road, points, night)
-  const clearings = now.parts.map((p, i) => !p.round ? mist(p.tight, i, W < 700) : p.round.map((q, k) => k ? mist(q, i + k, true)
+  const clearings = now.parts.map((p, i) => !p.round ? mist(p.tight, i, W < 700 || p.tight.b - p.tight.t < 60) : p.round.map((q, k) => k ? mist(q, i + k, true)
     : soft(`<ellipse cx="${f((q.l + q.r) / 2)}" cy="${f((q.t + q.b) / 2)}" rx="${f((q.r - q.l) * (W < 700 ? .58 : .62))}" ry="${f((q.b - q.t) * .55)}"`, W < 700)).join('')).join('')
   svg.insertAdjacentHTML('beforeend', `<radialGradient id="land-glow"><stop offset="0" stop-color="${C.light}" stop-opacity=".8"/><stop offset=".5" stop-color="${C.light}" stop-opacity=".22"/><stop offset="1" stop-color="${C.light}" stop-opacity="0"/></radialGradient>` +
     under + `<g class="clearing">${clearings}</g>`)
