@@ -25,7 +25,8 @@ def pack(folder):
     return out.getvalue()
 
 def make_server(year, port):
-    files = {"/data.json": f"{DATA}/{year}/journey.json", "/story.json": f"{DATA}/{year}/story.json"}
+    files = {"/data.json": f"{DATA}/{year}/journey.json"}
+    files.update({f"/{n}": f"{DATA}/{year}/{n}" for n in ("story.json", "story.en.json", "story.vi.json")})
     if not os.path.exists(files["/data.json"]):
         sys.exit(f"{files['/data.json']} is missing. Run journey.py first.")
     hosts, token = set(), secrets.token_urlsafe(32)

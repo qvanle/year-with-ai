@@ -46,6 +46,7 @@ SECRETS = [
     (re.compile(r"\b(sk|ghp|gho|github_pat|glpat|xox[abp])[-_][\w\-]{8,}"), "<R>"),
     (KEY_VALUE, r"\1<R>"),
     (re.compile(r"(?i)\b((?:password|passwd|passcode)\s+is\s+)[\"']?(?=[^\s\"',;]*\d)[^\s\"',;]{6,}"), r"\1<R>"),
+    (re.compile(r"(?i)\b((?:mật\s*khẩu|mat\s*khau)(?:\s+(?:là|la))?\s*[=:]?\s*)[\"']?(?=[^\s\"',;]*\d)[^\s\"',;]{6,}"), r"\1<R>"),
     (re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"), "<R>"),
     (re.compile(r"\b(AIza[\w\-]{20,}|npm_[A-Za-z0-9]{20,})"), "<R>"),
     (re.compile(r"(?i)(://[^/\s:@]+:)[^@\s]+@"), r"\1<R>@"),

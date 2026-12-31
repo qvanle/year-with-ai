@@ -1,7 +1,9 @@
 """Build YYYY/share/, the folder others will see. Everything is written from a list of allowed parts, field by
 field; nothing is copied from the private files and then cleaned. Usage: python3 share.py --year 2027 --ask ask.json
-ask.json: {"stumbles": true|false, "leave_out": [ids], "title": "...", "facts": [3 of FACTS]}"""
-import argparse, collections, datetime as dt, glob, json, math, os, re, shutil, subprocess, sys, tempfile, threading, unicodedata
+ask.json: {"stumbles": true|false, "leave_out": [ids], "title": "...", "facts": [3 of FACTS]}
+       python3 -I share.py --check --year 2027    says what must change in the story; writes nothing
+The story is story.json, in its `lang` ("en" or "vi"); story.<other>.json beside it gives the second language."""
+import argparse, collections, copy, datetime as dt, glob, json, math, os, re, shutil, subprocess, sys, tempfile, threading, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CONFIG, DATA, KEY_VALUE, SECRETS, archive, read_rows
 
@@ -174,8 +176,10 @@ PARTS = dict(turns=(("title", "text"), 10), months=(("text",), 12), glimmers=(("
              stumbles=(("title", "text", "lesson"), 8), lessons=(("text",), 8), goals=(("title", "from", "to"), 6))
 CHARTED = ("glimmers", "stumbles", "lessons", "goals")
 LIMITS = dict(headline=200, title=80, text=300, lesson=200, unit=40, questions=200, carry=200, findings=300,
-              conclusion=300, explain=120, summary=220, story=700, **{"from": 60, "to": 60})
-MOST_WORDS = dict(explain=12, story=90)
+              conclusion=300, explain=120, **{"from": 60, "to": 60})
+MOST_WORDS = dict(explain=12)
+LANGS = ("en", "vi")
+SYLLABLES = 1.7                                            # Vietnamese takes more spaced syllables than English words
 CHARACTER = ("strengths", "weaknesses", "advice")         # three of each
 
 def story_need(ok, item):
@@ -209,7 +213,8 @@ def real_date(v, years):
 def allowed_story(s, year):
     """The story with only the allowed fields, each of the right type."""
     story_need(isinstance(s, dict), "the top")
-    out = {"headline": word(s.get("headline", ""), "headline"), "conclusion": {}, "findings": {}, "private_warning": None}
+    lang = s.get("lang", "en"); story_need(lang in LANGS, "lang")
+    out = {"lang": lang, "headline": word(s.get("headline", ""), "headline"), "conclusion": {}, "findings": {}, "private_warning": None}
     for part in ("conclusion", "findings"):
         v = s.get(part) or {}; story_need(isinstance(v, dict), part)
         for k in (("good", "gap", "next") if part == "conclusion" else ("glimmers", "stumbles", "wisdom")):
@@ -263,7 +268,7 @@ def allowed_story(s, year):
 
 def allowed_character(c, seen):
     story_need(isinstance(c, dict), "character")
-    out = {k: word(c[k], f"character {k}") for k in ("summary", "story") if k in c}
+    out = {}                                                # an old `summary` or `story` is never copied
     for name in CHARACTER:
         v = c.get(name) or []; story_need(isinstance(v, list) and len(v) <= 3, f"character {name}")
         out[name] = []
@@ -322,12 +327,21 @@ COMMON = set("a an and are as ask asked at be but by chat chats did do does each
              "message messages more my no not of on one or out request requests same so than that the their then this to "
              "traveller up was were what when which who why with you your".split())
 
+# Vietnamese syllables too usual to tell one tale from another, as written.
+USUAL_VI = set(("và của là có không cho với trong một các những được người lữ hành khi đã sẽ đang thì mà này đó để từ ra vào lên "
+                "về ở như cũng rất hơn lại nhất nhiều ít mỗi còn đến sau trước theo trên dưới gì nào sao thế vì nên nếu hay hoặc "
+                "chỉ vẫn mới rồi phải cần muốn làm việc ngày tuần tháng năm lần cuộc trò chuyện tin nhắn yêu cầu bạn tôi họ nó "
+                "cái con điều phần số đầu cuối cùng hỏi trả lời xong chưa bị do bằng qua giờ").split())
+USUAL_VI_FOLDED = {"".join(c for c in unicodedata.normalize("NFKD", w.replace("đ", "d")) if not unicodedata.combining(c)) for w in USUAL_VI}
+
 def tokens(text):
     return re.findall(r"[^\W_]+", fold(text))
 
-def runs(text):
+def runs(text, lang="en"):
+    """Runs of words that two sentences about the same thing would share. Vietnamese needs a longer run."""
     t = tokens(text)
-    return {r for r in zip(t, t[1:], t[2:]) if sum(w not in COMMON and not w.isdigit() for w in r) >= 2}
+    size, needed, usual = (4, 3, COMMON | USUAL_VI_FOLDED) if lang == "vi" else (3, 2, COMMON)
+    return {r for r in zip(*(t[i:] for i in range(size))) if sum(w not in usual and not w.isdigit() for w in r) >= needed}
 
 def texts(x):
     """Every string of a part of the story, except ids, dates and the kind of a chart."""
@@ -346,8 +360,11 @@ USUAL = COMMON | set("about after again also before been chat day days done firs
                      "over part parts request some still thing things time traveller week weeks work year years".split())
 MOST_ASKED, RARE_UNDER = 8, 3
 
-def said(text):
-    """The words of a sentence that can tell what it is about."""
+def said(text, lang="en"):
+    """The words of a sentence that can tell what it is about. Vietnamese keeps its accents, which tell words apart."""
+    if lang == "vi":
+        return {w for w in re.findall(r"[^\W_]+", unicodedata.normalize("NFC", text).casefold())
+                if len(w) >= 2 and w not in USUAL_VI and not w.isdigit()}
     return {w.rstrip("s") for w in tokens(text) if len(w) >= 3 and w not in USUAL and w.rstrip("s") not in USUAL and not w.isdigit()}
 
 def numbers(x):
@@ -381,24 +398,29 @@ def parts(story, title):
         else:
             yield f"character {k}", v
 
+def sentences(x):
+    return " ".join(s if s[-1:] in ".?!" else s + "." for s in texts(x) if s)
+
 def tells(story, title, falls):
-    """The parts that may still tell a hidden stumble, the most alike first: they share a number with one, or two rare words."""
+    """(how alike, entry) for the parts that may still tell a hidden stumble: they share a number with one, or two rare words.
+    A Vietnamese word is often two syllables, so there it takes three rare syllables."""
+    lang = story["lang"]; two_words = 3 if lang == "vi" else 2
     theirs = set().union(set(), *(numbers(x) for x in falls))
-    words = set().union(set(), *(said(s) for x in falls for s in texts(x)))
-    every = [(name, x, set().union(set(), *map(said, texts(x)))) for name, x in parts(story, title) if x]
+    words = set().union(set(), *(said(s, lang) for x in falls for s in texts(x)))
+    every = [(name, x, set().union(set(), *(said(s, lang) for s in texts(x)))) for name, x in parts(story, title) if x]
     stand = collections.Counter(w for _, _, mine in every for w in mine)
     found = []
     for name, x, mine in every:
         same = sorted(numbers(x) & theirs, key=float)
         rare = sorted(w for w in mine & words if stand[w] - 1 < RARE_UNDER)
-        if same or len(rare) >= 2:
-            text = " ".join(s if s[-1:] in ".?!" else s + "." for s in texts(x) if s)
-            found.append((-(len(same) + len(rare)), -len(rare), len(found), dict(item=name, text=text, why=same + rare)))
-    return [f[-1] for f in sorted(found, key=lambda f: f[:3])]
+        if same or len(rare) >= two_words:
+            found.append(((-(len(same) + len(rare)), -len(rare), len(found)), dict(item=name, text=sentences(x), why=same + rare)))
+    return found
 
-def choose(story, show, leave_out, warning="", title=""):
-    """Takes out what the person does not want to show, what came from it, and what repeats it.
-    Returns what was dropped and why, and the lessons and goals for the person to compare."""
+def choose(story, show, leave_out, warning="", title="", also=frozenset()):
+    """Takes out what the person does not want to show, what came from it, and what repeats it. `also` names the parts
+    the other language takes out. Returns what was dropped and why, the parts to compare, and those to read again."""
+    lang = story["lang"]
     character = story.get("character", {})
     known = {x["id"] for name in PARTS for x in story[name] if "id" in x}
     known |= {x["id"] for name in CHARACTER for x in character.get(name, [])}
@@ -415,7 +437,7 @@ def choose(story, show, leave_out, warning="", title=""):
                 dropped.append(dict(item=f"{name} {x['id']}", why="stumbles are off" if off else "you left it out"))
                 hidden += texts(x)
                 if name == "stumbles":
-                    falls[x["id"]] = set().union(*map(runs, texts(x)))
+                    falls[x["id"]] = set().union(*(runs(s, lang) for s in texts(x)))
             else:
                 keep.append(x)
         story[name] = keep
@@ -455,27 +477,30 @@ def choose(story, show, leave_out, warning="", title=""):
         if name == "weaknesses":
             weak = {x["id"]: x for x in keep}
 
-    secret = runs(warning)                                  # the private warning is never shared, in other fields too
+    secret = runs(warning, lang)                            # the private warning is never shared, in other fields too
 
     def warns(x):
-        return any((warning and holds(s, warning)) or runs(s) & secret for s in texts(x))
+        return any((warning and holds(s, warning)) or runs(s, lang) & secret for s in texts(x))
 
     def repeats(x, loose, either=True):
-        return warns(x) or any(holds(s, h, either) for s in texts(x) for h in hidden) or (loose and any(runs(s) & fallen for s in texts(x)))
+        return warns(x) or any(holds(s, h, either) for s in texts(x) for h in hidden) or (loose and any(runs(s, lang) & fallen for s in texts(x)))
 
     if repeats(title, True):
         raise Refused("Nothing was written. Change these words and try again.",
                       [dict(item="title", line=None, what="it repeats something you are not showing")])
-    if repeats(story["headline"], False):
+    if repeats(story["headline"], False) or "headline" in also:
         story["headline"] = ""; gone("headline")
 
     def keeps(item, x, loose):
         """A part with its own `about` says itself where it came from; the others get the strict rule."""
         own = isinstance(x, dict) and "about" in x
+        if item in also:
+            gone(item, "it came from something you are not showing")
+            return False
         if repeats(x, loose and not own, not (loose and own)):
             gone(item, "it came from something you are not showing")
             return False
-        like = [i for i, r in falls.items() if own and any(runs(s) & r for s in texts(x))]
+        like = [i for i, r in falls.items() if own and any(runs(s, lang) & r for s in texts(x))]
         if like:
             similar.append(dict(item=item, like=", ".join(f"stumbles {i}" for i in like)))
         return True
@@ -491,9 +516,6 @@ def choose(story, show, leave_out, warning="", title=""):
     for name in ("questions", "carry"):
         story[name] = [x for i, x in enumerate(story[name], 1) if keeps(f"{name} {i}", x, False)]
     if character:
-        for k in ("summary", "story"):
-            if k in character and not keeps(f"character {k}", character[k], False):
-                del character[k]
         character["strengths"] = [x for x in character["strengths"] if keeps(f"strengths {x['id']}", x, False)]
         character["weaknesses"] = [x for x in character["weaknesses"] if keeps(f"weaknesses {x['id']}", x, True)]
         weak = {x["id"]: x for x in character["weaknesses"]}
@@ -534,10 +556,11 @@ KNOWN = re.compile(r"(?i)(?<![\w./-])((node|next|nuxt|vue|react|express|three|d3
                    r"(asp|ado|vb)\.net|\.net|\.env|readme\.md)(?![\w/-]|\.\w)")
 PHONE = re.compile(r"\+?\(?\d(?:[\s().-]{0,2}\d){7,}")
 # Numbers that are not phones: round ones, and large counts of things.
-BIG = re.compile(r"(?<![\d+])[1-9]\d{0,2}(?:(?:[ ,]000){2,}|0{6,})(?![\d ]*\d)|"
-                 r"(?<![\d+])[1-9]\d{0,2}(?:[ ,]\d{3}){2,}(?=\s+(?:rows|lines|steps|records|messages|requests|users|files|tokens|times|items|bytes|events|words|visits)\b)")
+BIG = re.compile(r"(?<![\d+])[1-9]\d{0,2}(?:(?:[ ,.]000){2,}|0{6,})(?![\d ]*\d)|"
+                 r"(?<![\d+])[1-9]\d{0,2}(?:[ ,.]\d{3}){2,}(?=\s+(?:rows|lines|steps|records|messages|requests|users|files|tokens|times|items|bytes|events|words|visits|"
+                 r"dòng|bước|bản ghi|tin nhắn|yêu cầu|người|tệp|lượt|lần|từ|đồng)\b)")
 YEARS = re.compile(r"(?<![\d+])(?:19|20)\d\d(?:\s*[-\u2013\u2014]\s*|\s+)(?:19|20)\d\d(?!\d)")
-DATE = re.compile(r"(?<![\d/-])(?:(\d{4})-(\d\d)-(\d\d)|(\d\d?)/(\d\d?)/((?:19|20)\d\d))(?![\d/-])")
+DATE = re.compile(r"(?<![\d/-])(?:(\d{4})-(\d\d)-(\d\d)|(\d\d?)([/.-])(\d\d?)\5((?:19|20)\d\d))(?![\d/-])")
 # A key cut into pieces by spaces: looked for only where a word starts with what a key starts with.
 PREFIX = re.compile(r"(?<![A-Za-z0-9])(sk|ghp|gho|github_pat|glpat|xox[abp]|npm|AKIA|ASIA|AIza|eyJ)")
 PIECES = re.compile(r"(sk|ghp|gho|github_pat|glpat|xox[abp]|npm)[-_](?=[\w-]{0,30}\d)[\w-]{8,}|(AKIA|ASIA)(?=[A-Z0-9]{0,15}\d)[A-Z0-9]{16}|"
@@ -546,7 +569,7 @@ BASE64 = re.compile(r"(?<![\w+/])(?:[A-Za-z0-9+/]{12,}={1,2}|(?=[A-Za-z0-9+/]*\d
 
 def date_gone(m):
     """A real date is not a phone number or a path; anything else that looks like one stays."""
-    y, mo, d, a, b, year = m.groups()
+    y, mo, d, a, _, b, year = m.groups()
     for trial in ([(y, mo, d)] if y else [(year, b, a), (year, a, b)]):
         try:
             dt.date(*map(int, trial)); return " date "
@@ -612,9 +635,34 @@ EVERYDAY = COMMON | set((
     "review road sales sample school script scripts search server service shop site staging stats store story student studio support system "
     "task tasks team template templates test tests time today tool tools track tracker user users utils video web webshop week work worker "
     "workspace year").split())
+# The same in Vietnamese, without accents, syllables joined: a project so named is only pointed out.
+EVERYDAY |= set((
+    "banhang hang khachhang nhahang quanan quanly quan lich lichhen lichsu donhang sanpham thanhtoan giaohang cuahang kho khohang "
+    "nhanvien khach trangchu trang web website ungdung dulieu baocao congviec duan hethong dichvu taikhoan dangnhap dangky thongbao "
+    "tinnhan hoidap hoctap khoahoc truonghoc sach thuvien tintuc baiviet hinhanh video nhac game timkiem caidat hotro lienhe "
+    "gioithieu congty doanhnghiep thuchi ketoan hoadon kiemtra thunghiem kehoach muctieu ghichu nhatky chiphi doanhthu nhadat "
+    "xemay oto dulich khachsan phong datphong datban datmon thucdon monan suckhoe phongkham benhvien thuoc nhathuoc "
+    "hang lich quan phong khach trang thong dich cong hinh sinh hoat chinh thanh toan truong khoan phieu thiet thuc tiep giao").split())
+# Everyday words written with accents: they are not someone's name, however they look without them.
+ACCENTED = set(("đang đúng dùng đừng đứng đông đồng động đơn đặt đạt để đến đều điểm định được đường đủ đổi đọc đợi bản bạn bán "
+                "bàn bằng cũng công cùng cứ chữ chưa chỉ cho còn dài dần dịch dụng dữ hàng hạn hãy hơn họ hỏi học hết kết khác "
+                "khi làm lại lần lên lỗi lời luôn mà mãi mẫu mỗi mới một muốn nào này nên nếu người nhà nhưng như nhiều phải "
+                "phần quả quản rất rõ sẽ sau sửa tên thì thấy thêm theo thử tìm toàn trả trên trước từ từng vẫn vào về việc vì "
+                "với vừa xem xong yêu minh mình lâu nhanh chậm sáng tối ngày tuần tháng năm giờ lịch lý thành thanh tình tính").split())
+
+def unnamed(text, name):
+    """The text without everyday Vietnamese words, unless the name itself is written so."""
+    own = set(re.findall(r"[^\W_]+", unicodedata.normalize("NFC", name).casefold()))
+    return re.sub(r"[^\W_]+", lambda m: " . " if m[0].casefold() in ACCENTED - own else m[0], unicodedata.normalize("NFC", text))
+
+def found_in(rx, name, text):
+    """A name of one syllable is not the same as an accented Vietnamese word that only looks like it."""
+    if len(tokens(name)) == 1:
+        text = unnamed(text, name)
+    return bool(rx.search(fold(text)) or rx.search(split_camel(text)))
 
 def name_patterns():
-    """(patterns that refuse, [(name, pattern)] that only point out, names too short to look for)."""
+    """([(name, pattern)] that refuse, the same that only point out, names too short to look for)."""
     hit, look, short = [], [], []
     for n in names():
         letters = "".join(tokens(n))
@@ -622,18 +670,13 @@ def name_patterns():
             if letters:
                 short.append(n)
             continue
-        if letters in EVERYDAY:
-            look.append((n, spelled(n)))
-        else:
-            hit.append(spelled(n))
+        (look if letters in EVERYDAY else hit).append((n, spelled(n)))
         parts = re.findall(r"[^\W_]+", split_camel(n))
-        for part in parts if len(parts) > 1 else []:
+        written = re.findall(r"[^\W_]+", unicodedata.normalize("NFC", n).casefold())
+        for i, part in enumerate(parts if len(parts) > 1 else []):
             if len(part) >= 4 and not part.isdigit() and part != "rotexai":
                 rx = re.compile(r"(?<![^\W_])" + re.escape(part) + r"s?(?![^\W_])")
-                if part in EVERYDAY:
-                    look.append((part, rx))
-                else:
-                    hit.append(rx)
+                (look if part in EVERYDAY else hit).append((written[i] if len(written) == len(parts) else part, rx))
     return hit, look, short
 
 def faults(text, limit, projects, own):
@@ -651,10 +694,9 @@ def faults(text, limit, projects, own):
     out += [what for what, rx in PATTERNS if rx.search(clear)]
     if PHONE.search(BIG.sub(" many ", YEARS.sub(" years ", clear))):
         out.append("a phone or other long number")
-    forms = (fold(text), split_camel(text))
-    if any(rx.search(f) for rx in projects for f in forms):
+    if any(found_in(rx, n, text) for n, rx in projects):
         out.append("a project name")
-    if any(rx.search(f) for rx in own for f in forms):
+    if any(found_in(rx, n, text) for n, rx in own):
         out.append("your own name")
     return out
 
@@ -667,30 +709,105 @@ def every_word(x, item=()):
             yield from every_word(v, item + ((v.get("id") or v.get("month")) if isinstance(v, dict) else str(i),))
     elif isinstance(x, dict):
         for k, v in x.items():
-            if k not in ("kind", "month", "date", "week"):
+            if k not in ("kind", "month", "date", "week", "lang"):
                 yield from every_word(v, item + (k,))
 
 def check(words, raw):
-    """`raw` is the text of story.json, to say which line to change."""
+    """`raw` is the text of the story file of these words, to say which line to change. Returns (hits, names to look at)."""
     projects, look, short = name_patterns()
-    own = [spelled(n) for n in own_names()]
+    own = [(n, spelled(n)) for n in own_names()]
     lines, hits = raw.splitlines(), []
     for path, text in every_word(words):
         limit = 20 if path[-1] == "id" else LIMITS.get(path[-1]) or LIMITS.get(path[0]) or 300
         found = faults(text, limit, projects, own)
-        if len(text.split()) > MOST_WORDS.get(path[-1], len(text)):
+        most = MOST_WORDS.get(path[-1], len(text))
+        if len(text.split()) > (most * SYLLABLES if words["lang"] == "vi" else most):
             found.append("words that are too long")
-        short += [n for n, rx in look if n not in short and (rx.search(fold(text)) or rx.search(split_camel(text)))]
+        short += [n for n, rx in look if n not in short and found_in(rx, n, text)]
         if not found:
             continue
         forms = [json.dumps(text, ensure_ascii=a) for a in (False, True)]
         line = None if path[0] == "title" else next((i for i, l in enumerate(lines, 1) if any(f in l for f in forms)), None)
         # An id can itself be the problem, so it is not repeated back.
         item = " ".join("?" if faults(p, 300, projects, own) else p for p in path)
-        hits += [dict(item=item, line=line, what=what) for what in found]
-    if hits:
-        raise Refused("Nothing was written. Change these words and try again.", hits)
-    return short
+        where = {} if path[0] == "title" else {"lang": words["lang"]}         # the cover title is one for both
+        hits += [dict(item=item, line=line, what=what, **where) for what in found]
+    return hits, short
+
+# ---- one story in two languages ----
+
+def story_files(year_folder, year):
+    """[(file name, private story, allowed story, text)], the main language first."""
+    out = []
+    def read(name):
+        path = os.path.join(year_folder, name)
+        private = load(path, True)
+        try:
+            story = allowed_story(private, year)
+        except Refused as e:
+            raise Refused(str(e).replace("story.json is", f"{name} is"))
+        with open(path, encoding="utf-8") as f:
+            out.append((name, private, story, f.read()))
+        return story
+    lang = read("story.json")["lang"]
+    other = LANGS[1 - LANGS.index(lang)]; name = f"story.{other}.json"
+    if os.path.lexists(os.path.join(year_folder, name)):
+        read(name)
+        if out[1][2]["lang"] != other:
+            raise Refused(f'{name} must say "lang": "{other}".')
+        differ = differences(out[0][2], out[1][2])
+        if differ:
+            raise Refused(f"story.json and {name} do not match in: {', '.join(differ)}. Give both the same ids, dates, charts and links.")
+    return out
+
+def bones(story):
+    """What two languages must share: which parts there are, their ids, dates, charts and links."""
+    def one(x):
+        if not isinstance(x, dict):
+            return None
+        same = {k: x[k] for k in ("id", "month", "date", "week", "for") if k in x}
+        if "about" in x:
+            same["about"] = sorted(x["about"])
+        if "chart" in x:
+            same["chart"] = {k: v for k, v in x["chart"].items() if k != "unit"}
+        return same
+    out = {f"{top} {k}": one(x) for top in ("conclusion", "findings") for k, x in story[top].items()}
+    for name in PARTS:
+        out[name] = [one(x) for x in story[name]]
+    for name in CHARACTER:
+        out[name] = [one(x) for x in story.get("character", {}).get(name, [])]
+    out["headline"], out["questions"], out["carry"] = bool(story["headline"]), len(story["questions"]), len(story["carry"])
+    return out
+
+def differences(a, b):
+    a, b = bones(a), bones(b)
+    return sorted(k for k in set(a) | set(b) if a.get(k, "missing") != b.get(k, "missing"))
+
+def chosen(files, show, leave_out, title):
+    """choose() on each language: what one takes out, the other takes out too. Returns the stories and one answer."""
+    warnings = [w if isinstance(w, str) else "" for w in (p.get("private_warning") for _, p, _, _ in files)]
+    def run(also):
+        return [(s, choose(s, show, leave_out, w, title, also)) for s, w in zip((copy.deepcopy(f[2]) for f in files), warnings)]
+    also = frozenset(d["item"] for _, (dropped, _, _) in run(frozenset()) for d in dropped)
+    done = run(also)
+    dropped, similar, ask = {}, {}, {}
+    main = done[0][0]
+    whole = {name: x for name, x in parts(main, title)}      # the sentence is shown in the main language
+    for story, (gone, like, found) in done:
+        for d in gone:
+            dropped.setdefault(d["item"], d)
+        for d in like:
+            similar.setdefault(d["item"], d)
+        for score, entry in found:
+            name = entry["item"]
+            if name in ask:
+                ask[name][0] = min(ask[name][0], score)
+                continue
+            if story is not main:
+                entry = dict(entry, text=sentences(whole.get(name, "")) or entry["text"], lang=story["lang"])
+            ask[name] = [score, entry]
+    ordered = [entry for _, entry in sorted(ask.values(), key=lambda x: x[0])]
+    return [s for s, _ in done], list(dropped.values()), list(similar.values()), ordered
 
 # ---- the folder ----
 
@@ -741,14 +858,15 @@ def page_files():
                 todo.append(to)
     return [(p, os.path.relpath(p, site)) for p in found]
 
-def write(year_folder, facts, story):
+def write(year_folder, facts, stories):
+    """`stories` is [(file name, story)]."""
     target = os.path.join(year_folder, "share")
     new = tempfile.mkdtemp(prefix=".share-new-", dir=year_folder); old = None
     try:
         for src, name in page_files():
             dst = os.path.join(new, "public", name)
             os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst)
-        for name, value in (("data.json", facts), ("story.json", story)):
+        for name, value in [("data.json", facts)] + stories:
             put(os.path.join(new, "public", name), json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
         put(os.path.join(new, "src", "index.js"), WORKER)
         files = [os.path.join(d, f) for d, _, fs in os.walk(new) for f in fs]
@@ -789,16 +907,16 @@ def prepare(year, ask):
         raise Refused("Pick three different numbers for the cover: " + ", ".join(FACTS))
 
     facts = shared_facts(load(os.path.join(folder, "journey.json"), True))
-    path = os.path.join(folder, "story.json")
-    private = load(path, True)
-    story = allowed_story(private, facts["year"])
-    with open(path, encoding="utf-8") as f:
-        raw = f.read()
-    warning = private.get("private_warning")
-    dropped, similar, again = choose(story, ask["stumbles"], set(leave_out), warning if isinstance(warning, str) else "", title)
-    if warning:
+    files = story_files(folder, facts["year"])
+    stories, dropped, similar, again = chosen(files, ask["stumbles"], set(leave_out), title)
+    if any(private.get("private_warning") for _, private, _, _ in files):
         dropped.append(dict(item="private warning", why="it is never shared"))
-    short = check(dict(story, title=title), raw)
+    hits, short = [], []
+    for i, ((_, _, _, raw), story) in enumerate(zip(files, stories)):
+        found, names_ = check(dict(story, title=title) if not i else story, raw)
+        hits += found; short += [n for n in names_ if n not in short]
+    if hits:
+        raise Refused("Nothing was written. Change these words and try again.", hits)
 
     def value(k):
         if k in ("features", "commits"):
@@ -806,16 +924,126 @@ def prepare(year, ask):
         return facts["road"][k]["days"] if k.startswith("longest") else facts["road"][k] if k == "days_on" else facts[k]
     facts["stumbles_shown"] = ask["stumbles"]
     facts["cover"] = dict(title=title, facts=[dict(key=k, value=value(k)) for k in picked])
-    target = write(folder, facts, story)
-    return dict(ok=True, folder=target, see=dict(data=facts, story=story), left_out=dropped, similar=similar, ask=again[:MOST_ASKED], more=max(0, len(again) - MOST_ASKED), hits=[], look=short)
+    facts["langs"] = [s["lang"] for s in stories]
+    target = write(folder, facts, [(f[0], s) for f, s in zip(files, stories)])
+    see = dict(data=facts, story=stories[0], **({"other": stories[1]} if len(stories) > 1 else {}))
+    return dict(ok=True, folder=target, see=see, left_out=dropped, similar=similar, ask=again[:MOST_ASKED], more=max(0, len(again) - MOST_ASKED), hits=[], look=short)
+
+# ---- the check for the person's AI ----
+
+MONTH_WORDS = re.compile(r"(?i)\b(tháng|ngày|quý|thứ|month|day)\s+\d+|\bQ[1-4]\b|\b(January|February|March|April|May|June|July|August|September|"
+                         r"October|November|December)\s+\d+")
+
+def journey_numbers(j):
+    """Every number journey.json holds, also rounded, the days of rest and the year's sums of the months."""
+    found = set()
+    def walk(x):
+        if type(x) in (int, float):
+            found.update({float(x), float(round(x))})
+        elif isinstance(x, str):
+            found.update(float(n) for n in re.findall(r"\d+", x) if len(n) == 4)
+        elif isinstance(x, (list, dict)):
+            for v in (x.values() if isinstance(x, dict) else x):
+                walk(v)
+    walk(j)
+    road = j.get("road", {})
+    walk([road.get("days_total", 0) - road.get("days_on", 0), len(j.get("months", []))])
+    for k in ("messages", "commits", "features", "tests", "code", "removed", "active_days"):
+        walk(sum(m.get(k, 0) for m in j.get("months", [])))
+    return found
+
+def unknown_numbers(story, known):
+    """(part, number) for facts in the story that journey.json does not hold. A goal is a wish, not a fact."""
+    for name, x in parts(story, ""):
+        if name.startswith("goals ") or name == "conclusion next" or not x:
+            continue
+        words = [MONTH_WORDS.sub(" ", DATE.sub(" ", s)) for s in texts(x)]
+        found = {n for s in words for n in re.findall(r"\d+(?:[.,]\d+)*", s)}
+        if isinstance(x, dict):
+            found |= {f"{v:g}" for k, v in x.get("chart", {}).items() if k in ("value", "from", "to")}
+        for n in sorted(found):
+            thousands = re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", n)
+            value = float(re.sub(r"[.,]", "", n) if thousands else n.replace(",", ".")) if thousands or n.count(".") + n.count(",") < 2 else None
+            if value is not None and value >= 3 and value != 100 and value not in known:
+                yield name, n
+
+COUNTS = dict(turns=(3, 7), glimmers=(3, 5), stumbles=(2, 6), lessons=(3, 5), goals=(2, 4), questions=(3, 3), carry=(2, 2))
+NEEDS = dict(turns=("title", "text"), months=("text",), glimmers=("title", "text"), stumbles=("title", "text", "lesson"),
+             lessons=("text",), goals=("title", "from", "to"), strengths=("title", "text", "chart"),
+             weaknesses=("title", "text", "chart"), advice=("title", "text"))
+
+def gaps(story, journey):
+    """What is missing or longer than references/story.md allows. A short history may hold fewer items."""
+    vi = story["lang"] == "vi"
+    short = len(journey.get("months", [])) < 3
+    def longer(text, most):
+        return len(text.split()) > (most * SYLLABLES if vi else most)
+    if not story["headline"]:
+        yield "headline is missing"
+    elif longer(story["headline"], 10):
+        yield "headline is too long: at most 10 words"
+    for k in ("good", "gap", "next"):
+        x = story["conclusion"].get(k)
+        lack = [f for f in ("title", "text", "chart") if not (isinstance(x, dict) and x.get(f))]
+        if lack:
+            yield f"conclusion {k} is missing: {', '.join(lack)}"
+        if isinstance(x, dict) and longer(x.get("title", ""), 3):
+            yield f"conclusion {k} title is too long: at most 3 words"
+    character = story.get("character", {})
+    every = dict({n: story[n] for n in list(PARTS) + ["questions", "carry"]}, **{n: character.get(n, []) for n in CHARACTER})
+    for name, items in every.items():
+        low, high = COUNTS.get(name, (3, 3) if name in CHARACTER else (0, 12))
+        if len(items) > high or len(items) < (min(low, 1) if short else low):
+            yield f"{name}: {len(items)} given, {low} to {high} wanted" if low != high else f"{name}: {len(items)} given, {high} wanted"
+        for i, x in enumerate(items, 1):
+            if name not in NEEDS:
+                if not x.strip():
+                    yield f"{name} {i} is empty"
+                continue
+            label = f"{name} {x.get('id') or x.get('month')}"
+            lack = [f for f in NEEDS[name] if not x.get(f)]
+            if lack:
+                yield f"{label} is missing: {', '.join(lack)}"
+            if name in CHARACTER and longer(x.get("text", ""), 12):
+                yield f"{label} text is too long: at most 12 words"
+    written = {m["month"] for m in story["months"]}
+    for m in journey.get("months", []):
+        if m["month"] not in written:
+            yield f"months {m['month']} is missing"
+    for x in character.get("weaknesses", []):
+        if not any(a["for"] == x["id"] for a in character.get("advice", [])):
+            yield f"weaknesses {x['id']} has no advice"
+
+def review(year):
+    """What must change in the story before the page opens. Writes nothing."""
+    folder = os.path.join(DATA, str(int(year)))
+    journey = load(os.path.join(folder, "journey.json"), True)
+    try:
+        files = story_files(folder, int(year))
+    except Refused as e:
+        return [str(e)]
+    out, known = [], journey_numbers(journey)
+    for name, _, story, raw in files:
+        out += [f"{name}: {x}" for x in gaps(story, journey)]
+        out += [f"{name}: {part} has the number {n}, which journey.json does not hold" for part, n in unknown_numbers(story, known)]
+        out += [f"{name} line {h['line']}: {h['item']} holds {h['what']}" for h in check(story, raw)[0]]
+    return out
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True); ap.add_argument("--ask", required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True)
+    g = ap.add_mutually_exclusive_group(required=True); g.add_argument("--ask"); g.add_argument("--check", action="store_true")
     o = ap.parse_args()
+    if o.check:
+        try:
+            found = review(o.year)
+        except Refused as e:
+            found = [str(e)]
+        print("\n".join(found) if found else "The story is ready.")
+        sys.exit(1 if found else 0)
     try:
         out = share(o.year, load(o.ask))
     except Refused as e:
-        sys.exit("\n".join([str(e)] + [f"  {h['item']} (story.json line {h['line']}): {h['what']}" for h in e.hits]))
+        sys.exit("\n".join([str(e)] + [f"  {h['item']} ({h['lang'] if 'lang' in h else 'cover'}, line {h['line']}): {h['what']}" for h in e.hits]))
     print("Saved", out["folder"])
     for x in out["left_out"]:
         print("  left out:", x["item"], "-", x["why"])

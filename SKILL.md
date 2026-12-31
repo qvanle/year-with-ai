@@ -24,11 +24,7 @@ Give the person this first. It needs no judges and no waiting.
 5. **Make the facts:** `python3 -I scripts/journey.py --year YYYY`. It writes `YYYY/journey.json` and prints `to ask:`, the sides the history cannot answer (for example `lead`).
 6. **Ask the person** each side in `missing`, with its two ways from `assets/report/words.js` (`SIDES`, field `ask`). Examples: begin, "Before you start, do you plan the route or just start walking?" (M = Map, P = Path). Lead: "Do you guide the AI every few steps, or let it run far?" (C = Close, F = Free). Write the answers to `YYYY/answers.json` as `{"lead": "C"}`. Ask one question at a time, and save each answer as it comes. Rerun journey.py after you save.
 7. **Write the story:** `YYYY/story.json`, by `references/story.md`. Include `character` (strengths, weaknesses, advice; the legend of the type comes with the page) and the `about` links from stumbles to weaknesses. Read `journey.json` first. Every number must come from the files.
-8. **Check the story:** run this. It writes nothing and names the part that is wrong:
-   ```bash
-   python3 -I -c "import json,sys; sys.path.insert(0,'scripts'); import share; share.allowed_story(json.load(open(sys.argv[1],encoding='utf-8')), int(sys.argv[2])); print('story.json ok')" ~/.year-with-ai/YYYY/story.json YYYY
-   ```
-   If it fails, fix the named part and check again. This checks the types, lengths and links. It does not check that every part is there, so compare the parts with the shape in `references/story.md` yourself. Names of clients, projects and people are checked later, at Share.
+8. **Check the story:** `python3 -I scripts/share.py --check --year YYYY`. It writes nothing. It lists what is missing or too long, wrong links between ids, numbers that `journey.json` does not hold and names that must not be shown, for each language. Fix each line and check again until it says "The story is ready."
 9. **Open the page:** `python3 -I scripts/serve.py --year YYYY` (default port 9325; use `--port` if it is busy). It runs on this computer only and prints the address. Start it in the background and give the person the address. Stop it when they are done.
 
 Habits stay unlit in the quick journey, and there is no total score. Say so: "Some habits need the full reading."

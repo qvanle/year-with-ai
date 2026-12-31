@@ -1,5 +1,5 @@
 """Sharing (T-9 to T-12), on invented data. Usage: python3 test_share.py"""
-import collections, copy, glob, http.client, io, json, os, re, shutil, sys, tempfile, threading, zipfile
+import collections, copy, glob, http.client, io, json, os, re, shutil, subprocess, sys, tempfile, threading, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ["YEAR_WITH_AI_DATA"] = tempfile.mkdtemp()
@@ -265,23 +265,186 @@ def character():
         out = made(story, ask); c = json.loads(shared("story.json"))["character"]; shutil.rmtree(f"{Y}/share")
         return out, c, [[x["id"] for x in c[n]] for n in ("strengths", "weaknesses", "advice")]
     out, c, ids = got(ASK)
-    assert ids == [["g9"], ["w1", "w2"], ["a1", "a2"]] and c["advice"][0]["for"] == "w1" and c["story"] and '"about"' not in json.dumps(c)
+    assert ids == [["g9"], ["w1", "w2"], ["a1", "a2"]] and c["advice"][0]["for"] == "w1" and '"about"' not in json.dumps(c)
+    assert not {"summary", "story"} & set(c) and "drew a map" not in json.dumps(out["see"])      # the legend is ours now
     out, c, ids = got(dict(ASK, stumbles=False))
-    assert ids == [["g9"], [], []] and c["summary"] == who["summary"] and "unsaid" not in json.dumps(out["see"])
+    assert ids == [["g9"], [], []] and "unsaid" not in json.dumps(out["see"])
     assert {"weaknesses w1", "weaknesses w2", "advice a1", "advice a2"} <= {x["item"] for x in out["left_out"]}
     assert not any("g9" in x["item"] for x in out["ask"]), out["ask"]
-    copied = dict(who, summary="Checks were rushed at night.", story="Once more: the goal was often left unsaid. So it went.")
-    out, c, ids = got(dict(ASK, stumbles=False), dict(FALLS, character=copied))
-    assert "summary" not in c and "story" not in c
     assert got(dict(ASK, leave_out=["w2"]))[2] == [["g9"], ["w1"], ["a1"]]          # the advice goes with it
     assert got(dict(ASK, leave_out=["a1", "g9"]))[2] == [[], ["w1", "w2"], ["a2"]]
     assert got(dict(ASK, leave_out=["s2"]))[2] == [["g9"], ["w2"], ["a2"]]          # w1 is about s2
-    for bad, what in ((dict(who, story="word " * 91), "words that are too long"), (dict(who, summary="Ask Quillby."), "your own name"),
+    for bad, what in ((dict(who, strengths=[part("g9", "Key", "Ask Quillby.")]), "your own name"),
                       (dict(who, strengths=[part("g9", "Key", KEY)]), "a login key")):
         e = refused(dict(FALLS, character=bad)); assert what in [h["what"] for h in e.hits], e.hits
     for bad in (dict(who, advice=[part("a1", "x", "y", **{"for": "w9"})]), dict(who, strengths=who["strengths"] * 2),
                 dict(who, weaknesses=[part("s1", "x", "y")], advice=[]), dict(who, weaknesses=[part("w1", "x", "y", about=["s9"])], advice=[])):
         refused(dict(FALLS, character=bad))
+
+def project(names):
+    write_rows(f"{DATA}/archive/2026-01/events.jsonl.gz", [dict(project=p) for p in names])
+
+VI_FINE = [
+    "Người lữ hành đã đi 278 ngày trên đường.", "Mỗi yêu cầu đều có kết quả mong đợi.", "Đừng vội nói xong khi chưa xem.",
+    "Bạn hàng cũ vẫn hỏi về cách làm.", "Nhà hàng xóm cũng dùng máy.", "Lịch làm việc đã đều hơn.", "Quản lý thời gian tốt hơn trước.",
+    "Trang bán hàng đã chạy ổn.", "Đặt câu hỏi trước khi sửa lỗi.", "Đúng là kế hoạch giúp đi xa hơn.", "Người lữ hành đang học cách nghỉ.",
+    "Có 48 cuộc trò chuyện đòi bằng chứng.", "Trong 100 tin nhắn, 17 tin xin kiểm tra.", "Ngày 18/05/2026 là một ngày đẹp.",
+    "Ngày 18-05-2026 cổng đầu tiên mở.", "Năm 2025 - 2026 có nhiều thay đổi.", "Hơn 1.200.000 dòng đã được xem lại.",
+    "Có 12.345.678 bản ghi được kiểm tra.", "Làm việc từ 09:00 đến 17:00.", "Hỗ trợ suốt 24/7 trong tuần đó.",
+    "Đăng nhập và đăng ký đã xong.", "Đọc và/hoặc viết đều được.", "Trang web dùng Node.js và Next.js.", "Mật khẩu cần được đổi thường xuyên.",
+    "Khóa đăng nhập: thay ngay khi bị lộ.", "Lỗi cũ quay lại ba lần.", "Một cây cầu gãy ở giữa đường.", "Hỏi vì sao trước, sửa sau.",
+    "Nghỉ ngơi cũng là một phần của đường đi.", "Bản đồ rõ hơn vào tháng 12.", "Người lữ hành không tin mù quáng nữa.",
+    "Kết thúc mỗi yêu cầu bằng điều bạn muốn thấy.", "Chỉ làm một việc, rồi kiểm tra.", "Cho tôi xem bạn đã chạy gì.",
+    "Đơn hàng và thanh toán đã có bài kiểm thử.", "Khách hàng xem lịch hẹn trên điện thoại.", "Tỷ lệ 16:9 được chọn cho ảnh bìa.",
+    "Điểm tăng từ 3,5/5 lên 4,5/5.", "Đi chậm mà chắc, việc gì cũng xong.", "Sáng sớm là lúc đầu óc tỉnh táo nhất."]
+
+VI_REFUSED = {
+    "a project name": ["Đặt Lịch đã lên sóng.", "Dự án datlich chạy tốt.", "Trang dat-lich đã xong.", "Ứng dụng đặt-lịch mới.",
+                       "DatLich có thêm tính năng.", "Trang sen vàng đã mở.", "Làm cho SenVang cả tuần."],
+    "your own name": ["Quillby đã sửa lỗi.", "Hỏi Vexworth trước."],
+    "a login key": ["Mật khẩu là hunter2hunter2.", "mat khau: abc12345"],
+    "an e-mail address": ["Gửi thư cho zoe@zebra.example nhé."],
+    "a web address": ["Xem tại banhang.vn hôm nay."],
+    "a path or file name": ["Mở tệp src/thanhtoan.py để xem."],
+    "a phone or other long number": ["Gọi số 0912 345 678 ngay."]}
+
+def vietnamese():
+    shutil.rmtree(DATA); make(DATA, "full", "MCHB"); save("journey.json", journey.journey(2026))
+    project(["ban-hang", "nha-hang", "lich", "quan-ly", "\u0111\u1eb7t-l\u1ecbch", "Sen V\u00e0ng"])
+    wrong = []
+    for text in VI_FINE:
+        try:
+            out = made(dict(FALLS, lang="vi", headline=text))
+        except share.Refused as e:
+            wrong.append((text, e.hits))
+    assert len(VI_FINE) == 40 and len(wrong) <= 2, wrong
+    assert {"ban-hang", "nha-hang", "quan-ly", "lich"} & set(made(dict(FALLS, lang="vi", headline="Bán hàng và quản lý theo lịch."))["look"])
+    shutil.rmtree(f"{Y}/share")
+    assert sum(map(len, VI_REFUSED.values())) == 15
+    for what, lines in VI_REFUSED.items():
+        for text in lines:
+            e = refused(dict(FALLS, lang="vi", headline=text))
+            assert what in [h["what"] for h in e.hits], (text, e.hits)
+
+# The small story again, in Vietnamese, with the same ids.
+FALLS_VI = dict(lang="vi", headline="Người lữ hành đã học cách xin bằng chứng.",
+    conclusion=dict(good="Xin bằng chứng trong 17 trên 100 tin nhắn.", gap="71 trên 100 yêu cầu không nói thế nào là xong.",
+                    next="Kết thúc mỗi yêu cầu bằng kết quả mong đợi."),
+    findings=dict(glimmers="Trong 48 cuộc, người lữ hành xin kiểm thử trước.", stumbles="Lời dặn ngắn đến trước.",
+                  wisdom="Nói rõ thế nào là xong: chỉ 29 trên 100 yêu cầu làm vậy."),
+    turns=[dict(id="t1", date="2026-03-04", week="2026-03-02", title="Cuộc xây lại", text="Mã cũ đã được bỏ đi.")],
+    months=[], glimmers=[dict(id="g1", title="Xin bằng chứng", text="Trong 48 cuộc, người lữ hành xin kiểm thử trước.")],
+    stumbles=[dict(id="s1", title="Cây cầu cũ", text="7 cuộc quay lại cùng một lỗi thanh toán.", lesson="Tìm nguyên nhân trước."),
+              dict(id="s2", title="Lời dặn ngắn", text="71 trên 100 yêu cầu không nói thế nào là xong.",
+                   lesson="Kết thúc mỗi yêu cầu bằng kết quả bạn mong.")],
+    lessons=[dict(id="l1", text="Nói rõ thế nào là xong."), dict(id="l2", text="Giữ ngày nghỉ.")],
+    goals=[dict(id="o1", title="Nói thế nào là xong", to="40 trên 100", **{"from": "29 trên 100"}),
+           dict(id="o2", title="Lập kế hoạch trước", to="15 trên 100", **{"from": "12 trên 100"})],
+    questions=[], carry=[])
+
+def two_languages():
+    shutil.rmtree(DATA); make(DATA, "full", "MCHB"); save("journey.json", journey.journey(2026))
+    en = dict(FALLS, lang="en")
+    save("story.vi.json", FALLS_VI)
+    out = made(en); d = json.loads(shared("data.json"))
+    assert d["langs"] == ["en", "vi"] and {"public/story.json", "public/story.vi.json"} <= set(files())
+    assert json.loads(shared("story.vi.json"))["lang"] == "vi" and out["see"]["other"]["lang"] == "vi"
+    shutil.rmtree(f"{Y}/share")
+
+    # one choice works on both: a part dropped in one language is dropped in the other, named once
+    out = made(en, dict(ASK, stumbles=False))
+    a, b = json.loads(shared("story.json")), json.loads(shared("story.vi.json"))
+    assert share.bones(a) == share.bones(b), share.differences(a, b)
+    items = [x["item"] for x in out["left_out"]]
+    assert len(items) == len(set(items)) and {"stumbles s1", "conclusion gap", "goals o1", "lessons l1"} <= set(items), items
+    assert "thế nào là xong" not in shared("story.vi.json")
+    shutil.rmtree(f"{Y}/share")
+    out = made(en, dict(ASK, leave_out=["s1", "g1"]))
+    b = json.loads(shared("story.vi.json")); assert [x["id"] for x in b["stumbles"]] == ["s2"] and b["glimmers"] == []
+    shutil.rmtree(f"{Y}/share")
+
+    # a part that only the Vietnamese words give away: it is shown in the main language, and says so
+    save("story.vi.json", dict(FALLS_VI, turns=[dict(FALLS_VI["turns"][0], text="Lỗi thanh toán cứ quay lại.")]))
+    out = made(en, dict(ASK, stumbles=False))
+    asked = {x["item"]: x for x in out["ask"]}
+    assert asked["turns t1"]["lang"] == "vi" and asked["turns t1"]["text"] == "The long rebuild. Old code was removed.", asked
+    shutil.rmtree(f"{Y}/share")
+
+    # the checks run on both
+    for text, what in (("Quillby đã làm.", "your own name"), (KEY, "a login key")):
+        save("story.vi.json", dict(FALLS_VI, headline=text))
+        e = refused(en); assert [(h["what"], h["lang"]) for h in e.hits] == [(what, "vi")], e.hits
+
+    # both must have the same ids, dates, charts and links
+    chart = dict(kind="count", value=7, unit="lần")
+    for change in (dict(lessons=FALLS_VI["lessons"][:1]), dict(turns=[dict(FALLS_VI["turns"][0], date="2026-03-05")]),
+                   dict(glimmers=[dict(FALLS_VI["glimmers"][0], chart=chart)]),
+                   dict(lessons=[dict(FALLS_VI["lessons"][0], about=["s2"]), FALLS_VI["lessons"][1]])):
+        save("story.vi.json", dict(FALLS_VI, **change))
+        e = refused(en); assert "do not match in: " + next(iter(change)) in str(e), e
+    save("story.vi.json", {k: v for k, v in FALLS_VI.items() if k != "lang"}); assert 'must say "lang": "vi"' in str(refused(en))
+
+    # Vietnamese first; and both files are served, with the same protection
+    save("story.en.json", en); save("story.json", FALLS_VI); os.remove(f"{Y}/story.vi.json")
+    share.share(2026, ASK); assert json.loads(shared("data.json"))["langs"] == ["vi", "en"] and "public/story.en.json" in files()
+    server = serve.make_server(2026, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
+    def get(path, host=None):
+        c = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+        c.request("GET", path, headers={"Host": host} if host else {}); r = c.getresponse(); r.read(); c.close()
+        return r.status
+    assert get("/story.en.json") == 200 and get("/story.en.json", "evil.example") == 403 and get("/story.vi.json") == 404
+    os.remove(f"{Y}/story.en.json"); out_side = DATA + "-out.json"
+    with open(out_side, "w") as f:
+        json.dump(en, f)
+    os.symlink(out_side, f"{Y}/story.en.json")
+    assert get("/story.en.json") == 404
+    server.shutdown(); server.server_close(); os.remove(out_side); shutil.rmtree(f"{Y}/share")
+
+def ready(journey_facts):
+    """A story with every part, and no number that journey.json does not hold."""
+    def item(i, **k):
+        return dict(id=i, **k)
+    chart = dict(kind="share", value=100, of=100, unit="of 100")
+    words = dict(title="A step", text="The road was walked.")
+    return dict(headline="The traveller learned to plan first.",
+        conclusion={k: dict(words, chart=chart) for k in ("good", "gap", "next")}, private_warning=None,
+        turns=[item(f"t{i}", date="2026-03-04", week="2026-03-02", **words) for i in range(3)],
+        months=[dict(month=m["month"], text="A quiet month.") for m in journey_facts["months"]],
+        glimmers=[item(f"g{i}", **words) for i in range(3)], stumbles=[item(f"s{i}", lesson="Look first.", **words) for i in range(2)],
+        lessons=[item(f"l{i}", text="Rest is kept.") for i in range(3)], questions=["What was checked?"] * 3,
+        goals=[item(f"o{i}", title="Plan", to="88 of 100", **{"from": "none yet"}) for i in range(2)], carry=["Show the result."] * 2,
+        character=dict(strengths=[item(f"k{i}", chart=chart, **words) for i in range(3)],
+                       weaknesses=[item(f"w{i}", chart=chart, **words) for i in range(3)],
+                       advice=[item(f"a{i}", **{"for": f"w{i}"}, **words) for i in range(3)]))
+
+def before_the_page():
+    """--check says what must change, and writes nothing."""
+    shutil.rmtree(DATA); make(DATA, "full", "MCHB"); facts = journey.journey(2026); save("journey.json", facts)
+    def run(story, other=None):
+        save("story.json", story)
+        if other:
+            save("story.vi.json", other)
+        before = sorted(os.listdir(Y))
+        r = subprocess.run([sys.executable, "-I", "-B", share.__file__, "--check", "--year", "2026"], capture_output=True, text=True, encoding="utf-8")
+        assert sorted(os.listdir(Y)) == before and not r.stderr, r.stderr
+        return r.returncode, r.stdout
+    good = ready(facts)
+    assert run(good) == (0, "The story is ready.\n")
+    bad = copy.deepcopy(good)
+    bad["headline"] = "word " * 11; del bad["conclusion"]["gap"]; bad["months"].pop(); bad["character"]["advice"].pop()
+    bad["lessons"][0]["text"] = "The garden grew in 4321 steps."
+    code, said = run(bad)
+    for line in ("headline is too long", "conclusion gap is missing", f"months {facts['months'][-1]['month']} is missing", "weaknesses w2 has no advice",
+                 "advice: 2 given, 3 wanted", "lessons l0 has the number 4321", "lessons l0 text holds a project name"):
+        assert line in said, (line, said)
+    assert code == 1 and "story.json" in said
+    bad = copy.deepcopy(good); bad["character"]["advice"][0]["for"] = "w9"
+    assert run(bad)[0] == 1 and "for names no weakness" in run(bad)[1]
+    vi = dict(copy.deepcopy(good), lang="vi"); vi["glimmers"][0]["title"] = ""
+    code, said = run(good, vi); assert code == 1 and "story.vi.json: glimmers g0 is missing: title" in said and "story.json:" not in said, said
+    vi["glimmers"].pop()
+    code, said = run(good, vi); assert code == 1 and "do not match in: glimmers" in said, said
+    os.remove(f"{Y}/story.vi.json")
 
 def page(sample):
     """The files of the page are those its own files load."""
@@ -502,7 +665,7 @@ def main():
     one = journey.journey(2026)
     one["week_hours"] = [[7] * 24] * 7
     assert share.shared_facts(one)["week_hours"] == [[5] * 24] * 7
-    one_day_counts(); review()
+    one_day_counts(); review(); vietnamese(); two_languages(); before_the_page()
     print("share: all checks passed")
 
 if __name__ == "__main__":
