@@ -153,3 +153,8 @@ svg text.count{fill:#0e1a24;font-weight:800;letter-spacing:-.04em;pointer-events
 /* the other tabs: the same pictures, one to a section */
 .part>h2{margin-right:0}.part .explain{max-width:100%}
 .under{fill:var(--second);fill-opacity:.16}
+.faded{opacity:.75}.part .said{margin-top:16px}
+.part-done{fill:var(--accent)}.part-mostly{fill:var(--second);fill-opacity:.55}.part-notDone{fill:var(--bad)}.part-talk{fill:var(--quiet)}
+svg text.inbar{font-size:18px;font-weight:800}svg text.inbar.on-dark{fill:var(--page)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px}.four h3{font-size:15px}.of{color:var(--text-2);font-size:13px}
+@container (max-width:620px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}

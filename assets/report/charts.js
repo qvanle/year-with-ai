@@ -470,57 +470,87 @@ function journey(d, s) {
 }
 
 // ---- Achievements
-function made(d) {
-  if (!d.has_code) return [empty('code')]
-  let kind = 'code'
-  const of = { code: L.lines, features: L.added }
+// What was made, month by month. A tap shows that month's sentence; the biggest month is open at the start.
+function made(d, lines) {
+  const kinds = d.has_code ? { code: L.lines, features: L.added } : { [counted(d)[0]]: counted(d)[1] }
+  let kind = Object.keys(kinds)[0], chosen = null
+  const biggest = () => d.months.reduce((a, m, i) => m[kind] > d.months[a][kind] ? i : a, 0)
+  const told = i => { const m = d.months[i], line = lines.find(x => x.month === m.month); return `${monthName(m.month)}: ${num(m[kind])} ${unit(m[kind], kinds[kind])}.${line ? ` ${line.text}` : ''}` }
   const chart = fluid(W => {
-    const n = d.months.length, step = Math.min(120, W / n), left = (W - step * n) / 2 + step / 2, base = 220, top = Math.max(1, ...d.months.map(m => m[kind])), bw = clamp(step * .5, 8, 44)
+    const n = d.months.length, step = Math.min(120, W / n), left = (W - step * n) / 2 + step / 2, base = 230, top = Math.max(1, ...d.months.map(m => m[kind])), bw = clamp(step * .56, 8, 46), at = chosen ?? biggest()
     const nodes = rove(d.months.map((m, i) => {
-      const x = left + i * step, v = m[kind], h = v / top * 180, r = Math.min(bw / 2, 4, h)
-      return hit(S('g', {}, S('rect', { x: x - step / 2, y: 10, width: step, height: base - 10, fill: 'transparent' }),
-        h > 0 && path(`M${x - bw / 2} ${base}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}Z`, 'f1'),
-        step >= 34 && text(x, base - h - 9, compact(v), { class: 'value' })), `${monthName(m.month)}: ${num(v)} ${unit(v, of[kind])}`)
+      const x = left + i * step, v = m[kind], h = v / top * 190, r = Math.min(bw / 2, 5, h)
+      return tap(S('g', { 'data-month': i, 'aria-current': i === at ? 'true' : null }, S('rect', { x: x - step / 2, y: 0, width: step, height: base, fill: 'transparent' }),
+        h > 0 ? path(`M${x - bw / 2} ${base}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}Z`, i === at ? 'f1' : 'f2 faded') : dot(x, base - 6, 3, 'fm'),
+        i === at && [text(x, base - h - 10, compact(v), { class: 'value' }), path(`M${x - 6} ${base + 34}l6-7l6 7Z`, 'f1')]), told(i), `${monthName(m.month)}: ${compact(v)}`)
     }))
-    return svg(W, base + 30, `${L.months}, ${of[kind]}. ${d.months.map(m => `${monthName(m.month)} ${m[kind]}`).join(', ')}.`,
-      path(`M0 ${base}H${W}`, 'base'), nodes, d.months.map((m, i) => text(left + i * step, base + 22, monthName(m.month).slice(0, step < 34 ? 1 : 3), { class: 'axis' })),
-      step < 34 && text(left - step / 2, 12, `${compact(top)} ${unit(top, of[kind])}`, { class: 'axis', 'text-anchor': 'start' }))
+    return svg(W, base + 36, `${kinds[kind]}: ${d.months.map(m => `${monthName(m.month)} ${m[kind]}`).join(', ')}.`,
+      path(`M0 ${base}H${W}`, 'base'), nodes, d.months.map((m, i) => text(left + i * step, base + 21, monthName(m.month).slice(0, step < 34 ? 1 : 3), { class: 'axis', 'aria-hidden': 'true' })))
   })
-  const unitLine = $('p', { class: 'when' }, of.code)
-  const buttons = ['code', 'features'].map(k => $('button', { type: 'button', 'aria-pressed': k === kind, onclick: () => {
-    kind = k; buttons.forEach((b, i) => b.setAttribute('aria-pressed', ['code', 'features'][i] === k)); unitLine.textContent = of[k]; paint(chart, true)
-  } }, L[k]))
-  return [$('div', { class: 'switch' }, $('div', {}, buttons), unitLine), chart]
-}
-
-function outcomes(q) {
-  const rows = [['done', q.done], ['mostly', q.mostly], ['notDone', q.not_done], ['talk', q.talk]], top = Math.max(1, ...rows.map(r => r[1]))
-  return [$('dl', { class: 'rows' }, rows.map(([k, n]) => $('div', {}, $('dt', {}, L[k]),
-    $('dd', {}, $('span', { class: 'reach', 'aria-hidden': 'true' }, $('i', { style: `width:${n / top * 100}%`, class: k })), $('b', {}, num(n)))))),
-    $('p', { class: 'legend' }, key(`${num(q.waiting)} ${L.waiting}`, dot(0, 0, 7, 'ring-wait'), dot(0, 0, 2.5, 'fw')))]
-}
-
-function craft(all) {
-  const line = k => {
-    const have = all.map(c => [c.period, c[k]]), top = Math.max(1, ...have.map(h => h[1] || 0))
-    const said = v => v == null ? SENTENCES.notMeasured : k === 'per_active_day' ? String(v) : `${Math.round(v)}%`
-    return $('div', {}, $('h3', {}, L[k]), fluid(W => {
-      const step = Math.min(120, W / have.length), x = i => (i + .5) * step, y = v => 76 - v / top * 46
-      const pts = have.map(([, v], i) => v != null && [x(i), y(v)]).filter(Boolean)
-      const nodes = rove(have.map(([p, v], i) => v != null && hit(S('g', {}, dot(x(i), y(v), 5.5, 'f1'), text(x(i), y(v) - 12, said(v), { class: 'value' })), `${L[k]}, ${p}: ${said(v)}`)).filter(Boolean))
-      return svg(W, 104, `${L[k]}: ${have.map(([p, v]) => `${p} ${said(v)}`).join(', ')}.`, path(through(pts), 's1'), nodes, have.map(([p], i) => text(x(i), 100, p, { class: 'axis' })))
-    }))
+  const of = $('p', { class: 'when' }, kinds[kind])
+  const box = chartSection('made', { code: d.has_code }, L.months, d.has_code && $('div', { class: 'switch' }, $('div', {}, Object.keys(kinds).map(k => $('button', { type: 'button', 'aria-pressed': k === kind, onclick: e => {
+    kind = k; chosen = null; e.target.parentElement.childNodes.forEach(b => b.setAttribute('aria-pressed', b === e.target)); of.textContent = kinds[k]; paint(chart, true); open_(biggest())
+  } }, L[k]))), of), chart)
+  const said = box.querySelector('.said')
+  const open_ = i => { said.textContent = told(i); said.classList.remove('sr') }
+  const choose = e => {
+    const node = e.target.closest('[data-month]'); if (!node || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return
+    e.preventDefault(); e.stopPropagation(); chosen = +node.dataset.month; opened?.shut(); opened = null; paint(chart, true); open_(chosen)
   }
-  return $('div', { class: 'pair' }, ['per_active_day', 'with_tests_pct', 'fix_pct', 'undo_pct'].map(line))
+  chart.addEventListener('click', choose); chart.addEventListener('keydown', choose)
+  open_(biggest())
+  return box
+}
+
+// How chats ended: one bar in four parts, and under it, in orange, how many of them still wait.
+function endBar(q) {
+  const kinds = [['done', q.done], ['mostly', q.mostly], ['notDone', q.not_done], ['talk', q.talk]].filter(k => k[1] > 0), all = Math.max(1, sum(kinds.map(k => k[1])))
+  return fluid(W => {
+    const high = 46
+    let x = 0
+    const nodes = kinds.map(([k, n]) => {
+      const w = n / all * (W - 3 * (kinds.length - 1)), x0 = x; x += w + 3
+      return tap(S('g', {}, S('rect', { x: x0, y: 0, width: Math.max(2, w), height: high, rx: 6, class: 'part-' + k }),
+        w >= 26 && text(x0 + w / 2, high / 2 + 7, num(n), { class: 'inbar ' + (k === 'done' || k === 'notDone' ? 'on-dark' : '') })), `${num(n)} ${unit(n, L.chats)}: ${OUTCOMES[k].toLowerCase()}.`)
+    })
+    // Waiting chats can have ended any way, so they stand apart from the parts, one ring each.
+    const rings = Math.min(q.waiting, Math.floor((W - 90) / 15))
+    if (q.waiting) nodes.push(tap(S('g', {}, S('rect', { x: 0, y: high + 6, width: rings * 15 + 90, height: 30, fill: 'transparent' }),
+      Array.from({ length: rings }, (_, i) => dot(7 + i * 15, high + 22, 5, 'ring-wait')),
+      text(rings * 15 + 10, high + 27, `${num(q.waiting)} ${OUTCOMES.waiting.toLowerCase()}`, { class: 'value', 'text-anchor': 'start' })), `${num(q.waiting)} ${unit(q.waiting, L.chats)} ${L.waiting}.`))
+    rove(nodes)
+    return svg(W, high + (q.waiting ? 38 : 2), `${L.outcomes}: ${[...kinds, ['waiting', q.waiting]].map(([k, n]) => `${OUTCOMES[k]} ${n}`).join(', ')}.`, nodes)
+  })
+}
+const endKey = q => $('div', { class: 'legend' }, [['done', q.done], ['mostly', q.mostly], ['notDone', q.not_done], ['talk', q.talk]].filter(k => k[1] > 0).map(([k]) => key(OUTCOMES[k], S('rect', { x: -7, y: -7, width: 14, height: 14, rx: 3, class: 'part-' + k }))))
+
+// Four small lines, only the first and the last value written.
+function craft(all) {
+  const names = ['per_active_day', 'with_tests_pct', 'fix_pct', 'undo_pct']
+  const said = (k, v) => v == null ? SENTENCES.notMeasured : k === 'per_active_day' ? String(v) : `${Math.round(v)}`
+  return $('div', { class: 'four' }, names.map(k => {
+    const have = all.map(c => [c.period, c[k]]).filter(h => h[1] != null), top = Math.max(1, ...have.map(h => h[1]))
+    const told = `${L[k]}${k === 'per_active_day' ? '' : `, ${L.of} 100`}: ${have.map(([p, v]) => `${p} ${said(k, v)}`).join(', ') || SENTENCES.notMeasured}.`
+    return $('div', {}, $('h3', {}, L[k]), fluid(W => {
+      const w = Math.min(W, 260), x = i => 6 + (have.length > 1 ? i / (have.length - 1) : .5) * (w - 12), y = v => 76 - v / top * 46
+      const pts = have.map(([, v], i) => [x(i), y(v)])
+      const node = tap(S('g', {}, S('rect', { x: 0, y: 0, width: w, height: 92, fill: 'transparent' }), path(`M0 82H${w}`, 'base'), pts.length > 1 && path(through(pts), 's1'),
+        have.length > 0 && [dot(...pts[0], 4.5, 'ring'), dot(...pts.at(-1), 6, 'f1'), text(0, pts[0][1] - 12, said(k, have[0][1]), { class: 'value soft-ink', 'text-anchor': 'start' }),
+          have.length > 1 && text(w, pts.at(-1)[1] - 12, said(k, have.at(-1)[1]), { class: 'value', 'text-anchor': 'end' })]), told)
+      node.setAttribute('tabindex', 0)
+      return svg(w, 92, told, node)
+    }), k !== 'per_active_day' && $('p', { class: 'of' }, `${L.of} 100`))
+  }))
 }
 
 function achievements(d, s) {
   const lines = (s.months || []).filter(m => d.months.some(x => x.month === m.month))
+  const found = d.has_code ? FINDINGS.changes({ changes: sum(d.months.map(m => m.commits)), features: sum(d.months.map(m => m.features)) }) : FINDINGS.chats({ chats: d.chats })
   return [
-    finding(d.has_code ? FINDINGS.changes({ changes: sum(d.months.map(m => m.commits)), features: sum(d.months.map(m => m.features)) }) : FINDINGS.chats({ chats: d.chats })),
-    section(L.months, d.has_code ? CAPTIONS.months : null, ...made(d), lines.length ? $('ul', { class: 'lines' }, lines.map(m => $('li', {}, $('b', {}, monthName(m.month)), $('span', {}, m.text)))) : empty('months'), note(SENTENCES.moreCode)),
-    section(L.outcomes, null, ...(d.quests ? outcomes(d.quests) : [empty('quests')])),
-    section(L.craft, d.craft?.length > 1 ? CAPTIONS.craft : null, d.craft?.length > 1 ? craft(d.craft) : empty('craft')),
+    made(d, lines),
+    chartSection('ends', { done: d.quests?.done || 0, chats: d.quests?.chats || 0, waiting: d.quests?.waiting || 0, found }, L.outcomes, ...(d.quests ? [endBar(d.quests), endKey(d.quests)] : [empty('quests')])),
+    chartSection('craft', { found }, L.craft, d.craft?.length > 1 ? craft(d.craft) : empty('craft')),
+    howTo([READ.tap, d.has_code && SENTENCES.moreCode, d.has_code && SENTENCES.reading]),
   ]
 }
 
