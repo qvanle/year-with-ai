@@ -45,7 +45,7 @@ def make(folder, kind, code="MCHR", sky="sun"):
             m = months.setdefault(d[:7], dict(commits=0, active_days=0, code_added=0, code_removed=0, tests_added=0, features=0,
                                               fix_pct=20.0, undo_pct=2.0, with_tests_pct=40.0, code_commits=0, top_repos=[["client-zebra", 1]]))
             m["commits"] += n; m["code_commits"] += n; m["active_days"] += 1; m["code_added"] += 40 * n; m["code_removed"] += 9 * n
-            m["tests_added"] += 8 * n; m["features"] += 1
+            m["tests_added"] += 8 * n; m["features"] += 0 if kind == "short" else 1
             day = dt.date.fromisoformat(d); weeks[(day - dt.timedelta(day.weekday())).isoformat()] += n
         json.dump(dict(year=YEAR, months=months, weeks=weeks, days=saved, biggest_changes=[dict(repo="client-zebra", subject=MARKERS[1])]),
                   open(f"{y}/code.json", "w"))

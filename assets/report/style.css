@@ -214,6 +214,8 @@ svg text.goalname{font-size:16px;font-weight:700}
 .levels::before{content:'';position:absolute;left:12.5%;right:12.5%;top:10px;height:2px;background:var(--quiet)}.levels span.here{color:var(--text);font-weight:800}
 .levels i,.levels s{position:absolute;text-decoration:none}.levels i{top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%}.levels i.then{top:1px;width:20px;height:20px;margin-left:-10px;border:2px solid var(--text)}.levels i.now{background:var(--accent)}
 .levels s{top:9px;height:4px;background:var(--accent)}.levels s.fell{background:var(--bad)}
+.habits .dark{margin-top:26px}.habits .dark ul{display:flex;flex-wrap:wrap;gap:12px 20px}.habits .dark li{display:flex;align-items:center;gap:6px;margin:0;color:var(--text-2);font-size:14px}.habits .dark svg{width:22px;height:22px}.habits .dark p{margin:10px 0 0;font-weight:700}
+svg text.mid-hour{font-size:22px;font-weight:800}
 /* the other kind, and the questions */
 .mate{display:flex;align-items:center;gap:20px}.mate .emblem.middle{margin:0;width:130px;height:130px}.mate h3{font-size:22px}
 .versus{width:100%;max-width:40em;margin-top:18px;border-collapse:collapse;font-size:15px;line-height:1.45;text-align:left}.versus th,.versus td{padding:10px 10px 10px 0;vertical-align:top;border-bottom:1px solid var(--line);text-align:left}.versus thead th{font-size:14px;color:var(--text-2)}

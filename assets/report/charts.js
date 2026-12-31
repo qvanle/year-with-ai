@@ -197,15 +197,17 @@ function year(d, turns) {
   const marks = turns.filter(t => t.date >= d.covered.first && t.date <= d.covered.last).map((t, i) => ({ ...t, i: i + 1 }))
   const told = kept(marks.map(t => T.turnShown(nice(t.date), t.title, t.text)))
   let chosen = 0
+  // With less than half a year the sun is turned, so that the days walked stand at the top.
+  const off = dayOf(d.covered.last) - dayOf(d.covered.first) < length / 2 ? (dayOf(d.covered.first) + dayOf(d.covered.last)) / 2 : 0
   const drawing = fluid(W => {
     const size = Math.min(620, W), R = size / 2, rim = R - 9, mark = R - 42, far = R - 57, near = Math.max(62, R * .37), disc = near - 8
-    const turn = day => day / length * 2 * Math.PI, at = (a, r) => [R + Math.sin(a) * r, R - Math.cos(a) * r]
+    const turn = day => day / length * 2 * Math.PI, angle = day => turn(day - off), at = (a, r) => [R + Math.sin(a) * r, R - Math.cos(a) * r]
     const xy = (a, r) => at(a, r).map(v => v.toFixed(1)).join(' ')
     // Days are grouped on a narrow screen so that no ray gets thinner than 1.5 px.
     const each = Math.max(1, Math.ceil(2 / (turn(1) * near))), rays = [], dots = [], nodes = [], tips = {}
     for (let i = 0; i < d.days.length; i += each) {
       const group = d.days.slice(i, i + each)
-      const a = turn(dayOf(group[0][0])), span = turn(group.length), mid = a + span / 2, v = sum(group.map(level)) / group.length
+      const a = angle(dayOf(group[0][0])), span = turn(group.length), mid = a + span / 2, v = sum(group.map(level)) / group.length
       const reach = v ? near + 8 + v / 5 * (far - near - 8) : near + 3
       group.forEach(x => tips[x[0]] = reach)
       if (v) {
@@ -223,22 +225,22 @@ function year(d, turns) {
     // Turning points sit on the rim; close ones move apart so that the numbers never touch.
     const gap = 25 / mark; let last = -9
     const turned = marks.map(t => {
-      const real = turn(dayOf(t.date) + .5), a = last = Math.max(real, last + gap), [x, y] = at(a, mark)
+      const real = angle(dayOf(t.date) + .5), a = last = Math.max(real, last + gap), [x, y] = at(a, mark)
       return [path(`M${xy(real, (tips[t.date] || near) + 3)}L${xy(a, mark - 11)}`, 'lead'),
         pick(S('g', { 'aria-current': chosen === t.i - 1 ? 'true' : null }, dot(x, y, 15, 'none'), dot(x, y, 11, 'turned'), text(x, y + 4, t.i, { class: 'num' })),
           T.turnMark(t.i, nice(t.date), t.title, t.text), T.tip(nice(t.date), t.title), () => { chosen = t.i - 1; told.show(chosen) })]
     })
     rove(turned.map(t => t[1]))
     const months = MONTHS.map((name, i) => {
-      const a = turn((Date.UTC(y, i, 1) + Date.UTC(y, i + 1, 1) - 2 * first) / 2 / 864e5), [x, py] = at(a, rim), inside = name && d.months.some(m => +m.month.slice(5) === i + 1)
-      return [text(x, py + 4, MONTHS_SHORT[i], { class: inside ? 'axis' : 'axis off', 'aria-hidden': 'true' }),
-        path(`M${xy(turn((Date.UTC(y, i, 1) - first) / 864e5), far + 3)}L${xy(turn((Date.UTC(y, i, 1) - first) / 864e5), far + 8)}`, 'tick')]
+      const a = angle((Date.UTC(y, i, 1) + Date.UTC(y, i + 1, 1) - 2 * first) / 2 / 864e5), [x, py] = at(a, rim), inside = name && d.months.some(m => +m.month.slice(5) === i + 1)
+      return [text(Math.min(size - 14, Math.max(14, x)), py + 4, MONTHS_SHORT[i], { class: inside ? 'axis' : 'axis off', 'aria-hidden': 'true' }),
+        path(`M${xy(angle((Date.UTC(y, i, 1) - first) / 864e5), far + 3)}L${xy(angle((Date.UTC(y, i, 1) - first) / 864e5), far + 8)}`, 'tick')]
     })
     const fade = (id, ...stops) => S('radialGradient', { id, gradientUnits: 'userSpaceOnUse', cx: R, cy: R, r: far }, stops.map(([r, cls]) => S('stop', { offset: clamp(r / far, 0, 1), class: cls })))
     const moonlit = S('radialGradient', { id: 'moon', cx: '.38', cy: '.34', r: '.75' }, S('stop', { offset: 0, class: 'moon0' }), S('stop', { offset: 1, class: 'moon1' }))
     const stars = Array.from({ length: 70 }, (_, i) => { const a = rand(i) * 2 * Math.PI, [x, py] = at(a, near + 20 + rand(i + 31) * (R - near - 20)); return dot(x, py, .5 + rand(i + 7) * .9, 'spark') })
     // A soft flame behind the rays follows the two weeks around each day, so the sun keeps one living outline.
-    const soft = d.days.map((_, i) => { let sum_ = 0, weight = 0; for (let k = -9; k <= 9; k++) { const x = d.days[i + k]; if (!x) continue; const w = 10 - Math.abs(k); sum_ += level(x) * w; weight += w } return [turn(dayOf(d.days[i][0]) + .5), near + 6 + sum_ / weight / 5 * (far - near - 8) * 1.12] })
+    const soft = d.days.map((_, i) => { let sum_ = 0, weight = 0; for (let k = -9; k <= 9; k++) { const x = d.days[i + k]; if (!x) continue; const w = 10 - Math.abs(k); sum_ += level(x) * w; weight += w } return [angle(dayOf(d.days[i][0]) + .5), near + 6 + sum_ / weight / 5 * (far - near - 8) * 1.12] })
     const ring = soft.filter((_, i) => i % 6 === 0 || i === soft.length - 1).map(([a, r]) => at(a, r))
     if (soft.length < length - 5) ring.unshift(at(soft[0][0], near)), ring.push(at(soft.at(-1)[0], near), ...soft.filter((_, i) => i % 6 === 0).reverse().map(([a]) => at(a, near - 2)))
     const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2].map(v => v.toFixed(1)).join(' ')
@@ -248,7 +250,7 @@ function year(d, turns) {
     const out = svg(size, size, label,
       S('defs', {}, fade('ray', [near, 'ray0'], [near + (far - near) * .75, 'ray1']), S('radialGradient', { id: 'glow', gradientUnits: 'userSpaceOnUse', cx: R, cy: R, r: R }, [[0, 'glow0'], [disc / R, 'glow0'], [1, 'glow1']].map(([o, cls]) => S('stop', { offset: o, class: cls }))), moonlit, sunlit),
       dot(R, R, R, 'glow'), S('g', { class: 'night-only', 'aria-hidden': 'true' }, stars),
-      path(Array.from({ length }, (_, i) => i < dayOf(d.covered.first) || i > dayOf(d.covered.last) ? `M${xy(turn(i + .5), near + 3)}h.01` : '').join(''), 'rimdays'),
+      path(Array.from({ length }, (_, i) => i < dayOf(d.covered.first) || i > dayOf(d.covered.last) ? `M${xy(angle(i + .5), near + 3)}h.01` : '').join(''), 'rimdays'),
       S('g', { class: 'rays' }, path(flame, 'flame'), path(rays.join(''), 'ray'), dots.map(p => dot(...p, 1.5, 'still'))),
       S('g', { class: 'day-only' }, dot(R, R, disc + 4, 'corona'), dot(R, R, disc, 'sun'), dot(R, R, disc - 6, 'rimlight')),
       S('g', { class: 'night-only' }, dot(R, R, disc, 'moon'), [[-.46, -.42, .17], [.5, -.3, .1], [.36, .52, .19], [-.56, .3, .09], [.04, -.68, .07]].map(([x, py, r]) => dot(R + x * disc, R + py * disc, r * disc, 'crater'))),
@@ -410,8 +412,8 @@ function recap(d, s) {
         reading(d, s, 'months', { best: most.best, value: most.value, total: sum(d.months.map(m => m[field])), months: d.months.length })),
       chats && picture('achievements', '', 'endings', { done: d.quests.done, chats: d.quests.chats, waiting: d.quests.waiting }, L.outcomes, ...endings(d.quests),
         reading(d, s, 'endings', { done: d.quests.done, chats: d.quests.chats, waiting: d.quests.waiting }, SENTENCES.endsAdvice)))),
-    $('section', { class: 'habits-with' }, $('div', { class: about ? 'with' : null }, picture('character', '', 'habits', { ...habitCounts(d.habits), start }, L.habits, compass(d.habits),
-        start && $('div', { class: 'legend' }, key(L.start, path('M-8 0H8', 'start')), key(L.now, dot(0, 0, 6, 'f1')))), about)),
+    $('section', { class: 'habits-with' }, $('div', { class: about ? 'with' : null }, picture('character', '', 'habits', { ...habitCounts(d.habits), start }, L.habits,
+        lit.length < 3 ? habitRows(d.habits) : [compass(d.habits), start && $('div', { class: 'legend' }, key(L.start, path('M-8 0H8', 'start')), key(L.now, dot(0, 0, 6, 'f1')))]), about)),
     $('section', {}, picture('character', 'whois', 'type', typed(d.type), L.who, short_(d, s))),
   ]
 }
@@ -463,7 +465,7 @@ function hours(d) {
       path(`M${a}A${R + 8} ${R + 8} 0 0 1 ${b}L${c}A${r - 8} ${r - 8} 0 0 0 ${e}Z`, 'nightpart'), dot(cx, cy, r - 8, 'grid'),
       [0, 6, 12, 18].map(h => { const [x, y] = at(h, R + 20); return text(x, y + 4, h, { class: 'axis' }) }),
       moonMark(...at(3, R + 17)), nodes,
-      text(cx, cy + 6, `${Math.round(d.night_pct)}%`, { class: 'big' }), moonMark(cx, cy + 26))
+      text(cx, cy + 8, `${d.hours.indexOf(Math.max(...d.hours))}:00`, { class: 'mid-hour' }))
     nodes.forEach((n, h) => tap(n, T.sentence(T.hourRange(h), T.count('messages', d.hours[h])), box(T.hourRange(h), counts(d.hours[h], L.messages))))
     return out
   })
@@ -560,7 +562,8 @@ function journey(d, s) {
 function made(d, lines_, said) {
   // Each switch position: the field of a month, and what to call its number.
   const kinds = d.has_code ? { code: 'lines', features: 'added' } : { [counted(d)[0]]: counted(d)[1] }
-  const names = Object.keys(kinds), count = d.months.length
+  // A count that is zero all year gets no switch.
+  const names = Object.keys(kinds).filter((k, i) => !i || d.months.some(m => m[k] > 0)), count = d.months.length
   let kind = names[0], chosen = null
   const biggest = () => d.months.reduce((a, m, i) => m[kind] > d.months[a][kind] ? i : a, 0)
   const sentence = (k, i) => { const m = d.months[i], line = lines_.find(x => x.month === m.month); return T.month(monthName(m.month), T.count(kinds[k], m[k]), line?.text) }
@@ -580,8 +583,8 @@ function made(d, lines_, said) {
   })
   const of = $('p', { class: 'when' }, L[kinds[kind]])
   const sum_ = k => sum(d.months.map(m => m[k] || 0))
-  return chartSection('made', { code: d.has_code, features: sum_('features'), commits: sum_('commits'), chats: d.chats, months: count }, L.months,
-    d.has_code && $('div', { class: 'switch' }, $('div', {}, names.map(k => $('button', { type: 'button', 'aria-pressed': k === kind, onclick: e => {
+  return chartSection('made', { code: d.has_code && sum_('features') > 0, features: sum_('features'), commits: sum_('commits'), chats: d.chats, months: count }, L.months,
+    d.has_code && $('div', { class: 'switch' }, names.length > 1 && $('div', {}, names.map(k => $('button', { type: 'button', 'aria-pressed': k === kind, onclick: e => {
       kind = k; chosen = null; e.target.parentElement.childNodes.forEach(b => b.setAttribute('aria-pressed', b === e.target)); of.textContent = L[kinds[k]]; paint(chart, true); show()
     } }, L[k]))), of), chart, told.box, said)
 }
@@ -623,9 +626,9 @@ function achievements(d, s) {
   const counts_ = { code: d.has_code, features: sum_('features'), commits: sum_('commits'), chats: d.chats, months: d.months.length }
   const pct = q && Math.round((q.done + q.mostly) / Math.max(1, q.done + q.mostly + q.not_done + q.talk) * 100)
   return [
-    made(d, stories, reading(d, s, 'made', counts_)),
-    q ? chartSection('ends', { pct }, L.outcomes, endBar(q), endKey(q), reading(d, s, 'ends', { pct }, SENTENCES.endsAdvice)) : missing_(L.outcomes, 'quests'),
-    d.craft?.length > 1 ? chartSection('craft', move, L.craft, craft(d.craft), reading(d, s, 'craft', move)) : missing_(L.craft, 'craft'),
+    made(d, stories, d.has_code && !counts_.features ? concl(s.reads?.made) : reading(d, s, 'made', counts_)),
+    q && chartSection('ends', { pct }, L.outcomes, endBar(q), endKey(q), reading(d, s, 'ends', { pct }, SENTENCES.endsAdvice)),
+    d.craft?.length > 1 && chartSection('craft', move, L.craft, craft(d.craft), reading(d, s, 'craft', move)),
     summary(s.findings?.achievements || (!d.has_code || counts_.features ? FINDINGS.achievements({ ...counts_, ...move }) : null)),
   ]
 }
@@ -686,7 +689,7 @@ function habitRows(habits) {
   const group = (name, list) => list.length > 0 && $('div', {}, $('h3', {}, name), $('ul', {}, list.map(row)))
   const dark = habits.filter(h => !h.lit)
   return $('div', { class: 'habits' }, group(L.doing, by.filter(h => !practise.includes(h))), group(L.practise, practise),
-    dark.length > 0 && $('ul', { class: 'dark' }, dark.map(h => $('li', {}, $('h4', {}, HABITS[h.id].name), $('p', {}, SENTENCES.habitNotMeasured)))))
+    dark.length > 0 && $('div', { class: 'dark' }, $('ul', {}, dark.map(h => $('li', {}, S('svg', { viewBox: '-14 -14 28 28', 'aria-hidden': 'true' }, star(0, 0, 12, 'unlit')), HABITS[h.id].name))), $('p', {}, EMPTY.habits)))
 }
 
 // All the questions stand on the page, each with the reason it is asked.

@@ -113,6 +113,9 @@ try {
       assert.equal(await run(`document.querySelectorAll('[aria-expanded], details').length`), 0, `something opens: ${where}`)
       assert.equal(await run(`[...document.querySelectorAll('#body button')].filter(b => /^(Next|Previous|Sau|Trước)$/.test(b.textContent)).length`), 0, `a button turns pages: ${where}`)
       if (tab === 'recap') assert.ok(charts.length >= 8, where)
+      // A short history shows no empty parts: the short sample added no feature and has one quarter of code.
+      if (kind === 'short' && tab === 'achievements') assert.deepEqual(await run(`[document.querySelectorAll('.switch button, #body .empty').length, !!document.querySelector('[data-chart=craft]'), /(^| )0 (feature|tính năng)/.test(document.getElementById('body').textContent)]`), [0, false, false], where)
+      if (tab === 'recap') assert.doesNotMatch(await run(`document.querySelector('[data-chart=hours] svg .mid-hour').textContent`), /%/, where)
       // Wisdom solves: each lesson with its parts, and no sentence of it twice.
       if (tab === 'wisdom') assert.equal(await run(`[...document.querySelectorAll('.lesson-stop')].filter(l => l.querySelectorAll('.steps-list li').length === 3 && l.querySelector('.bubble.good') && l.querySelector('.paste button')).length`), 3, where)
       // The box of a day stands clear of its square and reads as rows, not as one sentence.
