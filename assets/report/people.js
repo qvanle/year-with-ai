@@ -75,8 +75,8 @@ const PEOPLE = {
       shape('M50 90Q64 80 82 88L90 136Q74 148 58 142Z', c.teal) + [104, 118, 132].map(y => line(`M54 ${y}Q70 ${y + 6} 86 ${y - 2}`, c.paper, 4)).join('') +
       line('M122 40Q112 80 92 100L80 116Q62 138 66 172Q68 182 56 182', c.sand2, 3) + line('M76 96Q96 104 92 100', c.teal, 11) + line('M58 98Q54 126 80 116', c.teal, 11) + mitt(c, 92, 99, 7.5, -50) + mitt(c, 80, 116, 7.5, -80) +
       face(c, 56, 64, 13, 3) + shape('M42 76Q56 88 71 76L74 88Q58 99 39 88Z', c.red) +
-      // a soft cap folded back
-      shape('M41 58Q40 40 58 40Q74 40 72 58Q58 50 41 58Z', c.blue) + line('M41 57Q56 48 72 57', c.paper, 6) + shape('M46 44Q28 42 24 60Q36 54 44 56Z', c.blue),
+      // a sou'wester, its long back brim flapping
+      shape('M41 56Q40 38 57 37Q73 37 72 56Z', c.ochre) + shape('M74 54Q56 46 40 54Q28 60 22 74Q38 68 46 62Q60 54 74 58Z', c.ochre) + line('M43 54Q57 46 72 54', c.wood, 3) + circle(57, 37, 3, c.wood),
   },
   // The Storm Rider: balancing on the ridge of a roof in the storm, arms flung wide, the weather vane held up in one fist.
   PFHB: {
@@ -91,8 +91,8 @@ const PEOPLE = {
       // the weather vane: a pole, the four winds and the arrow with its tail
       line('M148 90V26', c.wood, 6) + line('M132 46H164M148 46V36', c.metal2, 3.5) + circle(132, 46, 3.5, c.metal) + circle(164, 46, 3.5, c.metal) + line('M118 24H178', c.metal, 6) + shape('M190 24L172 12V36Z', c.metal) + shape('M106 12H128L120 24L128 36H106L116 24Z', c.metal) + mitt(c, 148, 68, 7.5, -20) +
       face(c, 97, 57, 13, 2) + shape('M82 70Q97 82 112 70L114 82Q98 92 80 82Z', c.ochre) + shape('M84 76Q62 68 44 82Q60 82 64 88Q74 78 86 84Z', c.ochre) +
-      // a round leather helmet, goggles and a chin strap
-      shape('M82 55Q80 34 99 35Q116 36 113 55Q98 46 82 55Z', c.copper2) + line('M82 46Q98 39 113 46', c.boot, 3.5) + circle(91, 43, 5.5, c.water, `stroke="${c.metal}" stroke-width="2.5"`) + circle(105, 43, 5.5, c.water, `stroke="${c.metal}" stroke-width="2.5"`) + line('M83 54Q82 68 90 70M112 54Q113 68 106 70', c.boot, 2),
+      // a leather helmet with a red crest, its ear flaps streaming
+      shape('M80 36Q96 22 114 34Q100 34 96 42Z', c.red) + shape('M82 55Q80 34 99 35Q116 36 113 55Q98 46 82 55Z', c.copper2) + shape('M84 50Q70 54 66 68Q78 64 86 62ZM111 50Q120 58 118 70L109 62Z', c.copper2) + line('M82 48Q98 40 113 48', c.boot, 3.5),
   },
   // First Steps, before there is a type: small, just past the gate behind the last house, a cloth bundle on a stick.
   FIRST: {
