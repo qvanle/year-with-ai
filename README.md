@@ -50,7 +50,7 @@ git clone https://github.com/qvanle/year-with-ai ~/.claude/skills/year-with-ai
 <summary>Codex</summary>
 
 ```bash
-git clone https://github.com/qvanle/year-with-ai ~/.codex/skills/year-with-ai
+git clone https://github.com/qvanle/year-with-ai ~/.agents/skills/year-with-ai
 ```
 
 </details>
@@ -68,7 +68,7 @@ git clone https://github.com/qvanle/year-with-ai ~/year-with-ai
 
 Then tell your AI: *"Use the year-with-ai skill and show me my year with AI."*
 
-It works with AI tools that run on your own computer and keep their history there; chats on a website such as claude.ai or chatgpt.com are not read. More on the website: [how to start](https://year-with-ai.rotexai.com/#start).
+It works with AI tools that run on your own computer and keep their history there; chats on a website such as claude.ai or chatgpt.com are not read. More on the website: [how to start](https://year-with-ai.rotexai.com/#start), and [with commands](https://year-with-ai.rotexai.com/#dev).
 
 ## Why
 

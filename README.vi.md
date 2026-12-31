@@ -50,7 +50,7 @@ git clone https://github.com/qvanle/year-with-ai ~/.claude/skills/year-with-ai
 <summary>Codex</summary>
 
 ```bash
-git clone https://github.com/qvanle/year-with-ai ~/.codex/skills/year-with-ai
+git clone https://github.com/qvanle/year-with-ai ~/.agents/skills/year-with-ai
 ```
 
 </details>
@@ -68,7 +68,7 @@ git clone https://github.com/qvanle/year-with-ai ~/year-with-ai
 
 Cài xong, nói với AI: *"Dùng skill year-with-ai, cho tôi xem một năm của tôi với AI."*
 
-Kỹ năng chạy với những công cụ AI cài trên máy bạn và lưu lịch sử ngay trên máy; trò chuyện trên trang web như claude.ai hay chatgpt.com thì không đọc được. Xem thêm trên trang web: [cách bắt đầu](https://year-with-ai.rotexai.com/#start).
+Kỹ năng chạy với những công cụ AI cài trên máy bạn và lưu lịch sử ngay trên máy; trò chuyện trên trang web như claude.ai hay chatgpt.com thì không đọc được. Xem thêm trên trang web: [cách bắt đầu](https://year-with-ai.rotexai.com/#start), hoặc [bằng lệnh](https://year-with-ai.rotexai.com/#dev).
 
 ## Để làm gì
 
