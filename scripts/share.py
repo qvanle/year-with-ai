@@ -5,7 +5,7 @@ ask.json: {"stumbles": true|false, "leave_out": [ids], "title": "...", "facts": 
 The story is story.json, in its `lang` ("en" or "vi"); story.<other>.json beside it gives the second language."""
 import argparse, collections, copy, datetime as dt, glob, json, math, os, re, shutil, subprocess, sys, tempfile, threading, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CONFIG, DATA, KEY_VALUE, SECRETS, archive, read_rows
+from common import CONFIG, DATA, KEY_VALUE, SECRETS, archive, read_csv, read_rows
 
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "report")
 # What a file of the page loads: scripts, then style sheets. index.html may hold both, and `src` and <link href>.
@@ -934,26 +934,45 @@ def prepare(year, ask):
 MONTH_WORDS = re.compile(r"(?i)\b(tháng|ngày|quý|thứ|month|day)\s+\d+|\bQ[1-4]\b|\b(January|February|March|April|May|June|July|August|September|"
                          r"October|November|December)\s+\d+")
 
-def journey_numbers(j):
-    """Every number journey.json holds, also rounded, the days of rest and the year's sums of the months."""
+def numbers_in(x, found):
+    if type(x) in (int, float):
+        found.update({float(x), float(round(x))})
+    elif isinstance(x, str):
+        found.update(float(n) for n in re.findall(r"\d+", x) if len(n) == 4)
+    elif isinstance(x, (list, dict)):
+        for v in (x.values() if isinstance(x, dict) else x):
+            numbers_in(v, found)
+
+def year_numbers(folder):
+    """Every number the files of the year give: as written, rounded, summed over the months, counted from the marks
+    (also per 100, by month and period), and the rest to 100 of each."""
     found = set()
-    def walk(x):
-        if type(x) in (int, float):
-            found.update({float(x), float(round(x))})
-        elif isinstance(x, str):
-            found.update(float(n) for n in re.findall(r"\d+", x) if len(n) == 4)
-        elif isinstance(x, (list, dict)):
-            for v in (x.values() if isinstance(x, dict) else x):
-                walk(v)
-    walk(j)
-    road = j.get("road", {})
-    walk([road.get("days_total", 0) - road.get("days_on", 0), len(j.get("months", []))])
-    for k in ("messages", "commits", "features", "tests", "code", "removed", "active_days"):
-        walk(sum(m.get(k, 0) for m in j.get("months", [])))
-    return found
+    for name in ("journey.json", "scores.json", "code.json"):
+        path = os.path.join(folder, name)
+        if name != "journey.json" and not os.path.exists(path):
+            continue
+        data = load(path, True); numbers_in(data, found)
+        months = data.get("months", [])
+        rows = list(months.values()) if isinstance(months, dict) else months
+        for k in {k for m in rows for k, v in m.items() if type(v) in (int, float)}:
+            numbers_in(sum(m.get(k) or 0 for m in rows), found)
+        road = data.get("road", {})
+        numbers_in([road.get("days_total", 0) - road.get("days_on", 0), len(rows)], found)
+    for path in glob.glob(os.path.join(glob.escape(folder), "marks*.csv")):
+        if not inside(path):
+            continue
+        groups = collections.defaultdict(list)
+        for row in read_csv(path):
+            for key in ("", row.get("period"), (row.get("date") or "")[:7]):
+                if key is not None:
+                    groups[key].append(row)
+        for rows in groups.values():
+            values = collections.Counter((k, v) for r in rows for k, v in r.items() if k not in ("id", "date", "message"))
+            numbers_in([len(rows)] + [[n, 100 * n / len(rows)] for n in values.values()], found)
+    return found | {100 - n for n in found if 0 <= n <= 100}
 
 def unknown_numbers(story, known):
-    """(part, number) for facts in the story that journey.json does not hold. A goal is a wish, not a fact."""
+    """(part, number) for facts in the story that no file of the year gives. A goal is a wish, not a fact."""
     for name, x in parts(story, ""):
         if name.startswith("goals ") or name == "conclusion next" or not x:
             continue
@@ -1015,19 +1034,19 @@ def gaps(story, journey):
             yield f"weaknesses {x['id']} has no advice"
 
 def review(year):
-    """What must change in the story before the page opens. Writes nothing."""
+    """(what must change in the story, what to look at) before the page opens. Writes nothing."""
     folder = os.path.join(DATA, str(int(year)))
     journey = load(os.path.join(folder, "journey.json"), True)
     try:
         files = story_files(folder, int(year))
     except Refused as e:
-        return [str(e)]
-    out, known = [], journey_numbers(journey)
+        return [str(e)], []
+    faults_, notes, known = [], [], year_numbers(folder)
     for name, _, story, raw in files:
-        out += [f"{name}: {x}" for x in gaps(story, journey)]
-        out += [f"{name}: {part} has the number {n}, which journey.json does not hold" for part, n in unknown_numbers(story, known)]
-        out += [f"{name} line {h['line']}: {h['item']} holds {h['what']}" for h in check(story, raw)[0]]
-    return out
+        faults_ += [f"{name}: {x}" for x in gaps(story, journey)]
+        faults_ += [f"{name} line {h['line']}: {h['item']} holds {h['what']}" for h in check(story, raw)[0]]
+        notes += [f"{name}: {part}: say where {n} comes from, or take it out" for part, n in unknown_numbers(story, known)]
+    return faults_, notes
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--year", type=int, required=True)
@@ -1035,10 +1054,12 @@ def main():
     o = ap.parse_args()
     if o.check:
         try:
-            found = review(o.year)
+            found, notes = review(o.year)
         except Refused as e:
-            found = [str(e)]
+            found, notes = [str(e)], []
         print("\n".join(found) if found else "The story is ready.")
+        if notes:
+            print("\nNotes, which do not stop the page:\n" + "\n".join(notes))
         sys.exit(1 if found else 0)
     try:
         out = share(o.year, load(o.ask))

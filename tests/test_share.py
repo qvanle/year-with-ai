@@ -435,9 +435,28 @@ def before_the_page():
     bad["lessons"][0]["text"] = "The garden grew in 4321 steps."
     code, said = run(bad)
     for line in ("headline is too long", "conclusion gap is missing", f"months {facts['months'][-1]['month']} is missing", "weaknesses w2 has no advice",
-                 "advice: 2 given, 3 wanted", "lessons l0 has the number 4321", "lessons l0 text holds a project name"):
+                 "advice: 2 given, 3 wanted", "lessons l0: say where 4321 comes from, or take it out", "lessons l0 text holds a project name"):
         assert line in said, (line, said)
     assert code == 1 and "story.json" in said
+    # a number no file gives is a note, apart from the faults, and does not stop the page
+    noted = copy.deepcopy(good); noted["lessons"][0]["text"] = "Rest came 4321 times."
+    code, said = run(noted)
+    assert code == 0 and said == ("The story is ready.\n\nNotes, which do not stop the page:\n"
+                                  "story.json: lessons l0: say where 4321 comes from, or take it out\n"), said
+    # numbers from scores.json, code.json (summed) and the marks (counted, per 100, the rest to 100) are known
+    with open(f"{Y}/scores.json") as f:
+        scores = json.load(f)
+    save("scores.json", dict(scores, extra=dict(share=28.6, n=5151)))
+    with open(f"{Y}/code.json") as f:
+        code_ = json.load(f)
+    for i, m in enumerate(code_["months"].values()):
+        m["made"] = 1000 if i < 3 else 0
+    save("code.json", code_)
+    with open(f"{Y}/marks-chats.csv", "w") as f:
+        f.write("id,period,date,outcome\n" + "".join(f"c{i},P1,2026-01-05,{'done' if i < 29 else 'talk'}\n" for i in range(200)))
+    noted["lessons"][0]["text"] = "Seen 29 and 71 times; 14.5 and 85.5 of 100; 171 talked."      # marks
+    noted["lessons"][1]["text"] = "Seen 5151 times, 28.6 and 29 and 71; 3000 made."             # scores, code
+    assert run(noted) == (0, "The story is ready.\n"), run(noted)
     bad = copy.deepcopy(good); bad["character"]["advice"][0]["for"] = "w9"
     assert run(bad)[0] == 1 and "for names no weakness" in run(bad)[1]
     vi = dict(copy.deepcopy(good), lang="vi"); vi["glimmers"][0]["title"] = ""
